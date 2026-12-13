@@ -78,7 +78,7 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .gcard b{font-size:13.5px}
 .gcard small{font-size:11px;opacity:.85}
 .imgbub{max-width:220px;border-radius:16px;overflow:hidden;line-height:0}
-.imgbub img{width:100%;display:block;border-radius:16px}
+.imgbub img{width:100%;display:block;border-radius:16px;background:#1c1631}
 .vbub{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:18px;min-width:150px;position:relative;overflow:hidden}
 .me .vbub{background:linear-gradient(135deg,#7c3aed,#8b5cf6)}
 .them .vbub{background:var(--card)}
@@ -233,16 +233,51 @@ function fmtTime(ts){ const d=new Date(ts); return String(d.getHours()).padStart
 function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
 function fmtDur(s){ return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
+function myEmail(){ return currentUser?currentUser.email.trim().toLowerCase():''; }
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2800); }
 function authErr(msg){ $('#authMsg').textContent=msg||''; }
 function avFor(email){ return (email||'?').slice(0,2).toUpperCase(); }
 function gradFor(email){ let h=0; for(const c of String(email||'')) h=(h*31+c.charCodeAt(0))>>>0; return GRADS[h%GRADS.length]; }
 function tone(freqs){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended')actx.resume(); const t0=actx.currentTime; freqs.forEach((f,i)=>{ const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*0.11; o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.55); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.62); }); }catch(e){} }
-function makeAIChat(){ return {id:'ai',name:'✨ Vibe ИИ-помощник',isAI:true,pinned:true,cat:'Личные',av:'ИИ',g:'linear-gradient(135deg,#7c3aed,#a855f7)',msgs:[{me:0,ai:true,content:'Привет! Я Vibe AI 💜 Спроси что угодно про музыку, биты и продакшн.',t2:now()}]}; }
+function makeAIChat(){ return {id:'ai',name:'✨ Vibe ИИ-помощник',isAI:true,pinned:true,cat:'Личные',av:'ИИ',g:'linear-gradient(135deg,#7c3aed,#a855f7)',msgs:[{me:0,ai:true,content:'Привет! Я Vibe AI 💜 Спроси что угодно про музыку, биты и продакшн.',msg_type:'text',t2:now()}]}; }
 function showAuth(){ $('#authView').style.display='flex'; $('#listView').style.display='none'; $('#chatView').classList.remove('open'); st.chat=null; }
 function showList(){ $('#authView').style.display='none'; $('#listView').style.display='flex'; renderTabs(); renderList(); }
 function initState(){ st.chats=[]; st.chats.push(makeAIChat()); }
 initState();
+function msgFromRow(m){
+  const s=String(m.sender_email||'').trim().toLowerCase();
+  return {me:s===myEmail(),content:m.content||'',msg_type:m.msg_type||'text',media_url:m.media_url||'',t2:fmtTime(m.created_at),_id:m.id};
+}
+async function uploadMedia(blob,ext){
+  if(!sb||!currentUser) return {error:{message:'Не авторизован'}};
+  const fname=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
+  const ctype=blob.type||(ext==='jpg'||ext==='jpeg'?'image/jpeg':ext==='png'?'image/png':ext==='mp4'?'video/mp4':ext==='webm'?'video/webm':'application/octet-stream');
+  try{
+    const {error}=await sb.storage.from('chat-media').upload(fname,blob,{contentType:ctype,upsert:false});
+    if(error) return {error};
+    const {data}=sb.storage.from('chat-media').getPublicUrl(fname);
+    return {url:data.publicUrl};
+  }catch(e){ return {error:{message:(e&&e.message)||'upload failed'}}; }
+}
+async function sendMedia(blob,msgType,label,ext){
+  const c=st.chat; if(!c) return;
+  if(!c.email){
+    const url=URL.createObjectURL(blob);
+    c.msgs.push({me:1,content:label,msg_type:msgType,media_url:url,t2:now()});
+    renderMsgs(); renderList(); return;
+  }
+  toast('Загрузка...');
+  const up=await uploadMedia(blob,ext);
+  if(up.error){ toast('Ошибка: '+up.error.message); return; }
+  try{
+    const {data,error}=await sb.from('messages').insert([{
+      sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:label,msg_type:msgType,media_url:up.url
+    }]).select().single();
+    if(error){ toast('Ошибка: '+error.message); return; }
+    if(data&&!c.msgs.some(x=>x._id===data.id)) c.msgs.push(msgFromRow(data));
+    renderMsgs(); renderList(); toast('Отправлено ✓');
+  }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
+}
 async function doLogin(){
   authErr('');
   if(!sb){ authErr('Supabase не подключён'); return; }
@@ -253,7 +288,7 @@ async function doLogin(){
   try{
     const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
     if(error){ authErr(error.message); return; }
-    if(data&&data.user){ await onAuth(data.user); }
+    if(data&&data.user) await onAuth(data.user);
   }catch(e){ authErr((e&&e.message)||'Ошибка входа'); }
 }
 async function doSignup(){
@@ -266,19 +301,14 @@ async function doSignup(){
   try{
     const {data,error}=await sb.auth.signUp({email,password:pass});
     if(error){ authErr(error.message); return; }
-    if(data&&data.session&&data.user){
-      await onAuth(data.user);
-    }else if(data&&data.user){
-      authErr('Аккаунт создан. Подтверди Email по ссылке и войди.');
-    }else{
-      authErr('Не удалось создать аккаунт');
-    }
+    if(data&&data.session&&data.user){ await onAuth(data.user); }
+    else if(data&&data.user){ authErr('Аккаунт создан. Подтверди Email по ссылке и войди.'); }
+    else{ authErr('Не удалось создать аккаунт'); }
   }catch(e){ authErr((e&&e.message)||'Ошибка регистрации'); }
 }
 async function onAuth(user){
-  currentUser=user;
-  const email=user.email.trim().toLowerCase();
-  try{ await sb.from('profiles').upsert({id:user.id,email}); }catch(e){ console.warn('upsert:',e&&e.message); }
+  currentUser={...user,email:user.email.trim().toLowerCase()};
+  try{ await sb.from('profiles').upsert({id:user.id,email:currentUser.email}); }catch(e){ console.warn('upsert:',e&&e.message); }
   initState();
   await loadChats();
   subscribeRealtime();
@@ -286,35 +316,33 @@ async function onAuth(user){
 }
 async function loadChats(){
   if(!sb||!currentUser) return;
-  const me=currentUser.email.trim().toLowerCase();
+  const me=myEmail();
   try{
-    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,created_at').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
+    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,msg_type,media_url,created_at').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
     if(error){ console.warn('loadChats:',error.message); return; }
-    const partners=new Set();
+    const byEmail={};
     (data||[]).forEach(m=>{
       const s=(m.sender_email||'').trim().toLowerCase();
       const r=(m.receiver_email||'').trim().toLowerCase();
       const other=s===me?r:s;
-      if(other&&other!==me) partners.add(other);
+      if(!other||other===me) return;
+      if(!byEmail[other]) byEmail[other]=[];
+      byEmail[other].push(msgFromRow(m));
     });
-    partners.forEach(email=>{
+    Object.keys(byEmail).forEach(email=>{
       let chat=st.chats.find(c=>c.email===email);
       if(!chat){
         chat={id:'c'+email,email,name:email,cat:'Личные',av:avFor(email),g:gradFor(email),msgs:[],unread:0};
         st.chats.push(chat);
       }
-      chat.msgs=(data||[]).filter(m=>{
-        const s=(m.sender_email||'').trim().toLowerCase();
-        const r=(m.receiver_email||'').trim().toLowerCase();
-        return (s===me&&r===email)||(s===email&&r===me);
-      }).map(m=>({me:(m.sender_email||'').trim().toLowerCase()===me,content:m.content,t2:fmtTime(m.created_at),_id:m.id}));
+      chat.msgs=byEmail[email];
     });
   }catch(e){ console.warn(e); }
 }
 function subscribeRealtime(){
   if(!sb||!currentUser) return;
   try{ if(chan){ sb.removeChannel(chan); chan=null; } }catch(e){}
-  const me=currentUser.email.trim().toLowerCase();
+  const me=myEmail();
   chan=sb.channel('vibe-'+me)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
       const m=payload.new; if(!m) return;
@@ -329,7 +357,7 @@ function subscribeRealtime(){
         st.chats.push(chat);
       }
       if(chat.msgs.some(x=>x._id===m.id)) return;
-      chat.msgs.push({me:s===me,content:m.content,t2:fmtTime(m.created_at),_id:m.id});
+      chat.msgs.push(msgFromRow(m));
       if(st.chat&&st.chat.id===chat.id){ renderMsgs(); }
       else{ chat.unread=(chat.unread||0)+1; }
       renderList();
@@ -348,7 +376,11 @@ function renderTabs(){
 }
 function preview(m){
   if(!m) return 'Нет сообщений';
-  return m.card?'🎁 '+m.card.title:m.img?'📷 Фото':m.video?'🎥 Видеокружок':m.voice?'🎙 Голосовое':(m.content||'');
+  if(m.card) return '🎁 '+m.card.title;
+  if(m.msg_type==='image') return '📷 Фото';
+  if(m.msg_type==='audio') return '🎙 Голосовое';
+  if(m.msg_type==='video') return '🎥 Видеокружок';
+  return m.content||'';
 }
 function renderList(){
   const L=$('#list'); L.innerHTML='';
@@ -381,34 +413,41 @@ function syncInput(){
   $('#mic').style.display=v?'none':'flex';
   $('#camBtn').style.display=v?'none':'flex';
 }
-function setStatus(t){ $('#chStatus').textContent=t; }
 function openChat(c){
   st.chat=c; c.unread=0;
   $('#chAv').textContent=c.av; $('#chAv').style.background=c.g;
   $('#chName').textContent=c.name;
-  setStatus(c.isAI?'онлайн':(c.isChannel?'канал':'в сети'));
+  $('#chStatus').textContent=c.isAI?'онлайн':(c.isChannel?'канал':'в сети');
   renderMsgs(); renderList();
   $('#chatView').classList.add('open');
   $('#msgInput').value=''; syncInput();
 }
-const bars=(n)=>Array.from({length:n},()=>'<i style="height:'+(6+Math.random()*14)+'px"></i>').join('');
+function bars(n){ return Array.from({length:n},()=>'<i style="height:'+(6+Math.random()*14)+'px"></i>').join(''); }
 function renderMsgs(){
   const box=$('#msgs'),c=st.chat; if(!c) return; box.innerHTML='';
   c.msgs.forEach(m=>{
     const d=document.createElement('div'); d.className='msg '+(m.me?'me':'them');
     let html='';
-    if(m.card) html='<div class="gcard" style="background:'+m.card.g+'"><span class="gi2">'+m.card.icon+'</span><b>'+esc(m.card.title)+'</b><small>'+esc(m.card.sub)+'</small></div>';
-    else if(m.img) html='<div class="imgbub"><img src="'+m.img+'" alt="фото"></div>';
-    else if(m.video) html='<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+m.src+'" playsinline webkit-playsinline preload="auto"></video><button class="vplay2">▶</button><span class="vtime">'+esc(m.dur)+'</span></div></div>';
-    else if(m.voice) html='<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">'+esc(m.dur)+'</span></div><audio src="'+m.src+'" preload="metadata" hidden></audio>';
-    else if(m.ai) html='<div class="bubble ai-b">'+esc(m.content)+'</div>';
-    else html='<div class="bubble">'+esc(m.content)+'</div>';
+    if(m.card){
+      html='<div class="gcard" style="background:'+m.card.g+'"><span class="gi2">'+m.card.icon+'</span><b>'+esc(m.card.title)+'</b><small>'+esc(m.card.sub)+'</small></div>';
+    } else if(m.msg_type==='image'&&m.media_url){
+      html='<div class="imgbub"><img src="'+m.media_url+'" alt="фото" loading="lazy"></div>';
+    } else if(m.msg_type==='audio'&&m.media_url){
+      html='<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span></div><audio src="'+m.media_url+'" preload="metadata" hidden></audio>';
+    } else if(m.msg_type==='video'&&m.media_url){
+      html='<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+m.media_url+'" playsinline webkit-playsinline loop preload="metadata"></video><button class="vplay2">▶</button><span class="vtime">0:00</span></div></div>';
+    } else if(m.ai){
+      html='<div class="bubble ai-b">'+esc(m.content)+'</div>';
+    } else {
+      html='<div class="bubble">'+esc(m.content)+'</div>';
+    }
     html+='<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
     d.innerHTML=html;
     const aud=d.querySelector('audio'),vb=d.querySelector('.vplay');
     if(aud&&vb){
-      const prog=d.querySelector('.vprog');
-      vb.onclick=e=>{ e.stopPropagation(); aud.paused?aud.play().catch(()=>toast('Ошибка')):aud.pause(); };
+      const prog=d.querySelector('.vprog'),durEl=d.querySelector('.vdur');
+      aud.onloadedmetadata=()=>{ if(durEl&&isFinite(aud.duration)) durEl.textContent=fmtDur(aud.duration); };
+      vb.onclick=e=>{ e.stopPropagation(); aud.paused?aud.play().catch(()=>toast('Не удалось воспроизвести')):aud.pause(); };
       aud.onplay=()=>vb.textContent='⏸';
       aud.onpause=()=>vb.textContent='▶';
       aud.ontimeupdate=()=>{ const dd=aud.duration||1; prog.style.width=Math.min(100,aud.currentTime/dd*100)+'%'; };
@@ -416,8 +455,9 @@ function renderMsgs(){
     }
     const vid=d.querySelector('video'),vb2=d.querySelector('.vplay2');
     if(vid&&vb2){
-      const ring=d.querySelector('.vcring');
-      vb2.onclick=e=>{ e.stopPropagation(); vid.paused?vid.play().catch(()=>toast('Ошибка')):vid.pause(); };
+      const ring=d.querySelector('.vcring'),tEl=d.querySelector('.vtime');
+      vid.onloadedmetadata=()=>{ if(tEl&&isFinite(vid.duration)) tEl.textContent=fmtDur(vid.duration); };
+      vb2.onclick=e=>{ e.stopPropagation(); vid.paused?vid.play().catch(()=>toast('Видео не воспроизводится')):vid.pause(); };
       vid.onplay=()=>vb2.textContent='⏸';
       vid.onpause=()=>vb2.textContent='▶';
       vid.ontimeupdate=()=>{ const p=vid.currentTime/(vid.duration||1); ring.style.background='conic-gradient(#a78bfa '+(p*360)+'deg, rgba(255,255,255,.16) '+(p*360)+'deg)'; };
@@ -441,21 +481,21 @@ async function sendMsg(){
   const c=st.chat;
   inp.value=''; syncInput();
   if(c.isAI){
-    c.msgs.push({me:1,content:t,t2:now()}); renderMsgs(); renderList();
-    setTimeout(()=>{ c.msgs.push({me:0,ai:true,content:aiReply(t),t2:now()}); renderMsgs(); renderList(); },900);
+    c.msgs.push({me:1,content:t,msg_type:'text',t2:now()}); renderMsgs(); renderList();
+    setTimeout(()=>{ c.msgs.push({me:0,ai:true,content:aiReply(t),msg_type:'text',t2:now()}); renderMsgs(); renderList(); },900);
     return;
   }
   if(c.isChannel){
-    c.msgs.push({me:1,content:t,t2:now()}); renderMsgs(); renderList();
+    c.msgs.push({me:1,content:t,msg_type:'text',t2:now()}); renderMsgs(); renderList();
     return;
   }
   if(!c.email) return;
   try{
-    const {data,error}=await sb.from('messages').insert([{sender_email:currentUser.email.trim().toLowerCase(),receiver_email:c.email.trim().toLowerCase(),content:t}]).select().single();
+    const {data,error}=await sb.from('messages').insert([{
+      sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:t,msg_type:'text',media_url:null
+    }]).select().single();
     if(error){ toast('Ошибка: '+error.message); return; }
-    if(data&&!c.msgs.some(x=>x._id===data.id)){
-      c.msgs.push({me:true,content:data.content,t2:fmtTime(data.created_at),_id:data.id});
-    }
+    if(data&&!c.msgs.some(x=>x._id===data.id)) c.msgs.push(msgFromRow(data));
     renderMsgs(); renderList();
   }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
 }
@@ -463,7 +503,7 @@ function renderGifts(){
   $('#gifts').innerHTML=gifts.map((g,i)=>'<div class="gift" data-g="'+i+'" style="background:'+g.g+'"><div class="gi">'+g.icon+'</div><b>'+g.title+'</b><small>'+g.sub+'</small><div class="gp">'+g.price+'</div></div>').join('');
   document.querySelectorAll('#gifts [data-g]').forEach(el=>el.onclick=()=>{
     const g=gifts[+el.dataset.g]; tone(g.notes);
-    if(st.chat){ st.chat.msgs.push({me:1,card:{icon:g.icon,title:g.title,sub:g.sub+' · '+g.price,g:g.g},t2:now()}); renderMsgs(); renderList(); }
+    if(st.chat){ st.chat.msgs.push({me:1,content:'Подарок',card:{icon:g.icon,title:g.title,sub:g.sub+' · '+g.price,g:g.g},t2:now()}); renderMsgs(); renderList(); }
     closeSheet('giftSheet'); toast('Капсула «'+g.title+'» отправлена 💜');
   });
 }
@@ -479,8 +519,7 @@ async function findFriend(){
   if(!currentUser) return;
   const email=($('#newName').value||'').trim().toLowerCase();
   if(!email){ toast('Введи Email друга'); return; }
-  const me=currentUser.email.trim().toLowerCase();
-  if(email===me){ toast('Нельзя создать чат с самим собой'); return; }
+  if(email===myEmail()){ toast('Нельзя создать чат с самим собой'); return; }
   if(!sb){ toast('Supabase не подключён'); return; }
   try{
     const {data,error}=await sb.from('profiles').select('email').eq('email',email).maybeSingle();
@@ -498,7 +537,7 @@ async function findFriend(){
 function createChannel(){
   const name=($('#newName').value||'').trim();
   if(!name){ toast('Введи название канала'); return; }
-  const chat={id:'ch'+Date.now(),name,isChannel:true,cat:'Каналы',av:name.slice(0,2).toUpperCase(),g:rnd(GRADS),msgs:[{me:0,content:'Канал создан. Пиши первый пост!',t2:now()}]};
+  const chat={id:'ch'+Date.now(),name,isChannel:true,cat:'Каналы',av:name.slice(0,2).toUpperCase(),g:rnd(GRADS),msgs:[{me:0,content:'Канал создан. Пиши первый пост!',msg_type:'text',t2:now()}]};
   st.chats.push(chat); closeSheet('newSheet'); renderList(); openChat(chat);
   toast('Канал создан 📣');
 }
@@ -506,6 +545,14 @@ function mimeFor(video){
   const T=video?['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4;codecs=h264,aac','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
   for(const t of T){ try{ if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t)) return t; }catch(e){} }
   return '';
+}
+function extFor(blob,mode){
+  const mt=(blob.type||'').toLowerCase();
+  if(mt.includes('mp4')) return 'mp4';
+  if(mt.includes('ogg')) return 'ogg';
+  if(mt.includes('mpeg')||mt.includes('mp3')) return 'mp3';
+  if(mt.includes('wav')) return 'wav';
+  return mode==='video'?'webm':mode==='audio'?'webm':'jpg';
 }
 const rec={active:false,mode:'voice',recorder:null,chunks:[],start:0,timer:null,stream:null};
 async function startRec(mode){
@@ -523,17 +570,15 @@ async function startRec(mode){
   catch(e){ toast('Формат не поддерживается'); stream.getTracks().forEach(t=>t.stop()); return; }
   rec.recorder=mr; rec.chunks=[];
   mr.ondataavailable=e=>{ if(e.data&&e.data.size) rec.chunks.push(e.data); };
-  mr.onstop=()=>{
+  mr.onstop=async ()=>{
     stream.getTracks().forEach(t=>t.stop());
     const pv=$('#camPreview'); if(pv) pv.srcObject=null;
     const blob=new Blob(rec.chunks,{type:mr.mimeType||'application/octet-stream'});
-    const url=URL.createObjectURL(blob);
-    const c=st.chat; if(!c) return;
-    const sec=Math.max(1,(Date.now()-rec.start)/1000);
-    const base={me:1,dur:fmtDur(sec),t2:now(),src:url};
-    if(mode==='video') c.msgs.push(Object.assign(base,{video:true}));
-    else c.msgs.push(Object.assign(base,{voice:true}));
-    renderMsgs(); renderList(); tone([659.25,523.25]);
+    if(!st.chat) return;
+    const c=st.chat;
+    if(mode==='video') await sendMedia(blob,'video','🎥 Видеокружок','webm');
+    else await sendMedia(blob,'audio','🎙 Голосовое','webm');
+    tone([659.25,523.25]);
   };
   mr.start();
   rec.active=true; rec.start=Date.now();
@@ -583,19 +628,19 @@ $('#back').addEventListener('click',()=>{ stopRec(false); $('#chatView').classLi
 $('#sendBtn').addEventListener('click',sendMsg);
 $('#msgInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendMsg(); });
 $('#msgInput').addEventListener('input',syncInput);
-$('#aiBtn').addEventListener('click',()=>{ if(!st.chat||!currentUser) return; if(st.chat.isAI){ st.chat.msgs.push({me:1,content:'✨ Спросить ИИ',t2:now()}); renderMsgs(); setTimeout(()=>{ st.chat.msgs.push({me:0,ai:true,content:aiReply(''),t2:now()}); renderMsgs(); renderList(); },700); } else toast('ИИ доступен в системном чате'); });
+$('#aiBtn').addEventListener('click',()=>{ if(!st.chat||!currentUser) return; if(st.chat.isAI){ st.chat.msgs.push({me:1,content:'✨ Спросить ИИ',msg_type:'text',t2:now()}); renderMsgs(); setTimeout(()=>{ st.chat.msgs.push({me:0,ai:true,content:aiReply(''),msg_type:'text',t2:now()}); renderMsgs(); renderList(); },700); } else toast('ИИ доступен в системном чате'); });
 $('#giftBtn').addEventListener('click',()=>openSheet('giftSheet'));
 $('#mic').addEventListener('click',()=>startRec('voice'));
 $('#camBtn').addEventListener('click',()=>startRec('video'));
 $('#recSend').addEventListener('click',()=>stopRec(true));
 $('#recCancel').addEventListener('click',()=>stopRec(false));
 $('#attachBtn').addEventListener('click',()=>$('#fileInput').click());
-$('#fileInput').addEventListener('change',e=>{
+$('#fileInput').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0]; if(!f||!st.chat) return;
   if(!f.type||!f.type.startsWith('image/')){ toast('Выбери изображение'); e.target.value=''; return; }
-  const rd=new FileReader();
-  rd.onload=()=>{ st.chat.msgs.push({me:1,img:rd.result,t2:now()}); renderMsgs(); renderList(); toast('Фото добавлено'); };
-  rd.readAsDataURL(f); e.target.value='';
+  const ext=(f.name&&f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  await sendMedia(f,'image','📷 Фото',ext);
+  e.target.value='';
 });
 init();
 })();
