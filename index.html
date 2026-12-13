@@ -70,6 +70,7 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .them .bubble{background:var(--card);border-bottom-left-radius:6px}
 .me .bubble{background:linear-gradient(135deg,#7c3aed,#8b5cf6);border-bottom-right-radius:6px}
 .them .bubble.ai-b{background:linear-gradient(135deg,#1d1836,#261c47);color:#ded7ff}
+.bubble.expired{opacity:.55;font-size:12.5px}
 .mt{font-size:10px;color:#6b6386;margin:3px 6px 0}
 .reacts{display:flex;gap:4px;margin:5px 4px 0;flex-wrap:wrap}
 .reacts span{background:var(--card2);border-radius:999px;padding:2px 8px;font-size:12px}
@@ -95,10 +96,10 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .vdur{font-size:11px;opacity:.85;position:relative;z-index:2}
 .vcwrap{position:relative;width:150px;height:150px;border-radius:50%}
 .vcring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#a78bfa 0deg,rgba(255,255,255,.16) 0)}
-.vcircbub{position:absolute;inset:3px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;overflow:hidden;background:#1a1430}
-.vcircbub video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.vcircbub{position:absolute;inset:3px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;overflow:hidden;background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.vcircbub video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#000}
 .vcircbub .vplay2,.vcircbub .vtime{position:relative;z-index:2}
-.vplay2{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.4);border:0;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vplay2{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);border:0;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .vtime{font-size:10.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 8px}
 .inputbar{display:flex;gap:6px;align-items:center;padding:10px 12px 14px;flex-shrink:0;background:#09070f;border-top:1px solid var(--line)}
 .inputbar input{flex:1;min-width:0;background:var(--card);border:0;outline:0;border-radius:16px;padding:13px 13px;color:var(--txt);font-size:14px;font-weight:500}
@@ -116,7 +117,8 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .rwave i{width:3px;border-radius:2px;background:linear-gradient(180deg,#a78bfa,#7c3aed);animation:wv2 .8s ease-in-out infinite}
 @keyframes wv2{0%,100%{height:5px}50%{height:20px}}
 .vprevwrap{flex:1;display:flex;align-items:center;justify-content:center}
-.vprev{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);display:flex;align-items:center;justify-content:center;font-size:17px;animation:pulse2 1.4s infinite}
+.vprev{width:48px;height:48px;border-radius:50%;overflow:hidden;position:relative;background:linear-gradient(135deg,#7c3aed,#ec4899);animation:pulse2 1.4s infinite;flex-shrink:0}
+.vprev video{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 @keyframes pulse2{0%,100%{box-shadow:0 0 0 0 rgba(139,92,246,.55)}50%{box-shadow:0 0 0 9px rgba(139,92,246,0)}}
 .recbar:not(.video) .vprevwrap{display:none}
 .recbar.video .rwave{display:none}
@@ -188,7 +190,7 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
       <span class="rdot"></span>
       <span class="rtime" id="rtime">0:00</span>
       <div class="rwave" id="rwave"></div>
-      <div class="vprevwrap"><div class="vprev">📹</div></div>
+      <div class="vprevwrap"><div class="vprev"><video id="camPreview" autoplay playsinline muted></video></div></div>
       <button class="rbtn send" id="recSend">Отправить</button>
     </div>
     <input type="file" id="fileInput" accept="image/*" hidden>
@@ -236,7 +238,7 @@ const now=()=>new Date().toTimeString().slice(0,5);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const KEY='vibe_chat_v2';
+const KEY='vibe_chat_v3';
 const GRADS=['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#6366f1,#22d3ee)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#8b5cf6)','linear-gradient(135deg,#a855f7,#3b82f6)'];
 let actx;
 function tone(freqs){
@@ -276,13 +278,20 @@ function load(){
   }catch(e){return false;}
 }
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify({chats:state.chats,sub:state.sub,tariff:state.tariff}));}
-  catch(e){if(!saveWarned){saveWarned=true;toast('Память браузера заполнена — новые медиа могут не сохраниться');}}
+  try{
+    const chats=state.chats.map(c=>({
+      ...c,
+      msgs:c.msgs.map(m=>m._media?{me:m.me,_expired:true,kind:m.video?'video':m.voice?'voice':'img',dur:m.dur,durSec:m.durSec,t2:m.t2,reacts:m.reacts}:m)
+    }));
+    localStorage.setItem(KEY,JSON.stringify({chats,sub:state.sub,tariff:state.tariff}));
+  }catch(e){
+    if(!saveWarned){saveWarned=true;toast('История переполнена — очистите данные браузера');}
+  }
 }
 if(!load()){state.chats=[aiChat()];}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
 function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab${t===st.tab?' on':''}" data-t="${t}">${t}</button>`).join('');}
-function preview(m){return m.card?'🎁 '+m.card.title:m.img?'📷 Фото':m.video?'🎥 Видеокружок':m.voice?'🎙 Голосовое':(m.text||'');}
+function preview(m){return m._expired?'📎 Медиа (истекло)':m.card?'🎁 '+m.card.title:m.img?'📷 Фото':m.video?'🎥 Видеокружок':m.voice?'🎙 Голосовое':(m.text||'');}
 function renderList(){
   const L=$('#list');L.innerHTML='';
   if(st.tab==='Рекомендации'){
@@ -333,9 +342,14 @@ function renderMsgs(){
   c.msgs.forEach(m=>{
     const d=document.createElement('div');d.className='msg '+(m.me?'me':'them');
     let html='';
-    if(m.card)html=`<div class="gcard" style="background:${m.card.g}"><span class="gi2">${m.card.icon}</span><b>${m.card.title}</b><small>${m.card.sub}</small></div>`;
+    if(m._expired){
+      const ico=m.kind==='video'?'🎥':m.kind==='voice'?'🎙':'📷';
+      const lbl=m.kind==='video'?'Видеокружок':m.kind==='voice'?'Голосовое':'Фото';
+      html=`<div class="bubble expired">${ico} ${lbl}${m.dur?' · '+m.dur:''} — истекло</div>`;
+    }
+    else if(m.card)html=`<div class="gcard" style="background:${m.card.g}"><span class="gi2">${m.card.icon}</span><b>${m.card.title}</b><small>${m.card.sub}</small></div>`;
     else if(m.img)html=`<div class="imgbub"><img src="${m.img}" alt="фото"></div>`;
-    else if(m.video)html=`<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="${m.src}" playsinline preload="metadata"></video><button class="vplay2">▶</button><span class="vtime">${m.dur}</span></div></div>`;
+    else if(m.video)html=`<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="${m.src}" playsinline webkit-playsinline preload="auto"></video><button class="vplay2">▶</button><span class="vtime">${m.dur}</span></div></div>`;
     else if(m.voice)html=`<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">${bars()}</div><span class="vdur">${m.dur}</span></div><audio src="${m.src}" preload="metadata" hidden></audio>`;
     else if(m.ai)html=`<div class="bubble ai-b">${esc(m.text)}</div>`;
     else html=`<div class="bubble">${esc(m.text)}</div>`;
@@ -358,9 +372,10 @@ function renderMsgs(){
     const vid=d.querySelector('video'),vb2=d.querySelector('.vplay2');
     if(vid&&vb2){
       const ring=d.querySelector('.vcring');
+      vid.onerror=()=>toast('Видео не удалось загрузить');
       vb2.onclick=ev=>{
         ev.stopPropagation();
-        if(vid.paused)vid.play().catch(()=>toast('Не удалось воспроизвести видео'));
+        if(vid.paused)vid.play().catch(()=>toast('Видео не воспроизводится'));
         else vid.pause();
       };
       vid.onplay=()=>vb2.textContent='⏸';
@@ -437,34 +452,40 @@ function createChat(channel){
   closeSheet('newSheet');renderList();openChat(c);
   toast(channel?'Канал создан 📣':'Чат создан 💬');
 }
+function mimeFor(video){
+  const T=video?['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4;codecs=h264,aac','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg'];
+  for(const t of T){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;}catch(e){}}
+  return '';
+}
 let rec={active:false,mode:'voice',recorder:null,chunks:[],start:0,timer:null,stream:null};
 async function startRec(mode){
   if(rec.active||!st.chat)return;
-  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Запись не поддерживается этим браузером');return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('Запись не поддерживается браузером');return;}
   rec.mode=mode;
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia(mode==='video'?{video:{facingMode:'user'},audio:true}:{audio:true});}
   catch(e){toast(mode==='video'?'Нет доступа к камере':'Нет доступа к микрофону');return;}
   rec.stream=stream;
+  if(mode==='video'){const pv=$('#camPreview');if(pv){pv.srcObject=stream;const p=pv.play();if(p&&p.catch)p.catch(()=>{});}}
+  const mime=mimeFor(mode==='video');
   let mr;
-  try{mr=new MediaRecorder(stream);}catch(e){toast('MediaRecorder недоступен');stream.getTracks().forEach(t=>t.stop());return;}
+  try{mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}
+  catch(e){toast('Формат записи не поддерживается');stream.getTracks().forEach(t=>t.stop());return;}
   rec.recorder=mr;rec.chunks=[];
   mr.ondataavailable=e=>{if(e.data&&e.data.size)rec.chunks.push(e.data);};
   mr.onstop=()=>{
     stream.getTracks().forEach(t=>t.stop());
-    const type=rec.chunks[0]?rec.chunks[0].type:(mode==='video'?'video/webm':'audio/webm');
+    const pv=$('#camPreview');if(pv)pv.srcObject=null;
+    const type=mr.mimeType||(mode==='video'?'video/webm':'audio/webm');
     const blob=new Blob(rec.chunks,{type});
-    const rd=new FileReader();
-    rd.onload=()=>{
-      const c=st.chat;
-      if(!c){toast('Чат уже закрыт');return;}
-      const sec=Math.max(1,(Date.now()-rec.start)/1000);
-      const base={me:1,durSec:sec,dur:fmt(sec),t2:now(),src:rd.result};
-      if(mode==='video')c.msgs.push(Object.assign(base,{video:true}));
-      else c.msgs.push(Object.assign(base,{voice:true}));
-      save();renderMsgs();renderList();tone([659.25,523.25]);
-    };
-    rd.readAsDataURL(blob);
+    const url=URL.createObjectURL(blob);
+    const c=st.chat;
+    if(!c){toast('Чат закрыт');return;}
+    const sec=Math.max(1,(Date.now()-rec.start)/1000),durSec=Math.round(sec*10)/10;
+    const base={me:1,durSec,dur:fmt(sec),t2:now(),src:url,_media:true};
+    if(mode==='video')c.msgs.push({...base,video:true});
+    else c.msgs.push({...base,voice:true});
+    save();renderMsgs();renderList();tone([659.25,523.25]);
   };
   mr.start();
   rec.active=true;rec.start=Date.now();
@@ -484,6 +505,7 @@ function stopRec(sendIt){
   if(!sendIt){
     try{rec.recorder.onstop=null;rec.recorder.stop();}catch(e){}
     rec.stream&&rec.stream.getTracks().forEach(t=>t.stop());
+    const pv=$('#camPreview');if(pv)pv.srcObject=null;
     toast('Запись отменена');return;
   }
   try{rec.recorder.stop();}catch(e){}
@@ -510,21 +532,47 @@ $('#camBtn').onclick=()=>startRec('video');
 $('#recSend').onclick=()=>stopRec(true);
 $('#recCancel').onclick=()=>stopRec(false);
 $('#attachBtn').onclick=()=>$('#fileInput').click();
+function compressImg(file,cb){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const maxW=900;let w=img.width,h=img.height;
+      if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      const type=file.type==='image/png'?'image/png':'image/jpeg';
+      cb(cv.toDataURL(type,type==='image/png'?1:0.75));
+    };
+    img.onerror=()=>cb(null);
+    img.src=rd.result;
+  };
+  rd.onerror=()=>cb(null);
+  rd.readAsDataURL(file);
+}
 $('#fileInput').addEventListener('change',e=>{
   const f=e.target.files[0];if(!f||!st.chat)return;
   if(!f.type.startsWith('image/')){toast('Выбери изображение');e.target.value='';return;}
-  const rd=new FileReader();
-  rd.onload=()=>{
-    st.chat.msgs.push({me:1,img:rd.result,t2:now()});
+  compressImg(f,url=>{
+    if(!url){toast('Не удалось загрузить фото');e.target.value='';return;}
+    if(url.length<600*1024){
+      st.chat.msgs.push({me:1,img:url,t2:now()});
+    }else{
+      const blob=URL.createObjectURL(new Blob([url]));
+      st.chat.msgs.push({me:1,img:blob,_media:true,t2:now()});
+    }
     save();renderMsgs();renderList();toast('Фото отправлено 📷');
-  };
-  rd.readAsDataURL(f);e.target.value='';
+  });
+  e.target.value='';
 });
 $('#createChatBtn').onclick=()=>createChat(false);
 $('#createChanBtn').onclick=()=>createChat(true);
 $('#newName').addEventListener('keydown',e=>{if(e.key==='Enter')createChat(false);});
 $('#rwave').innerHTML=Array.from({length:16},(_,i)=>`<i style="animation-delay:${(i*0.06).toFixed(2)}s"></i>`).join('');
 if(state.sub){$('#plusBtn').textContent='Vibe+ ✓';$('#plusBtn').classList.add('active');}
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  console.warn('getUserMedia недоступен. Открой через localhost или HTTPS — камера и микрофон не работают с file://');
+}
 renderTabs();renderList();renderGifts();syncInput();
 </script>
 </body>
