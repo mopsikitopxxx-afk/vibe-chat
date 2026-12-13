@@ -232,7 +232,7 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
       <p>Введи Email друга из его Vibe ID</p>
       <input class="newinp" id="newName" placeholder="friend@example.com" type="email" maxlength="120">
       <div class="rowBtns">
-        <button class="c1" id="createChatBtn">Найти и написать</button>
+        <button class="c1" id="createChatBtn">Открыть чат</button>
         <button class="c2" id="createChanBtn">Создать канал</button>
       </div>
     </div>
@@ -263,7 +263,7 @@ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const SUPA_URL='https://mlptoemsektljzwhjsjy.supabase.co';
 const SUPA_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
 const sb=window.supabase?window.supabase.createClient(SUPA_URL,SUPA_KEY):null;
-const KEY='vibe_chat_v4';
+const KEY='vibe_chat_v5';
 const GRADS=['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#6366f1,#22d3ee)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#8b5cf6)','linear-gradient(135deg,#a855f7,#3b82f6)'];
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let actx;
@@ -291,32 +291,23 @@ const tariffs=[
 {id:'full',icon:'🎵',name:'Единая подписка Vibe+',desc:'Чат + Музыка + ИИ',price:'250 ₽/мес'}];
 const TABS=['Все','Личные','Группы','Каналы','Рекомендации'];
 const state={chats:[],sub:false,tariff:'full',user:null,profile:null};
-const st={tab:'Все',q:'',chat:null,msgs:[]};
+const st={tab:'Все',q:'',chat:null};
 let typingT,toastT,chan=null;
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600);}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);}
 function authMsg(m,ok){const e=$('#authMsg');e.textContent=m||'';e.style.color=ok?'#86efac':'#f87171';}
 function avFor(email){return (email||'?').slice(0,2).toUpperCase();}
 function gradFor(email){let h=0;for(const c of email||'')h=(h*31+c.charCodeAt(0))>>>0;return GRADS[h%GRADS.length];}
-function profileOf(email){const c=state.chats.find(x=>x.email===email);return c?{name:c.name,av:c.av,g:c.g}:{name:email,av:avFor(email),g:gradFor(email)};}
 function ensureChat(email){
   if(!email)return null;
-  email=email.trim().toLowerCase();
+  email=String(email).trim().toLowerCase();
   let c=state.chats.find(x=>x.email===email);
   if(!c){
-    const p=profileOf(email);
-    c={id:'c'+email,name:p.name,email,cat:'Личные',pinned:false,online:false,streak:0,unread:0,av:p.av,g:p.g,msgs:[]};
+    c={id:'c'+email,name:email,email,cat:'Личные',pinned:false,online:false,streak:0,unread:0,av:avFor(email),g:gradFor(email),msgs:[]};
     state.chats.push(c);saveLocal();
   }
   return c;
 }
-function loadLocal(){
-  try{
-    const raw=localStorage.getItem(KEY);if(!raw)return;
-    const d=JSON.parse(raw);if(!d)return;
-    if(Array.isArray(d.chats))state.chats=d.chats;
-    state.sub=!!d.sub;state.tariff=d.tariff||'full';
-  }catch(e){}
-}
+function loadLocal(){try{const raw=localStorage.getItem(KEY);if(!raw)return;const d=JSON.parse(raw);if(!d)return;if(Array.isArray(d.chats))state.chats=d.chats;state.sub=!!d.sub;state.tariff=d.tariff||'full';}catch(e){}}
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify({chats:state.chats,sub:state.sub,tariff:state.tariff}));}catch(e){}}
 loadLocal();
 function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>`<button class="tab${t===st.tab?' on':''}" data-t="${t}">${t}</button>`).join('');}
@@ -333,12 +324,12 @@ function renderList(){
     const m=c.msgs[c.msgs.length-1];
     const el=document.createElement('div');el.className='card';
     el.innerHTML=`<div class="av" style="background:${c.g}">${c.av}${c.online&&!c.pinned?'<i class="dot"></i>':''}</div>
-    <div class="ci"><div class="cr"><span class="cn">${c.name}</span><span class="ct">${m?m.t2:''}</span></div>
+    <div class="ci"><div class="cr"><span class="cn">${esc(c.name)}</span><span class="ct">${m?m.t2:''}</span></div>
     <div class="cr2"><span class="lm">${c.pinned?'<em class="on">системный</em> · ':''}${esc(preview(m))}</span>
     <span style="display:flex;gap:5px;align-items:center;flex-shrink:0">${c.pinned?'<span class="pin">📌</span>':''}${c.streak?`<span class="strk">🔥 ${c.streak}</span>`:''}${c.unread?`<b class="badge">${c.unread}</b>`:''}</span></div></div>`;
     el.onclick=()=>openChat(c);L.appendChild(el);
   });
-  if(state.chats.length===0)L.innerHTML='<div class="sect" style="text-align:center;padding-top:40px">Нет чатов. Нажми + чтобы найти друга.</div>';
+  if(state.chats.length===0)L.innerHTML='<div class="sect" style="text-align:center;padding-top:40px">Нет чатов. Нажми + чтобы начать</div>';
   else if(!vis.length)L.innerHTML='<div class="sect" style="text-align:center;padding-top:40px">Ничего не найдено</div>';
 }
 function syncInput(){
@@ -360,17 +351,22 @@ async function openChat(c){
   $('#msgInput').value='';syncInput();
 }
 async function loadMessages(c){
-  if(!sb||!state.user)return;
   if(c.id==='ai'){renderMsgs();return;}
+  if(!sb||!state.user||!c.email)return;
   try{
-    const email=state.user.email.trim().toLowerCase();
+    const me=state.user.email;
     const {data,error}=await sb.from('messages')
-      .select('*')
-      .or(`and(sender_email.eq.${email},receiver_email.eq.${c.email}),and(sender_email.eq.${c.email},receiver_email.eq.${email})`)
+      .select('id,sender_email,receiver_email,content,created_at')
+      .or(`and(sender_email.eq.${me},receiver_email.eq.${c.email}),and(sender_email.eq.${c.email},receiver_email.eq.${me})`)
       .order('created_at',{ascending:true});
-    if(error)throw error;
-    c.msgs=data.map(m=>({me:m.sender_email===email,content:m.content,text:m.content,t2:new Date(m.created_at).toTimeString().slice(0,5),_id:m.id}));
-  }catch(e){toast('Не удалось загрузить историю');}
+    if(error){console.warn('loadMessages:',error.message);return;}
+    c.msgs=(data||[]).map(m=>({
+      me:m.sender_email===me,
+      content:m.content,text:m.content,
+      t2:new Date(m.created_at).toTimeString().slice(0,5),
+      _id:m.id
+    }));
+  }catch(e){console.warn(e);}
 }
 const bars=(n=14)=>Array.from({length:n},()=>`<i style="height:${6+Math.random()*14}px"></i>`).join('');
 function renderMsgs(){
@@ -411,12 +407,20 @@ async function sendMsg(){
     setTimeout(()=>{c.msgs.push({me:0,ai:true,text:aiText(t),content:aiText(t),t2:now()});renderMsgs();renderList();},900);
     return;
   }
+  if(!c.email){toast('У этого чата нет Email');return;}
   try{
-    const {error}=await sb.from('messages').insert({sender_email:state.user.email.trim().toLowerCase(),receiver_email:c.email.trim().toLowerCase(),content:t});
-    if(error)throw error;
+    const {error}=await sb.from('messages').insert([{
+      sender_email:state.user.email,
+      receiver_email:c.email,
+      content:t
+    }]);
+    if(error){alert('Ошибка отправки: '+error.message);toast(error.message);return;}
     c.msgs.push({me:1,text:t,content:t,t2:now()});
     renderMsgs();renderList();
-  }catch(e){toast('Сообщение не отправлено: '+(e.message||''));}
+  }catch(e){
+    alert('Ошибка отправки: '+(e.message||'unknown'));
+    toast(e.message||'Ошибка');
+  }
 }
 function aiText(t){
   const AI_FREE='✨ Я Vibe AI. Полные ответы доступны с подпиской Vibe+. Активируй демо-подписку на главном экране — и я отвечу на любой вопрос 💜';
@@ -440,19 +444,13 @@ const openSheet=id=>$('#'+id).classList.add('show');
 const closeSheet=id=>$('#'+id).classList.remove('show');
 $$('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)s.classList.remove('show');});
 function openNewChat(){$('#newName').value='';openSheet('newSheet');setTimeout(()=>$('#newName').focus(),250);}
-async function findFriend(){
+function findFriend(){
   const email=$('#newName').value.trim().toLowerCase();
   if(!email){toast('Введи Email друга');return;}
   if(!EMAIL_RE.test(email)){toast('Некорректный формат Email');return;}
-  if(!sb){toast('Supabase не подключён');return;}
-  let found=false;
-  try{
-    const {data}=await sb.from('profiles').select('id,email').eq('email',email).maybeSingle();
-    found=!!data;
-  }catch(e){}
   const c=ensureChat(email);
   closeSheet('newSheet');renderList();openChat(c);
-  toast(found?'Чат с '+email+' открыт':'Чат с '+email+' создан · собеседник ещё не в Vibe');
+  toast('Чат с '+email+' открыт');
 }
 function createChannel(){
   const name=$('#newName').value.trim();
@@ -515,42 +513,47 @@ function stopRec(sendIt){
   }
   try{rec.recorder.stop();}catch(e){}
 }
-async function upsertProfile(user){
-  if(!sb||!user||!user.id||!user.email)return;
-  try{await sb.from('profiles').upsert({id:user.id,email:user.email.trim().toLowerCase()});}catch(e){}
-}
-async function signUp(){
-  const email=$('#authEmail').value.trim().toLowerCase(),pass=$('#authPass').value;
+async function doAuth(kind){
+  if(!sb){alert('Supabase не подключён');authMsg('Supabase не подключён');return;}
+  const email=$('#authEmail').value.trim().toLowerCase();
+  const pass=$('#authPass').value;
   authMsg('');
   if(!email){authMsg('Введи Email');return;}
   if(!EMAIL_RE.test(email)){authMsg('Некорректный формат Email');return;}
-  if(!pass||pass.length<6){authMsg('Пароль должен быть не менее 6 символов');return;}
+  if(!pass||pass.length<6){authMsg('Пароль минимум 6 символов');return;}
   try{
-    const {data,error}=await sb.auth.signUp({email,password:pass});
-    if(error){authMsg(error.message||'Ошибка регистрации');return;}
-    if(data.user)await upsertProfile(data.user);
-    authMsg('Аккаунт создан. Входим…',true);
-    await afterAuth(data.user);
-  }catch(e){authMsg(e&&e.message?e.message:'Ошибка регистрации');}
-}
-async function signIn(){
-  const email=$('#authEmail').value.trim().toLowerCase(),pass=$('#authPass').value;
-  authMsg('');
-  if(!email||!pass){authMsg('Введи Email и пароль');return;}
-  if(!EMAIL_RE.test(email)){authMsg('Некорректный формат Email');return;}
-  try{
-    const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
-    if(error){authMsg(error.message||'Неверный Email или пароль');return;}
-    if(data.user)await upsertProfile(data.user);
-    await afterAuth(data.user);
-  }catch(e){authMsg(e&&e.message?e.message:'Ошибка входа');}
+    let res;
+    if(kind==='in'){
+      res=await sb.auth.signInWithPassword({email,password:pass});
+    }else{
+      res=await sb.auth.signUp({email,password:pass});
+    }
+    if(res.error){
+      alert(res.error.message);
+      authMsg(res.error.message);
+      return;
+    }
+    const user=(res.data&&res.data.session&&res.data.session.user)||(res.data&&res.data.user)||null;
+    if(kind==='up'&&res.data&&!res.data.session){
+      alert('Аккаунт создан. Подтверди Email по ссылке из письма и нажми «Войти».');
+      authMsg('Подтверди Email и войди',true);
+      return;
+    }
+    if(!user||!user.email){authMsg('Нет пользователя в ответе');return;}
+    await afterAuth(user);
+  }catch(e){
+    const m=e&&e.message?e.message:'Неизвестная ошибка';
+    alert(m);authMsg(m);
+  }
 }
 async function afterAuth(user){
-  if(!user)return;
-  state.user=user;
-  state.profile={email:(user.email||'').trim().toLowerCase(),id:user.id};
-  await upsertProfile(user);
+  if(!user||!user.email)return;
+  const email=user.email.trim().toLowerCase();
+  state.user={email,id:user.id};
+  state.profile={email,id:user.id};
+  try{await sb.from('profiles').upsert({id:user.id,email});}catch(e){console.warn('profile upsert:',e&&e.message);}
   $('#authView').classList.add('hide');
+  authMsg('');
   initAppForUser();
 }
 async function restoreSession(){
@@ -558,16 +561,17 @@ async function restoreSession(){
   try{
     const {data:{session}}=await sb.auth.getSession();
     if(session&&session.user)await afterAuth(session.user);
-  }catch(e){}
+  }catch(e){console.warn(e);}
 }
 function subscribeRealtime(){
   if(!sb||!state.user)return;
   if(chan){sb.removeChannel(chan);chan=null;}
-  chan=sb.channel('vibe-messages')
+  chan=sb.channel('vibe-messages-'+state.user.email)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
       const m=payload.new;if(!m)return;
-      const me=(state.user.email||'').trim().toLowerCase();
-      const s=(m.sender_email||'').trim().toLowerCase(),r=(m.receiver_email||'').trim().toLowerCase();
+      const me=state.user.email;
+      const s=String(m.sender_email||'').trim().toLowerCase();
+      const r=String(m.receiver_email||'').trim().toLowerCase();
       if(s!==me&&r!==me)return;
       const other=s===me?r:s;
       const c=ensureChat(other);
@@ -588,8 +592,8 @@ function initAppForUser(){
   renderTabs();renderList();renderGifts();syncInput();
   if(state.sub){$('#plusBtn').textContent='Vibe+ ✓';$('#plusBtn').classList.add('active');}
 }
-$('#loginBtn').onclick=signIn;
-$('#signupBtn').onclick=signUp;
+$('#loginBtn').addEventListener('click',()=>doAuth('in'));
+$('#signupBtn').addEventListener('click',()=>doAuth('up'));
 $('#giftBtn').onclick=()=>openSheet('giftSheet');
 $('#newBtn').onclick=openNewChat;
 $('#back').onclick=()=>{stopRec(false);$('#chatView').classList.remove('open');renderList();};
