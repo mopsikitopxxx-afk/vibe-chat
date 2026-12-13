@@ -90,7 +90,7 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .vcwrap{position:relative;width:150px;height:150px;border-radius:50%}
 .vcring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#a78bfa 0deg,rgba(255,255,255,.16) 0)}
 .vcircbub{position:absolute;inset:3px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;overflow:hidden;background:linear-gradient(135deg,#7c3aed,#ec4899)}
-.vcircbub video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#000}
+.vcircbub video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#000;cursor:pointer}
 .vcircbub .vplay2,.vcircbub .vtime{position:relative;z-index:2}
 .vplay2{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);border:0;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .vtime{font-size:10.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 8px}
@@ -229,7 +229,7 @@ const TABS=['Все','Личные','Каналы'];
 const st={tab:'Все',q:'',chat:null,sub:false,tariff:'full'};
 let currentUser=null,chan=null,toastT=null,actx=null;
 function now(){ return new Date().toTimeString().slice(0,5); }
-function fmtTime(ts){ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function fmtTime(ts){ try{ const d=new Date(ts||Date.now()); if(isNaN(d.getTime())) throw 0; return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return new Date().toTimeString().slice(0,5); } }
 function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function rnd(a){ return a[Math.floor(Math.random()*a.length)]; }
 function fmtDur(s){ return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); }
@@ -239,15 +239,26 @@ function authErr(msg){ $('#authMsg').textContent=msg||''; }
 function avFor(email){ return (email||'?').slice(0,2).toUpperCase(); }
 function gradFor(email){ let h=0; for(const c of String(email||'')) h=(h*31+c.charCodeAt(0))>>>0; return GRADS[h%GRADS.length]; }
 function tone(freqs){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended')actx.resume(); const t0=actx.currentTime; freqs.forEach((f,i)=>{ const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*0.11; o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.55); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.62); }); }catch(e){} }
+function inferType(mu){
+  const u=String(mu||'').toLowerCase();
+  if(!u) return '';
+  if(/\.(mp4|webm|mov|m4v)(\?|$)/.test(u)||u.includes('/video')) return 'video';
+  if(/\.(mp3|wav|ogg|m4a|aac|opus)(\?|$)/.test(u)||u.includes('/audio')) return 'audio';
+  if(/\.(jpg|jpeg|png|gif|webp|avif|heic)(\?|$)/.test(u)||u.includes('/image')) return 'image';
+  return '';
+}
+function msgFromRow(m){
+  const s=String(m.sender_email||'').trim().toLowerCase();
+  const mu=m.media_url||'';
+  let mt=String(m.msg_type||'').toLowerCase();
+  if(!mt&&mu) mt=inferType(mu)||'text';
+  return {me:s===myEmail(),content:m.content||'',msg_type:mt||'text',media_url:mu,t2:fmtTime(m.created_at),_id:m.id};
+}
 function makeAIChat(){ return {id:'ai',name:'✨ Vibe ИИ-помощник',isAI:true,pinned:true,cat:'Личные',av:'ИИ',g:'linear-gradient(135deg,#7c3aed,#a855f7)',msgs:[{me:0,ai:true,content:'Привет! Я Vibe AI 💜 Спроси что угодно про музыку, биты и продакшн.',msg_type:'text',t2:now()}]}; }
 function showAuth(){ $('#authView').style.display='flex'; $('#listView').style.display='none'; $('#chatView').classList.remove('open'); st.chat=null; }
 function showList(){ $('#authView').style.display='none'; $('#listView').style.display='flex'; renderTabs(); renderList(); }
 function initState(){ st.chats=[]; st.chats.push(makeAIChat()); }
 initState();
-function msgFromRow(m){
-  const s=String(m.sender_email||'').trim().toLowerCase();
-  return {me:s===myEmail(),content:m.content||'',msg_type:m.msg_type||'text',media_url:m.media_url||'',t2:fmtTime(m.created_at),_id:m.id};
-}
 async function uploadMedia(blob,ext){
   if(!sb||!currentUser) return {error:{message:'Не авторизован'}};
   const fname=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,10)+'.'+ext;
@@ -268,15 +279,30 @@ async function sendMedia(blob,msgType,label,ext){
   }
   toast('Загрузка...');
   const up=await uploadMedia(blob,ext);
-  if(up.error){ toast('Ошибка: '+up.error.message); return; }
+  if(up.error){
+    alert('Ошибка загрузки в Storage: '+up.error.message);
+    toast('Ошибка загрузки: '+up.error.message);
+    return;
+  }
   try{
     const {data,error}=await sb.from('messages').insert([{
       sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:label,msg_type:msgType,media_url:up.url
-    }]).select().single();
-    if(error){ toast('Ошибка: '+error.message); return; }
-    if(data&&!c.msgs.some(x=>x._id===data.id)) c.msgs.push(msgFromRow(data));
+    }]).select('*').single();
+    if(error){
+      alert('Ошибка записи в messages: '+error.message);
+      toast('Ошибка: '+error.message);
+      return;
+    }
+    if(data){
+      const row=msgFromRow(data);
+      if(!row.media_url) row.media_url=up.url;
+      if(!c.msgs.some(x=>x._id===row._id)) c.msgs.push(row);
+    }
     renderMsgs(); renderList(); toast('Отправлено ✓');
-  }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
+  }catch(e){
+    alert('Ошибка отправки: '+((e&&e.message)||'сеть'));
+    toast('Ошибка: '+((e&&e.message)||'сеть'));
+  }
 }
 async function doLogin(){
   authErr('');
@@ -344,20 +370,29 @@ function subscribeRealtime(){
   try{ if(chan){ sb.removeChannel(chan); chan=null; } }catch(e){}
   const me=myEmail();
   chan=sb.channel('vibe-'+me)
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},payload=>{
-      const m=payload.new; if(!m) return;
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
+      let m=payload.new; if(!m) return;
+      if(!m.id) return;
       const s=(m.sender_email||'').trim().toLowerCase();
       const r=(m.receiver_email||'').trim().toLowerCase();
       if(s!==me&&r!==me) return;
       const other=s===me?r:s;
       if(!other||other===me) return;
+      const missing=!m.msg_type||m.media_url===undefined;
+      if(missing){
+        try{
+          const {data}=await sb.from('messages').select('*').eq('id',m.id).maybeSingle();
+          if(data) m=data;
+        }catch(e){}
+      }
       let chat=st.chats.find(c=>c.email===other);
       if(!chat){
         chat={id:'c'+other,email:other,name:other,cat:'Личные',av:avFor(other),g:gradFor(other),msgs:[],unread:0};
         st.chats.push(chat);
       }
       if(chat.msgs.some(x=>x._id===m.id)) return;
-      chat.msgs.push(msgFromRow(m));
+      const row=msgFromRow(m);
+      chat.msgs.push(row);
       if(st.chat&&st.chat.id===chat.id){ renderMsgs(); }
       else{ chat.unread=(chat.unread||0)+1; }
       renderList();
@@ -423,46 +458,70 @@ function openChat(c){
   $('#msgInput').value=''; syncInput();
 }
 function bars(n){ return Array.from({length:n},()=>'<i style="height:'+(6+Math.random()*14)+'px"></i>').join(''); }
+function renderMsgHtml(m){
+  if(m.card) return '<div class="gcard" style="background:'+m.card.g+'"><span class="gi2">'+m.card.icon+'</span><b>'+esc(m.card.title)+'</b><small>'+esc(m.card.sub)+'</small></div>';
+  const url=m.media_url||'';
+  const t=m.msg_type||'';
+  if(url&&t==='image') return '<div class="imgbub"><img src="'+esc(url)+'" alt="фото" loading="lazy"></div>';
+  if(url&&t==='audio') return '<div class="vbub"><div class="vprog"></div><button class="vplay" type="button">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span></div>';
+  if(url&&t==='video') return '<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+esc(url)+'" playsinline webkit-playsinline loop preload="metadata"></video><button class="vplay2" type="button">▶</button><span class="vtime">0:00</span></div></div>';
+  if(url){
+    const inf=inferType(url);
+    if(inf==='image') return '<div class="imgbub"><img src="'+esc(url)+'" alt="фото" loading="lazy"></div>';
+    if(inf==='audio') return '<div class="vbub"><div class="vprog"></div><button class="vplay" type="button">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span></div>';
+    if(inf==='video') return '<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+esc(url)+'" playsinline webkit-playsinline loop preload="metadata"></video><button class="vplay2" type="button">▶</button><span class="vtime">0:00</span></div></div>';
+  }
+  if(m.ai) return '<div class="bubble ai-b">'+esc(m.content)+'</div>';
+  return '<div class="bubble">'+esc(m.content)+'</div>';
+}
+function bindMedia(scope,m){
+  const url=m.media_url||'';
+  if(!url) return;
+  const t=m.msg_type||inferType(url);
+  const vbtn=scope.querySelector('.vplay');
+  if(vbtn&&t==='audio'){
+    let audio=null;
+    const prog=scope.querySelector('.vprog');
+    const durEl=scope.querySelector('.vdur');
+    const ensure=()=>{
+      if(audio) return audio;
+      audio=new Audio(url);
+      audio.preload='metadata';
+      audio.onloadedmetadata=()=>{ if(durEl&&isFinite(audio.duration)) durEl.textContent=fmtDur(audio.duration); };
+      audio.onplay=()=>{ vbtn.textContent='⏸'; };
+      audio.onpause=()=>{ vbtn.textContent='▶'; };
+      audio.ontimeupdate=()=>{ if(prog){ const dd=audio.duration||1; prog.style.width=Math.min(100,audio.currentTime/dd*100)+'%'; } };
+      audio.onended=()=>{ vbtn.textContent='▶'; if(prog) prog.style.width='0'; audio.currentTime=0; };
+      audio.onerror=()=>{ toast('Не удалось загрузить аудио'); };
+      return audio;
+    };
+    vbtn.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      const a=ensure();
+      if(a.paused) a.play().catch(()=>toast('Не удалось воспроизвести'));
+      else a.pause();
+    });
+  }
+  const vid=scope.querySelector('video');
+  const vbtn2=scope.querySelector('.vplay2');
+  if(vid&&t==='video'){
+    const ring=scope.querySelector('.vcring');
+    const tEl=scope.querySelector('.vtime');
+    vid.addEventListener('click',()=>{ vid.paused?vid.play().catch(()=>toast('Видео не воспроизводится')):vid.pause(); });
+    vid.addEventListener('loadedmetadata',()=>{ if(tEl&&isFinite(vid.duration)) tEl.textContent=fmtDur(vid.duration); });
+    vid.addEventListener('play',()=>{ if(vbtn2) vbtn2.textContent='⏸'; });
+    vid.addEventListener('pause',()=>{ if(vbtn2) vbtn2.textContent='▶'; });
+    vid.addEventListener('timeupdate',()=>{ if(!ring) return; const p=vid.currentTime/(vid.duration||1); ring.style.background='conic-gradient(#a78bfa '+(p*360)+'deg, rgba(255,255,255,.16) '+(p*360)+'deg)'; });
+    vid.addEventListener('ended',()=>{ if(vbtn2) vbtn2.textContent='▶'; if(ring) ring.style.background='conic-gradient(#a78bfa 0deg, rgba(255,255,255,.16) 0)'; });
+    if(vbtn2) vbtn2.addEventListener('click',ev=>{ ev.stopPropagation(); vid.paused?vid.play().catch(()=>toast('Видео не воспроизводится')):vid.pause(); });
+  }
+}
 function renderMsgs(){
   const box=$('#msgs'),c=st.chat; if(!c) return; box.innerHTML='';
   c.msgs.forEach(m=>{
     const d=document.createElement('div'); d.className='msg '+(m.me?'me':'them');
-    let html='';
-    if(m.card){
-      html='<div class="gcard" style="background:'+m.card.g+'"><span class="gi2">'+m.card.icon+'</span><b>'+esc(m.card.title)+'</b><small>'+esc(m.card.sub)+'</small></div>';
-    } else if(m.msg_type==='image'&&m.media_url){
-      html='<div class="imgbub"><img src="'+m.media_url+'" alt="фото" loading="lazy"></div>';
-    } else if(m.msg_type==='audio'&&m.media_url){
-      html='<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span></div><audio src="'+m.media_url+'" preload="metadata" hidden></audio>';
-    } else if(m.msg_type==='video'&&m.media_url){
-      html='<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+m.media_url+'" playsinline webkit-playsinline loop preload="metadata"></video><button class="vplay2">▶</button><span class="vtime">0:00</span></div></div>';
-    } else if(m.ai){
-      html='<div class="bubble ai-b">'+esc(m.content)+'</div>';
-    } else {
-      html='<div class="bubble">'+esc(m.content)+'</div>';
-    }
-    html+='<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
-    d.innerHTML=html;
-    const aud=d.querySelector('audio'),vb=d.querySelector('.vplay');
-    if(aud&&vb){
-      const prog=d.querySelector('.vprog'),durEl=d.querySelector('.vdur');
-      aud.onloadedmetadata=()=>{ if(durEl&&isFinite(aud.duration)) durEl.textContent=fmtDur(aud.duration); };
-      vb.onclick=e=>{ e.stopPropagation(); aud.paused?aud.play().catch(()=>toast('Не удалось воспроизвести')):aud.pause(); };
-      aud.onplay=()=>vb.textContent='⏸';
-      aud.onpause=()=>vb.textContent='▶';
-      aud.ontimeupdate=()=>{ const dd=aud.duration||1; prog.style.width=Math.min(100,aud.currentTime/dd*100)+'%'; };
-      aud.onended=()=>{ vb.textContent='▶'; prog.style.width='0'; aud.currentTime=0; };
-    }
-    const vid=d.querySelector('video'),vb2=d.querySelector('.vplay2');
-    if(vid&&vb2){
-      const ring=d.querySelector('.vcring'),tEl=d.querySelector('.vtime');
-      vid.onloadedmetadata=()=>{ if(tEl&&isFinite(vid.duration)) tEl.textContent=fmtDur(vid.duration); };
-      vb2.onclick=e=>{ e.stopPropagation(); vid.paused?vid.play().catch(()=>toast('Видео не воспроизводится')):vid.pause(); };
-      vid.onplay=()=>vb2.textContent='⏸';
-      vid.onpause=()=>vb2.textContent='▶';
-      vid.ontimeupdate=()=>{ const p=vid.currentTime/(vid.duration||1); ring.style.background='conic-gradient(#a78bfa '+(p*360)+'deg, rgba(255,255,255,.16) '+(p*360)+'deg)'; };
-      vid.onended=()=>{ vb2.textContent='▶'; ring.style.background='conic-gradient(#a78bfa 0deg, rgba(255,255,255,.16) 0)'; };
-    }
+    d.innerHTML=renderMsgHtml(m)+'<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
+    bindMedia(d,m);
     box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
@@ -493,7 +552,7 @@ async function sendMsg(){
   try{
     const {data,error}=await sb.from('messages').insert([{
       sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:t,msg_type:'text',media_url:null
-    }]).select().single();
+    }]).select('*').single();
     if(error){ toast('Ошибка: '+error.message); return; }
     if(data&&!c.msgs.some(x=>x._id===data.id)) c.msgs.push(msgFromRow(data));
     renderMsgs(); renderList();
@@ -546,14 +605,6 @@ function mimeFor(video){
   for(const t of T){ try{ if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t)) return t; }catch(e){} }
   return '';
 }
-function extFor(blob,mode){
-  const mt=(blob.type||'').toLowerCase();
-  if(mt.includes('mp4')) return 'mp4';
-  if(mt.includes('ogg')) return 'ogg';
-  if(mt.includes('mpeg')||mt.includes('mp3')) return 'mp3';
-  if(mt.includes('wav')) return 'wav';
-  return mode==='video'?'webm':mode==='audio'?'webm':'jpg';
-}
 const rec={active:false,mode:'voice',recorder:null,chunks:[],start:0,timer:null,stream:null};
 async function startRec(mode){
   if(rec.active||!st.chat) return;
@@ -573,9 +624,8 @@ async function startRec(mode){
   mr.onstop=async ()=>{
     stream.getTracks().forEach(t=>t.stop());
     const pv=$('#camPreview'); if(pv) pv.srcObject=null;
-    const blob=new Blob(rec.chunks,{type:mr.mimeType||'application/octet-stream'});
+    const blob=new Blob(rec.chunks,{type:mr.mimeType||(mode==='video'?'video/webm':'audio/webm')});
     if(!st.chat) return;
-    const c=st.chat;
     if(mode==='video') await sendMedia(blob,'video','🎥 Видеокружок','webm');
     else await sendMedia(blob,'audio','🎙 Голосовое','webm');
     tone([659.25,523.25]);
