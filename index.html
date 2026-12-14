@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:inherit}
-:root{--bg:#09070f;--card:#141021;--card2:#1c1631;--acc:#8b5cf6;--acc2:#a78bfa;--txt:#f0ecfa;--mut:#8a82a0;--line:#221a38}
+:root{--bg:#09070f;--card:#141021;--card2:#1c1631;--acc:#8b5cf6;--acc2:#a78bfa;--txt:#f0ecfa;--mut:#8a82a0;--line:#221a38;--gold:#fbbf24}
 html,body{height:100%}
 body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-serif;display:flex;justify-content:center;overflow:hidden}
 .app{width:100%;max-width:460px;height:100dvh;position:relative;overflow:hidden;background:var(--bg);box-shadow:0 0 90px rgba(139,92,246,.09)}
@@ -27,13 +27,14 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .authBtn{background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;color:#fff;font-weight:800;font-size:14px;padding:15px;border-radius:16px;cursor:pointer}
 .authBtn.ghost{background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1.5px #3b2d63}
 .authMsg{font-size:12.5px;color:#f87171;min-height:16px;text-align:center;font-weight:600;line-height:1.35}
-.hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 10px;flex-shrink:0;gap:6px}
-.brand{font-size:22px;font-weight:800;letter-spacing:-.6px;flex-shrink:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 10px;flex-shrink:0;gap:4px}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.6px;flex-shrink:0}
 .brand span{color:var(--acc2)}
-.hdrBtns{display:flex;gap:5px;align-items:center;min-width:0}
-.uname{background:var(--card2);border:0;color:var(--acc2);font-size:10.5px;font-weight:700;padding:8px 8px;border-radius:11px;cursor:pointer;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1}
-.plus{background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;color:#fff;font-weight:700;font-size:10.5px;padding:8px 9px;border-radius:999px;cursor:pointer;flex-shrink:0;white-space:nowrap}
-.logout{background:transparent;border:1px solid #3b2d63;color:var(--mut);font-size:10px;font-weight:700;padding:7px 8px;border-radius:11px;cursor:pointer;flex-shrink:0}
+.hdrBtns{display:flex;gap:4px;align-items:center;min-width:0;flex-wrap:nowrap}
+.uname{background:var(--card2);border:0;color:var(--acc2);font-size:10px;font-weight:700;padding:7px 7px;border-radius:10px;cursor:pointer;max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:1}
+.plus{background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;color:#fff;font-weight:700;font-size:10px;padding:7px 8px;border-radius:999px;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.logout{background:transparent;border:1px solid #3b2d63;color:var(--mut);font-size:9.5px;font-weight:700;padding:6px 7px;border-radius:10px;cursor:pointer;flex-shrink:0;white-space:nowrap}
+.wbtn{background:var(--card2);border:0;color:var(--gold);font-size:10px;font-weight:800;padding:7px 8px;border-radius:10px;cursor:pointer;flex-shrink:0;white-space:nowrap}
 .search{margin:2px 18px 10px;display:flex;align-items:center;gap:9px;background:var(--card);border-radius:14px;padding:12px 14px;flex-shrink:0}
 .search input{background:0;border:0;outline:0;color:var(--txt);font-size:14px;width:100%;font-weight:500}
 .search input::placeholder{color:#6d6583}
@@ -45,7 +46,14 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .list::-webkit-scrollbar{width:0}
 .card{display:flex;gap:12px;align-items:center;padding:12px;border-radius:18px;background:var(--card);cursor:pointer;transition:background .15s}
 .card:active{background:var(--card2)}
-.av{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0;letter-spacing:.3px}
+.av{width:50px;height:50px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0;letter-spacing:.3px;position:relative}
+.av.f-neon{box-shadow:0 0 0 2px #a855f7,0 0 16px #a855f7}
+.av.f-emerald{box-shadow:0 0 0 2px #10b981,0 0 16px #10b981;animation:pe 1.5s infinite}
+@keyframes pe{50%{box-shadow:0 0 0 3px #14b8a6,0 0 22px #14b8a6}}
+.av.f-gold{box-shadow:0 0 0 2px #fde047,0 0 16px #fde047;animation:go 2.4s infinite}
+@keyframes go{33%{box-shadow:0 0 0 2px #fbbf24,0 0 16px #fbbf24}66%{box-shadow:0 0 0 2px #f59e0b,0 0 16px #f59e0b}}
+.av.f-flame{box-shadow:0 0 0 2px #ef4444,0 0 14px #ef4444,0 0 0 5px #f97316,0 0 24px #f97316;animation:fl 1.6s infinite}
+@keyframes fl{50%{box-shadow:0 0 0 2px #f97316,0 0 14px #f97316,0 0 0 5px #ef4444,0 0 24px #ef4444}}
 .ci{flex:1;min-width:0}
 .cr{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .cn{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -154,6 +162,22 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .bgItem{height:62px;border-radius:13px;cursor:pointer;box-shadow:inset 0 0 0 1px #2a2144;position:relative;overflow:hidden}
 .bgItem.on{box-shadow:inset 0 0 0 2px var(--acc)}
 .bgItem span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:8.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.balances{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bal{background:var(--card2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.bal span{font-size:10.5px;color:var(--mut);font-weight:600}
+.bal b{font-size:22px;font-weight:800;color:var(--gold)}
+.bal small{font-size:10px;color:var(--mut)}
+.topups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.topups button{background:var(--card2);border:0;color:#fff;font-weight:800;font-size:12px;padding:11px 4px;border-radius:13px;cursor:pointer;box-shadow:inset 0 0 0 1.5px #3b2d63;line-height:1.3}
+.topups button small{display:block;font-size:9.5px;color:var(--mut);font-weight:700;margin-top:2px}
+.frames{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.fcard{background:var(--card2);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.fprev{padding:12px 0 8px}
+.fcard b{font-size:11.5px;font-weight:700;line-height:1.2}
+.fcard small{font-size:10px;color:var(--gold);font-weight:800}
+.fcard p{font-size:9.5px;color:var(--mut);line-height:1.3;margin-top:2px;min-height:26px}
+.fbtn{margin-top:6px;width:100%;background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;color:#fff;font-weight:800;font-size:10.5px;padding:9px 4px;border-radius:10px;cursor:pointer}
+.fbtn.on{background:var(--card);color:var(--acc2);box-shadow:inset 0 0 0 1.5px #3b2d63}
 .toast{position:absolute;bottom:96px;left:50%;transform:translate(-50%,18px);background:#241c3d;color:#fff;padding:11px 18px;border-radius:14px;font-size:12.5px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:300;box-shadow:0 12px 34px rgba(0,0,0,.55);max-width:88%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -175,8 +199,10 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
     <div class="hdr">
       <div class="brand">Vibe<span>Chat</span></div>
       <div class="hdrBtns">
-        <button id="usernameBtn" class="uname">@взять_ник</button>
-        <button id="plusBtn" class="plus">Vibe+ 200 ₽</button>
+        <div class="av" id="myAv" style="width:28px;height:28px;border-radius:9px;font-size:10px;flex-shrink:0">·</div>
+        <button id="usernameBtn" class="uname">@ник</button>
+        <button id="walletBtn" class="wbtn">💎 0</button>
+        <button id="plusBtn" class="plus">Vibe+</button>
         <button id="logoutBtn" class="logout">Выйти</button>
       </div>
     </div>
@@ -191,7 +217,7 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
       <div class="av" id="chAv"></div>
       <div class="chinfo"><b id="chName"></b><span id="chStatus"></span></div>
       <button class="giftbtn" id="bgBtn" title="Фон чата">🎨</button>
-      <button class="giftbtn" id="giftBtn">🎁 Подарок</button>
+      <button class="giftbtn" id="giftBtn">🎁</button>
     </div>
     <div class="msgs" id="msgs"></div>
     <div class="inputbar" id="inputbar">
@@ -217,6 +243,23 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
   <div class="sheet" id="usernameSheet"><div class="sheetIn"><div class="grab"></div><h3 id="usernameTitle">Придумай свой @username</h3><p>Друзья смогут находить тебя по нику</p><input class="newinp" id="usernameInput" placeholder="maksim" maxlength="32"><div class="hint">3–32 символа: a-z, 0-9, _</div><button class="actbtn" id="saveUsernameBtn" style="margin-top:10px">Сохранить</button></div></div>
   <div class="sheet" id="vibeSheet"><div class="sheetIn"><div class="grab"></div><h3>Подписка Vibe+</h3><p>Выбери подходящий тариф</p><div class="tariffs" id="tariffs"></div><div class="benefits"><div>✨ Встроенный ИИ-помощник</div><div>🚫 Отключение рекламы</div><div>📂 Безлимитные папки</div><div>🎁 Эксклюзивные капсулы</div><div>🎨 Свой фон чата</div></div><button class="actbtn" id="actBtn">Активировать демо-подписку</button></div></div>
   <div class="sheet" id="bgSheet"><div class="sheetIn"><div class="grab"></div><h3>Фон чата</h3><p>Выбери градиент или своё фото</p><div class="bgs" id="bgs"></div><button class="actbtn" id="bgGalleryBtn" style="margin-top:14px">🖼️ Своё фото из галереи</button><button class="actbtn" id="bgResetBtn" style="margin-top:8px;background:var(--card2);color:var(--mut);box-shadow:inset 0 0 0 1.5px #3b2d63">Сбросить фон</button></div></div>
+  <div class="sheet" id="walletSheet"><div class="sheetIn">
+    <div class="grab"></div>
+    <h3>Кошелёк Vibes</h3>
+    <div class="balances">
+      <div class="bal"><span>Доступно для покупок</span><b id="balAvail">0</b><small>💎 Vibes</small></div>
+      <div class="bal"><span>Заработано</span><b id="balEarn">0</b><small>💎 Vibes</small></div>
+    </div>
+    <p class="hint" style="margin-top:8px">Вывод 1 Vibe = 1 ₽ скоро для верифицированных авторов</p>
+    <h3 style="margin-top:16px;font-size:15px">Пополнить баланс</h3>
+    <div class="topups">
+      <button data-amt="50">+50 Vibes<small>99 ₽</small></button>
+      <button data-amt="150">+150 Vibes<small>269 ₽</small></button>
+      <button data-amt="500">+500 Vibes<small>849 ₽</small></button>
+    </div>
+    <h3 style="margin-top:16px;font-size:15px">Магазин рамок для аватарок</h3>
+    <div class="frames" id="framesGrid"></div>
+  </div></div>
   <input type="file" id="bgFile" accept="image/*" hidden>
   <div class="toast" id="toast"></div>
 </div>
@@ -235,6 +278,11 @@ const BGS=[
 {name:'Сияние',g:'linear-gradient(135deg,#062c2b,#0f4c5c)'},
 {name:'Океан',g:'linear-gradient(135deg,#0b192c,#1e3a8a)'},
 {name:'Чёрный',g:'#09070f'}];
+const FRAMES=[
+{id:'neon',name:'Неоновый фиолет',price:50,cls:'f-neon',desc:'Яркое фиолетовое свечение'},
+{id:'emerald',name:'Изумрудный импульс',price:100,cls:'f-emerald',desc:'Пульсирующее зелёно-бирюзовое кольцо'},
+{id:'gold',name:'Кибер-золото',price:250,cls:'f-gold',desc:'Вращающийся золотой градиент'},
+{id:'flame',name:'Королевский пламень',price:500,cls:'f-flame',desc:'Двойное анимированное неоновое кольцо'}];
 const gifts=[
 {icon:'🌙',title:'Lunar Lofi',sub:'Ночная капсула',price:'199 ₽',g:'linear-gradient(135deg,#312e81,#7c3aed)',notes:[523.25,659.25,783.99,1046.5]},
 {icon:'🔥',title:'Fire Bars',sub:'Хип-хоп капсула',price:'299 ₽',g:'linear-gradient(135deg,#b91c1c,#f59e0b)',notes:[440,554.37,659.25,880]},
@@ -256,6 +304,10 @@ function authErr(msg){ $('#authMsg').textContent=msg||''; }
 function avFor(email,username){ const src=(username||email||'?'); return src.replace(/[^a-zA-Zа-яА-Я0-9]/g,'').slice(0,2).toUpperCase()||'??'; }
 function gradFor(seed){ let h=0; for(const c of String(seed||'')) h=(h*31+c.charCodeAt(0))>>>0; return GRADS[h%GRADS.length]; }
 function badgesOf(c){ let s=''; if(c.verified) s+='<span style="color:#3b82f6;font-size:11px;font-weight:800;margin-left:2px">✔</span>'; if(c.plus) s+='<span style="color:#a78bfa;font-size:11px;font-weight:800;margin-left:2px">⚡</span>'; return s; }
+function frameClass(id){ const f=FRAMES.find(x=>x.id===id); return f?f.cls:''; }
+function setAv(el,c){ el.textContent=c.av; el.style.background=c.g; el.className='av'+(c.frame?' '+frameClass(c.frame):''); }
+function renderMyAv(){ const el=$('#myAv'); if(!el) return; if(!currentUser){ el.textContent='·'; el.style.background=''; el.className='av'; return; } el.textContent=avFor(currentUser.email,currentUser.username); el.style.background=gradFor(currentUser.username||currentUser.email); el.className='av'+(currentUser.active_frame?' '+frameClass(currentUser.active_frame):''); }
+function updateWalletBtn(){ const b=$('#walletBtn'); if(!b) return; if(!currentUser){ b.textContent='💎 0'; return; } b.textContent='💎 '+(currentUser.balance||0); }
 function getBg(id){ try{ return localStorage.getItem('vibe_bg_'+id)||''; }catch(e){ return ''; } }
 function setBg(id,v){ try{ if(v) localStorage.setItem('vibe_bg_'+id,v); else localStorage.removeItem('vibe_bg_'+id); return true; }catch(e){ return false; } }
 function applyBg(){ const c=st.chat; if(!c) return; const bg=getBg(c.id); const el=$('#msgs'); if(bg){ el.style.background=bg; el.style.backgroundSize='cover'; el.style.backgroundPosition='center'; } else { el.style.background=''; el.style.backgroundSize=''; el.style.backgroundPosition=''; } }
@@ -267,7 +319,7 @@ function showAuth(){ $('#authView').style.display='flex'; $('#listView').style.d
 function showList(){ $('#authView').style.display='none'; $('#listView').style.display='flex'; renderTabs(); renderList(); }
 function initState(){ st.chats=[]; st.chats.push(makeAIChat()); }
 initState();
-function updateUsernameButton(){ const b=$('#usernameBtn'); if(!b) return; if(currentUser&&currentUser.username){ b.textContent='@'+currentUser.username+(currentUser.plus?' ⚡':''); } else { b.textContent='@взять_ник'; } }
+function updateUsernameButton(){ const b=$('#usernameBtn'); if(!b) return; if(currentUser&&currentUser.username){ b.textContent='@'+currentUser.username; } else { b.textContent='@ник'; } }
 function chatDisplayName(email,username){ return username?'@'+username:(email||''); }
 async function uploadMedia(blob,ext){
   if(!sb||!currentUser) return {error:{message:'Не авторизован'}};
@@ -322,17 +374,22 @@ async function doSignup(){
   }catch(e){ authErr((e&&e.message)||'Ошибка регистрации'); }
 }
 async function onAuth(user){
-  currentUser={...user,email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false};
+  currentUser={...user,email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false,balance:0,earned:0,owned:[],active_frame:null};
   try{ await sb.from('profiles').upsert({id:user.id,email:currentUser.email}); }catch(e){ console.warn('upsert:',e&&e.message); }
   try{
-    const {data}=await sb.from('profiles').select('username,is_verified,is_plus').eq('email',currentUser.email).maybeSingle();
+    const {data}=await sb.from('profiles').select('username,is_verified,is_plus,balance_vibes,earned_vibes,active_frame,owned_frames').eq('email',currentUser.email).maybeSingle();
     if(data){
       if(data.username) currentUser.username=String(data.username).toLowerCase();
       if(data.is_plus){ st.sub=true; currentUser.plus=true; }
       currentUser.verified=!!data.is_verified;
+      currentUser.balance=+(data.balance_vibes||0);
+      currentUser.earned=+(data.earned_vibes||0);
+      currentUser.owned=Array.isArray(data.owned_frames)?data.owned_frames:[];
+      currentUser.active_frame=data.active_frame||null;
     }
   }catch(e){ console.warn('load profile:',e&&e.message); }
-  initState(); await loadChats(); subscribeRealtime(); showList(); updateUsernameButton();
+  initState(); await loadChats(); subscribeRealtime(); showList();
+  updateUsernameButton(); updateWalletBtn(); renderMyAv();
   if(st.sub) $('#plusBtn').textContent='Vibe+ ✓';
   if(!currentUser.username) setTimeout(()=>openUsernameSheet(),120);
 }
@@ -341,10 +398,10 @@ async function loadUsernamesForChats(){
   const emails=st.chats.filter(c=>c.email).map(c=>c.email);
   if(!emails.length) return;
   try{
-    const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus').in('email',emails);
+    const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame').in('email',emails);
     (data||[]).forEach(p=>{
       const chat=st.chats.find(c=>c.email===(p.email||'').toLowerCase());
-      if(chat){ chat.username=p.username||null; if(p.username) chat.name='@'+p.username; chat.verified=!!p.is_verified; chat.plus=!!p.is_plus; }
+      if(chat){ chat.username=p.username||null; if(p.username) chat.name='@'+p.username; chat.verified=!!p.is_verified; chat.plus=!!p.is_plus; chat.frame=p.active_frame||null; }
     });
   }catch(e){ console.warn('loadUsernames:',e&&e.message); }
 }
@@ -363,7 +420,7 @@ async function loadChats(){
     });
     Object.keys(byEmail).forEach(email=>{
       let chat=st.chats.find(c=>c.email===email);
-      if(!chat){ chat={id:'c'+email,email,name:email,username:null,verified:false,plus:false,cat:'Личные',av:avFor(email),g:gradFor(email),msgs:[],unread:0}; st.chats.push(chat); }
+      if(!chat){ chat={id:'c'+email,email,name:email,username:null,verified:false,plus:false,frame:null,cat:'Личные',av:avFor(email),g:gradFor(email),msgs:[],unread:0}; st.chats.push(chat); }
       chat.msgs=byEmail[email];
     });
     await loadUsernamesForChats();
@@ -383,13 +440,13 @@ function subscribeRealtime(){
       const missing=!m.msg_type||m.media_url===undefined;
       if(missing){ try{ const {data}=await sb.from('messages').select('*').eq('id',m.id).maybeSingle(); if(data) m=data; }catch(e){} }
       let chat=st.chats.find(c=>c.email===other);
-      if(!chat){ chat={id:'c'+other,email:other,name:other,username:null,verified:false,plus:false,cat:'Личные',av:avFor(other),g:gradFor(other),msgs:[],unread:0}; st.chats.push(chat); }
+      if(!chat){ chat={id:'c'+other,email:other,name:other,username:null,verified:false,plus:false,frame:null,cat:'Личные',av:avFor(other),g:gradFor(other),msgs:[],unread:0}; st.chats.push(chat); }
       if(chat.msgs.some(x=>x._id===m.id)) return;
       chat.msgs.push(msgFromRow(m));
       if(st.chat&&st.chat.id===chat.id){ renderMsgs(); } else { chat.unread=(chat.unread||0)+1; }
       renderList();
-      if(!chat.username||!chat.verified||!chat.plus){
-        try{ const {data}=await sb.from('profiles').select('username,is_verified,is_plus').eq('email',other).maybeSingle(); if(data){ if(data.username){ chat.username=data.username; chat.name='@'+data.username; chat.av=avFor(other,chat.username); chat.g=gradFor(chat.username); } chat.verified=!!data.is_verified; chat.plus=!!data.is_plus; renderList(); if(st.chat&&st.chat.id===chat.id){ $('#chAv').textContent=chat.av; $('#chAv').style.background=chat.g; $('#chName').innerHTML=esc(chat.name)+badgesOf(chat); } } }catch(e){}
+      if(!chat.username||!chat.verified||!chat.plus||!chat.frame){
+        try{ const {data}=await sb.from('profiles').select('username,is_verified,is_plus,active_frame').eq('email',other).maybeSingle(); if(data){ if(data.username){ chat.username=data.username; chat.name='@'+data.username; chat.av=avFor(other,chat.username); chat.g=gradFor(chat.username); } chat.verified=!!data.is_verified; chat.plus=!!data.is_plus; chat.frame=data.active_frame||null; renderList(); if(st.chat&&st.chat.id===chat.id){ setAv($('#chAv'),chat); $('#chName').innerHTML=esc(chat.name)+badgesOf(chat); } } }catch(e){}
       }
     })
     .subscribe();
@@ -399,8 +456,8 @@ async function doLogout(){
   try{ await sb.auth.signOut(); }catch(e){}
   currentUser=null; st.sub=false; initState(); st.chat=null;
   $('#authEmail').value=''; $('#authPass').value=''; authErr('');
-  $('#plusBtn').textContent='Vibe+ 200 ₽';
-  updateUsernameButton(); showAuth();
+  $('#plusBtn').textContent='Vibe+';
+  updateUsernameButton(); updateWalletBtn(); renderMyAv(); showAuth();
 }
 function renderTabs(){ $('#tabs').innerHTML=TABS.map(t=>'<button class="tab'+(t===st.tab?' on':'')+'" data-t="'+t+'">'+t+'</button>').join(''); }
 function preview(m){ if(!m) return 'Нет сообщений'; if(m.card) return '🎁 '+m.card.title; if(m.msg_type==='image') return '📷 Фото'; if(m.msg_type==='audio') return '🎙 Голосовое'; if(m.msg_type==='video') return '🎥 Видеокружок'; return m.content||''; }
@@ -413,7 +470,7 @@ function renderList(){
   vis.forEach(c=>{
     const m=c.msgs[c.msgs.length-1];
     const el=document.createElement('div'); el.className='card';
-    el.innerHTML='<div class="av" style="background:'+c.g+'">'+esc(c.av)+'</div>'+
+    el.innerHTML='<div class="av'+(c.frame?' '+frameClass(c.frame):'')+'" style="background:'+c.g+'">'+esc(c.av)+'</div>'+
       '<div class="ci"><div class="cr"><span class="cn">'+esc(c.name)+badgesOf(c)+'</span><span class="ct">'+(m?esc(m.t2):'')+'</span></div>'+
       '<div class="cr2"><span class="lm">'+(c.isAI?'<span style="color:#22c55e">в сети</span> · ':'')+esc(preview(m))+'</span>'+
       '<span style="display:flex;gap:5px;align-items:center;flex-shrink:0">'+(c.pinned?'<span class="pin">📌</span>':'')+(c.unread?'<b class="badge">'+c.unread+'</b>':'')+'</span></div></div>';
@@ -424,12 +481,12 @@ function syncInput(){ const v=$('#msgInput').value.trim().length>0; $('#sendBtn'
 async function openChat(c){
   if(c.email&&sb){
     try{
-      const {data}=await sb.from('profiles').select('username,is_verified,is_plus').eq('email',c.email).maybeSingle();
-      if(data){ if(data.username){ c.username=data.username; c.name='@'+data.username; c.av=avFor(c.email,c.username); c.g=gradFor(data.username); } c.verified=!!data.is_verified; c.plus=!!data.is_plus; }
+      const {data}=await sb.from('profiles').select('username,is_verified,is_plus,active_frame').eq('email',c.email).maybeSingle();
+      if(data){ if(data.username){ c.username=data.username; c.name='@'+data.username; c.av=avFor(c.email,c.username); c.g=gradFor(data.username); } c.verified=!!data.is_verified; c.plus=!!data.is_plus; c.frame=data.active_frame||null; }
     }catch(e){}
   }
   st.chat=c; c.unread=0;
-  $('#chAv').textContent=c.av; $('#chAv').style.background=c.g;
+  setAv($('#chAv'),c);
   $('#chName').innerHTML=esc(c.name)+badgesOf(c);
   $('#chStatus').textContent=c.isAI?'онлайн':(c.isChannel?'канал':'в сети');
   renderMsgs(); renderList(); applyBg();
@@ -515,6 +572,50 @@ function renderBgs(){
     renderBgs();
   });
 }
+function renderWallet(){
+  if(!currentUser) return;
+  $('#balAvail').textContent=currentUser.balance||0;
+  $('#balEarn').textContent=currentUser.earned||0;
+  const owned=currentUser.owned||[];
+  const active=currentUser.active_frame||'';
+  $('#framesGrid').innerHTML=FRAMES.map(f=>{
+    const isOwned=owned.includes(f.id);
+    const isActive=active===f.id;
+    const previewAv=avFor(currentUser.email,currentUser.username);
+    const previewBg=gradFor(currentUser.username||currentUser.email);
+    const btn=isOwned
+      ? '<button class="fbtn'+(isActive?' on':'')+'" data-act="wear" data-f="'+f.id+'">'+(isActive?'Снять':'Надеть')+'</button>'
+      : '<button class="fbtn" data-act="buy" data-f="'+f.id+'">Купить · '+f.price+'</button>';
+    return '<div class="fcard">'+
+      '<div class="fprev"><div class="av '+f.cls+'" style="background:'+previewBg+'">'+esc(previewAv)+'</div></div>'+
+      '<b>'+esc(f.name)+'</b><small>'+f.price+' Vibes</small><p>'+esc(f.desc)+'</p>'+btn+'</div>';
+  }).join('');
+  $('#framesGrid').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>handleFrameAction(b.dataset.act,b.dataset.f));
+}
+async function handleFrameAction(act,fid){
+  if(!sb||!currentUser) return;
+  const f=FRAMES.find(x=>x.id===fid); if(!f) return;
+  try{
+    if(act==='buy'){
+      if((currentUser.balance||0)<f.price){ toast('Недостаточно Vibes'); return; }
+      const newBal=(currentUser.balance||0)-f.price;
+      const owned=[...(currentUser.owned||[]),fid];
+      const {error}=await sb.from('profiles').update({balance_vibes:newBal,owned_frames:owned}).eq('id',currentUser.id);
+      if(error){ toast('Ошибка: '+error.message); return; }
+      currentUser.balance=newBal; currentUser.owned=owned;
+      toast('Куплено: '+f.name);
+    } else if(act==='wear'){
+      const cur=currentUser.active_frame||'';
+      const newActive=cur===fid?null:fid;
+      const {error}=await sb.from('profiles').update({active_frame:newActive}).eq('id',currentUser.id);
+      if(error){ toast('Ошибка: '+error.message); return; }
+      currentUser.active_frame=newActive;
+      toast(newActive?'Рамка надета':'Рамка снята');
+    }
+    renderWallet(); updateWalletBtn(); renderMyAv(); renderList();
+    if(st.chat) setAv($('#chAv'),st.chat);
+  }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
+}
 function compressImg(file,cb){
   const rd=new FileReader();
   rd.onload=()=>{
@@ -554,7 +655,7 @@ async function saveUsername(){
     if(data&&(data.email||'').toLowerCase()!==currentUser.email){ toast('Этот @username уже занят'); return; }
     const {error:err2}=await sb.from('profiles').update({username:raw}).eq('id',currentUser.id);
     if(err2){ toast('Ошибка сохранения: '+err2.message); return; }
-    currentUser.username=raw; updateUsernameButton(); closeSheet('usernameSheet'); toast('Сохранено: @'+raw);
+    currentUser.username=raw; updateUsernameButton(); renderMyAv(); closeSheet('usernameSheet'); toast('Сохранено: @'+raw);
   }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
 }
 async function findFriend(){
@@ -566,11 +667,11 @@ async function findFriend(){
   let found=null;
   try{
     if(isEmail){
-      const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus').eq('email',raw).maybeSingle();
+      const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame').eq('email',raw).maybeSingle();
       found=data;
     }else{
       const uname=raw.replace(/^@+/,''); if(!uname){ toast('Введи @username или Email'); return; }
-      const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus').eq('username',uname).maybeSingle();
+      const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame').eq('username',uname).maybeSingle();
       found=data;
     }
   }catch(e){ toast('Ошибка поиска: '+((e&&e.message)||'сеть')); return; }
@@ -579,11 +680,11 @@ async function findFriend(){
   if(targetEmail===myEmail()){ toast('Нельзя создать чат с самим собой'); return; }
   let chat=st.chats.find(c=>c.email===targetEmail);
   if(!chat){
-    chat={id:'c'+targetEmail,email:targetEmail,username:found.username||null,name:chatDisplayName(targetEmail,found.username),verified:!!found.is_verified,plus:!!found.is_plus,cat:'Личные',av:avFor(targetEmail,found.username),g:gradFor(found.username||targetEmail),msgs:[],unread:0};
+    chat={id:'c'+targetEmail,email:targetEmail,username:found.username||null,name:chatDisplayName(targetEmail,found.username),verified:!!found.is_verified,plus:!!found.is_plus,frame:found.active_frame||null,cat:'Личные',av:avFor(targetEmail,found.username),g:gradFor(found.username||targetEmail),msgs:[],unread:0};
     st.chats.push(chat);
   } else {
     if(found.username&&!chat.username){ chat.username=found.username; chat.name='@'+found.username; chat.av=avFor(targetEmail,found.username); chat.g=gradFor(found.username); }
-    chat.verified=!!found.is_verified; chat.plus=!!found.is_plus;
+    chat.verified=!!found.is_verified; chat.plus=!!found.is_plus; chat.frame=found.active_frame||null;
   }
   closeSheet('newSheet'); renderList(); openChat(chat);
   toast('Чат с '+chatDisplayName(targetEmail,found.username)+' открыт');
@@ -648,6 +749,18 @@ $('#usernameBtn').addEventListener('click',openUsernameSheet);
 $('#saveUsernameBtn').addEventListener('click',saveUsername);
 $('#usernameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') saveUsername(); });
 $('#plusBtn').addEventListener('click',()=>{ renderTariffs(); openSheet('vibeSheet'); });
+$('#walletBtn').addEventListener('click',()=>{ renderWallet(); openSheet('walletSheet'); });
+document.querySelectorAll('#walletSheet [data-amt]').forEach(b=>b.onclick=async()=>{
+  if(!currentUser||!sb) return;
+  const amt=+b.dataset.amt;
+  const newBal=(currentUser.balance||0)+amt;
+  try{
+    const {error}=await sb.from('profiles').update({balance_vibes:newBal}).eq('id',currentUser.id);
+    if(error){ toast('Ошибка: '+error.message); return; }
+    currentUser.balance=newBal;
+    renderWallet(); updateWalletBtn(); toast('+'+amt+' Vibes');
+  }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
+});
 $('#actBtn').addEventListener('click',async()=>{
   st.sub=true;
   if(currentUser) currentUser.plus=true;
