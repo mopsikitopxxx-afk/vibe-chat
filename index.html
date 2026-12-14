@@ -38,6 +38,26 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .search{margin:2px 18px 10px;display:flex;align-items:center;gap:9px;background:var(--card);border-radius:14px;padding:12px 14px;flex-shrink:0}
 .search input{background:0;border:0;outline:0;color:var(--txt);font-size:14px;width:100%;font-weight:500}
 .search input::placeholder{color:#6d6583}
+.stories{display:flex;gap:10px;padding:0 14px 12px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;width:66px}
+.storyAv{width:62px;height:62px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#a855f7,#ec4899);position:relative;display:flex;align-items:center;justify-content:center}
+.storyAv .inner{width:100%;height:100%;border-radius:50%;overflow:hidden;background:#1c1631;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#fff}
+.storyAv .inner img{width:100%;height:100%;object-fit:cover;display:block}
+.storyName{font-size:10px;font-weight:600;color:var(--mut);max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;line-height:1.2}
+.storyName.own{color:var(--acc2)}
+.storyView{position:absolute;inset:0;background:#000;z-index:400;display:none;flex-direction:column}
+.storyView.show{display:flex}
+.storyProg{display:flex;gap:4px;padding:14px 14px 0}
+.storyProg i{flex:1;height:3px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.storyProg i b{display:block;height:100%;width:0;background:#fff}
+.storyTop{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.storyTop .av{width:34px;height:34px;border-radius:11px;font-size:12px}
+.storyTop b{font-size:13.5px;font-weight:700;flex:1;display:flex;align-items:center;gap:2px}
+.storyClose{background:rgba(0,0,0,.45);border:0;color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;flex-shrink:0}
+.storyMedia{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+.storyMedia img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.storyCap{padding:14px 18px 26px;text-align:center;font-size:16px;font-weight:700;color:#fff;text-shadow:0 2px 8px #000;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7));min-height:44px}
 .tabs{display:flex;gap:8px;padding:0 18px 12px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;padding:8px 15px;border-radius:999px;background:var(--card);color:var(--mut);font-size:13px;font-weight:600;border:0;cursor:pointer}
@@ -207,6 +227,7 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
       </div>
     </div>
     <div class="search"><input id="search" placeholder="Поиск по чатам"></div>
+    <div class="stories" id="storiesStrip"></div>
     <div class="tabs" id="tabs"></div>
     <div class="list" id="list"></div>
     <button class="fab" id="newBtn">+</button>
@@ -260,6 +281,16 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
     <h3 style="margin-top:16px;font-size:15px">Магазин рамок для аватарок</h3>
     <div class="frames" id="framesGrid"></div>
   </div></div>
+  <div class="storyView" id="storyView">
+    <div class="storyProg" id="storyProg"></div>
+    <div class="storyTop">
+      <div class="av" id="storyAv"></div>
+      <b id="storyAuthor"></b>
+      <button class="storyClose" id="storyClose">✕</button>
+    </div>
+    <div class="storyMedia"><img id="storyImg" alt=""></div>
+    <div class="storyCap" id="storyCap"></div>
+  </div>
   <input type="file" id="bgFile" accept="image/*" hidden>
   <div class="toast" id="toast"></div>
 </div>
@@ -292,7 +323,8 @@ const tariffs=[
 {id:'full',icon:'🎵',name:'Единая подписка Vibe+',desc:'Чат + Музыка + ИИ',price:'250 ₽/мес'}];
 const TABS=['Все','Личные','Каналы'];
 const st={tab:'Все',q:'',chat:null,sub:false,tariff:'full'};
-let currentUser=null,chan=null,toastT=null,actx=null;
+let currentUser=null,chan=null,chanStories=null,toastT=null,actx=null;
+let storiesCache=[],storyTimer=null,storyFileInput=null;
 function now(){ return new Date().toTimeString().slice(0,5); }
 function fmtTime(ts){ try{ const d=new Date(ts||Date.now()); if(isNaN(d.getTime())) throw 0; return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return new Date().toTimeString().slice(0,5); } }
 function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
@@ -316,7 +348,7 @@ function inferType(mu){ const u=String(mu||'').toLowerCase(); if(!u) return ''; 
 function msgFromRow(m){ const s=String(m.sender_email||'').trim().toLowerCase(); const mu=m.media_url||''; let mt=String(m.msg_type||'').toLowerCase(); if(!mt&&mu) mt=inferType(mu)||'text'; return {me:s===myEmail(),content:m.content||'',msg_type:mt||'text',media_url:mu,t2:fmtTime(m.created_at),_id:m.id}; }
 function makeAIChat(){ return {id:'ai',name:'✨ Vibe ИИ-помощник',isAI:true,pinned:true,cat:'Личные',av:'ИИ',g:'linear-gradient(135deg,#7c3aed,#a855f7)',msgs:[{me:0,ai:true,content:'Привет! Я Vibe AI 💜 Спроси что угодно про музыку, биты и продакшн.',msg_type:'text',t2:now()}]}; }
 function showAuth(){ $('#authView').style.display='flex'; $('#listView').style.display='none'; $('#chatView').classList.remove('open'); st.chat=null; }
-function showList(){ $('#authView').style.display='none'; $('#listView').style.display='flex'; renderTabs(); renderList(); }
+function showList(){ $('#authView').style.display='none'; $('#listView').style.display='flex'; renderTabs(); renderList(); if(currentUser) loadStories(); }
 function initState(){ st.chats=[]; st.chats.push(makeAIChat()); }
 initState();
 function updateUsernameButton(){ const b=$('#usernameBtn'); if(!b) return; if(currentUser&&currentUser.username){ b.textContent='@'+currentUser.username; } else { b.textContent='@ник'; } }
@@ -388,8 +420,8 @@ async function onAuth(user){
       currentUser.active_frame=data.active_frame||null;
     }
   }catch(e){ console.warn('load profile:',e&&e.message); }
-  initState(); await loadChats(); subscribeRealtime(); showList();
-  updateUsernameButton(); updateWalletBtn(); renderMyAv();
+  initState(); await loadChats(); subscribeRealtime(); subscribeStories(); await loadStories();
+  showList(); updateUsernameButton(); updateWalletBtn(); renderMyAv();
   if(st.sub) $('#plusBtn').textContent='Vibe+ ✓';
   if(!currentUser.username) setTimeout(()=>openUsernameSheet(),120);
 }
@@ -451,13 +483,105 @@ function subscribeRealtime(){
     })
     .subscribe();
 }
+function subscribeStories(){
+  if(!sb) return;
+  try{ if(chanStories){ sb.removeChannel(chanStories); chanStories=null; } }catch(e){}
+  try{
+    chanStories=sb.channel('stories-rt')
+      .on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories())
+      .subscribe();
+  }catch(e){ console.warn('stories rt:',e&&e.message); }
+}
+async function loadStories(){
+  if(!sb||!currentUser) return;
+  try{
+    const cutoff=new Date(Date.now()-24*3600*1000).toISOString();
+    const {data,error}=await sb.from('stories').select('*').gte('created_at',cutoff).order('created_at',{ascending:false});
+    if(error){ console.warn('stories:',error.message); return; }
+    const emails=[...new Set((data||[]).map(s=>String(s.author_email||'').toLowerCase()).filter(Boolean))];
+    let profMap={};
+    if(emails.length){
+      try{
+        const {data:prof}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame').in('email',emails);
+        (prof||[]).forEach(p=>{ profMap[String(p.email||'').toLowerCase()]=p; });
+      }catch(e){}
+    }
+    storiesCache=(data||[]).map(s=>{
+      const em=String(s.author_email||'').toLowerCase();
+      const pr=profMap[em]||{};
+      return {id:s.id,email:em,username:pr.username||s.author_username||null,media:s.media_url,caption:s.caption||'',created:s.created_at,verified:!!pr.is_verified,plus:!!pr.is_plus,frame:pr.active_frame||null};
+    });
+    renderStories();
+  }catch(e){ console.warn(e); }
+}
+function renderStories(){
+  const el=$('#storiesStrip'); if(!el) return;
+  if(!currentUser){ el.innerHTML=''; return; }
+  const me=myEmail();
+  const html=['<div class="story" id="addStoryBtn"><div class="storyAv"><div class="inner" style="background:linear-gradient(135deg,#7c3aed,#a855f7);font-size:26px;color:#fff">+</div></div><span class="storyName own">История</span></div>'];
+  storiesCache.forEach((s,i)=>{
+    const isOwn=s.email===me;
+    const displayName=s.username?'@'+s.username:(s.email||'').split('@')[0];
+    const inner=s.media?'<img src="'+esc(s.media)+'" alt="">':esc(avFor(s.email,s.username));
+    const outerStyle=(s.verified||s.plus)?'background:linear-gradient(135deg,#a855f7,#ec4899,#3b82f6)':'background:linear-gradient(135deg,#a855f7,#ec4899)';
+    html.push('<div class="story" data-story="'+i+'"><div class="storyAv" style="'+outerStyle+'"><div class="inner">'+inner+'</div></div><span class="storyName'+(isOwn?' own':'')+'">'+esc(displayName)+badgesOf(s)+'</span></div>');
+  });
+  el.innerHTML=html.join('');
+  const addBtn=$('#addStoryBtn'); if(addBtn) addBtn.onclick=addStoryClick;
+  el.querySelectorAll('[data-story]').forEach(it=>it.onclick=()=>openStory(+it.dataset.story));
+}
+function addStoryClick(){
+  if(!currentUser) return;
+  if(!storyFileInput){
+    storyFileInput=document.createElement('input'); storyFileInput.type='file'; storyFileInput.accept='image/*'; storyFileInput.hidden=true; document.body.appendChild(storyFileInput);
+    storyFileInput.addEventListener('change',handleStoryFile);
+  }
+  storyFileInput.value=''; storyFileInput.click();
+}
+async function handleStoryFile(e){
+  const f=e.target.files&&e.target.files[0]; if(!f||!currentUser){ e.target.value=''; return; }
+  if(!f.type||!f.type.startsWith('image/')){ toast('Выбери изображение'); e.target.value=''; return; }
+  let caption=''; try{ caption=(prompt('Подпись к истории (необязательно)')||'').trim().slice(0,120); }catch(err){ caption=''; }
+  toast('Загрузка...');
+  const ext=(f.name&&f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const up=await uploadMedia(f,ext);
+  if(up.error){ alert('Ошибка загрузки: '+up.error.message); toast('Ошибка: '+up.error.message); e.target.value=''; return; }
+  try{
+    const {error}=await sb.from('stories').insert([{author_email:myEmail(),author_username:currentUser.username||null,media_url:up.url,caption:caption}]);
+    if(error){ alert('Ошибка записи: '+error.message); toast(error.message); e.target.value=''; return; }
+    await loadStories(); toast('История добавлена ✓');
+  }catch(e2){ alert('Ошибка: '+((e2&&e2.message)||'сеть')); }
+  e.target.value='';
+}
+function openStory(idx){
+  const s=storiesCache[idx]; if(!s) return;
+  const view=$('#storyView');
+  $('#storyImg').src=s.media||'';
+  $('#storyCap').textContent=s.caption||'';
+  $('#storyAuthor').innerHTML=esc(s.username?'@'+s.username:(s.email||'').split('@')[0])+badgesOf(s);
+  const sav=$('#storyAv');
+  sav.textContent=avFor(s.email,s.username); sav.style.background=gradFor(s.username||s.email); sav.className='av'+(s.frame?' '+frameClass(s.frame):'');
+  $('#storyProg').innerHTML='<i><b></b></i>';
+  view.classList.add('show');
+  const bar=$('#storyProg').querySelector('b');
+  bar.style.transition='none'; bar.style.width='0';
+  requestAnimationFrame(()=>{ bar.style.transition='width 5s linear'; bar.style.width='100%'; });
+  clearTimeout(storyTimer);
+  storyTimer=setTimeout(closeStory,5000);
+}
+function closeStory(){
+  clearTimeout(storyTimer);
+  const v=$('#storyView'); if(v) v.classList.remove('show');
+}
 async function doLogout(){
   try{ if(chan){ sb.removeChannel(chan); chan=null; } }catch(e){}
+  try{ if(chanStories){ sb.removeChannel(chanStories); chanStories=null; } }catch(e){}
   try{ await sb.auth.signOut(); }catch(e){}
-  currentUser=null; st.sub=false; initState(); st.chat=null;
+  currentUser=null; st.sub=false; initState(); st.chat=null; storiesCache=[];
   $('#authEmail').value=''; $('#authPass').value=''; authErr('');
   $('#plusBtn').textContent='Vibe+';
-  updateUsernameButton(); updateWalletBtn(); renderMyAv(); showAuth();
+  closeStory();
+  updateUsernameButton(); updateWalletBtn(); renderMyAv(); renderStories(); showAuth();
 }
 function renderTabs(){ $('#tabs').innerHTML=TABS.map(t=>'<button class="tab'+(t===st.tab?' on':'')+'" data-t="'+t+'">'+t+'</button>').join(''); }
 function preview(m){ if(!m) return 'Нет сообщений'; if(m.card) return '🎁 '+m.card.title; if(m.msg_type==='image') return '📷 Фото'; if(m.msg_type==='audio') return '🎙 Голосовое'; if(m.msg_type==='video') return '🎥 Видеокружок'; return m.content||''; }
@@ -733,7 +857,7 @@ function stopRec(sendIt){
   try{ rec.recorder.stop(); }catch(e){}
 }
 async function init(){
-  renderTabs(); renderGifts(); syncInput();
+  renderTabs(); renderGifts(); syncInput(); renderStories();
   $('#rwave').innerHTML=Array.from({length:16},(_,i)=>'<i style="animation-delay:'+(i*0.06).toFixed(2)+'s"></i>').join('');
   if(!sb){ authErr('Не удалось загрузить Supabase SDK. Проверь интернет.'); showAuth(); return; }
   try{ sb.auth.onAuthStateChange((event)=>{ if(event==='SIGNED_OUT'){ showAuth(); } }); }catch(e){}
@@ -812,6 +936,8 @@ $('#fileInput').addEventListener('change',async e=>{
   const ext=(f.name&&f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
   await sendMedia(f,'image','📷 Фото',ext); e.target.value='';
 });
+$('#storyClose').addEventListener('click',closeStory);
+$('#storyView').addEventListener('click',e=>{ if(e.target.id==='storyView'||e.target.classList.contains('storyMedia')||e.target.id==='storyImg') closeStory(); });
 init();
 })();
 </script>
