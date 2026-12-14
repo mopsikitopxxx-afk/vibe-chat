@@ -150,9 +150,10 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .rowBtns .c1{background:linear-gradient(135deg,#7c3aed,#a855f7)}
 .rowBtns .c2{background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1.5px #3b2d63}
 .hint{font-size:11px;color:var(--mut);text-align:center;margin-top:-4px}
-.bgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
-.bgItem{height:58px;border-radius:13px;cursor:pointer;box-shadow:inset 0 0 0 1px #2a2144;position:relative}
+.bgs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.bgItem{height:62px;border-radius:13px;cursor:pointer;box-shadow:inset 0 0 0 1px #2a2144;position:relative;overflow:hidden}
 .bgItem.on{box-shadow:inset 0 0 0 2px var(--acc)}
+.bgItem span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:8.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 .toast{position:absolute;bottom:96px;left:50%;transform:translate(-50%,18px);background:#241c3d;color:#fff;padding:11px 18px;border-radius:14px;font-size:12.5px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:300;box-shadow:0 12px 34px rgba(0,0,0,.55);max-width:88%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -228,7 +229,12 @@ const SUPA_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
 let sb=null;
 try{ if(window.supabase) sb=window.supabase.createClient(SUPA_URL,SUPA_KEY); }catch(e){ console.error(e); }
 const GRADS=['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#6366f1,#22d3ee)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#8b5cf6)','linear-gradient(135deg,#a855f7,#3b82f6)'];
-const BGS=['linear-gradient(135deg,#09070f,#1c1631)','linear-gradient(135deg,#0a0612,#241540)','linear-gradient(135deg,#0f0a1e,#3b1d5c)','linear-gradient(135deg,#0a0712,#1a1230)'];
+const BGS=[
+{name:'Неон',g:'linear-gradient(135deg,#1a103c,#2d1b69)'},
+{name:'Закат',g:'linear-gradient(135deg,#2e102f,#4c1d95)'},
+{name:'Сияние',g:'linear-gradient(135deg,#062c2b,#0f4c5c)'},
+{name:'Океан',g:'linear-gradient(135deg,#0b192c,#1e3a8a)'},
+{name:'Чёрный',g:'#09070f'}];
 const gifts=[
 {icon:'🌙',title:'Lunar Lofi',sub:'Ночная капсула',price:'199 ₽',g:'linear-gradient(135deg,#312e81,#7c3aed)',notes:[523.25,659.25,783.99,1046.5]},
 {icon:'🔥',title:'Fire Bars',sub:'Хип-хоп капсула',price:'299 ₽',g:'linear-gradient(135deg,#b91c1c,#f59e0b)',notes:[440,554.37,659.25,880]},
@@ -502,10 +508,10 @@ function renderTariffs(){
 }
 function renderBgs(){
   const cur=st.chat?getBg(st.chat.id):'';
-  $('#bgs').innerHTML=BGS.map((g,i)=>'<div class="bgItem'+(cur===g?' on':'')+'" data-bg="'+i+'" style="background:'+g+'"></div>').join('');
+  $('#bgs').innerHTML=BGS.map((b,i)=>'<div class="bgItem'+(cur===b.g?' on':'')+'" data-bg="'+i+'" style="background:'+b.g+'"><span>'+esc(b.name)+'</span></div>').join('');
   document.querySelectorAll('#bgs [data-bg]').forEach(el=>el.onclick=()=>{
-    const g=BGS[+el.dataset.bg];
-    if(st.chat){ if(!setBg(st.chat.id,g)) toast('Не удалось сохранить фон'); applyBg(); }
+    const b=BGS[+el.dataset.bg];
+    if(st.chat){ if(!setBg(st.chat.id,b.g)) toast('Не удалось сохранить фон'); applyBg(); }
     renderBgs();
   });
 }
