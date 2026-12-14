@@ -123,12 +123,30 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .vcircbub .vplay2,.vcircbub .vtime{position:relative;z-index:2}
 .vplay2{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.45);border:0;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .vtime{font-size:10.5px;font-weight:800;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:1px 8px}
-.inputbar{display:flex;gap:6px;align-items:center;padding:10px 12px 14px;flex-shrink:0;background:#09070f;border-top:1px solid var(--line)}
-.inputbar input{flex:1;min-width:0;background:var(--card);border:0;outline:0;border-radius:16px;padding:13px;color:var(--txt);font-size:14px;font-weight:500}
+.pollcard{background:var(--card2);border-radius:16px;padding:14px;min-width:190px;max-width:280px}
+.pollq{font-weight:700;font-size:14px;margin-bottom:10px;line-height:1.3;color:#fff}
+.pollopt{position:relative;padding:9px 12px;border-radius:11px;background:var(--card);margin-bottom:6px;cursor:pointer;overflow:hidden;font-size:13px;font-weight:600}
+.pollopt:last-child{margin-bottom:0}
+.pollopt.voted{box-shadow:inset 0 0 0 1.5px var(--acc)}
+.pollbar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(139,92,246,.5),rgba(139,92,246,.15));pointer-events:none;border-radius:11px;transition:width .3s}
+.pollrow{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pollcnt{color:var(--mut);font-size:11px;flex-shrink:0;font-weight:700}
+.pollopt.voted .pollcnt{color:var(--acc2)}
+.sticker{font-size:66px;line-height:1;padding:4px;user-select:none;text-shadow:0 2px 8px rgba(139,92,246,.35)}
+.stickerbtn{background:var(--card2);border:0;font-size:36px;padding:6px 0;border-radius:14px;cursor:pointer;line-height:1;aspect-ratio:1}
+.stickerbtn:active{transform:scale(.9)}
+.stickerbtn.locked{opacity:.5;position:relative}
+.stickerbtn.locked::after{content:'🔒';position:absolute;right:5px;bottom:3px;font-size:11px}
+.stabs{display:flex;gap:6px;margin-top:12px}
+.stab{flex:1;padding:9px;border-radius:12px;background:var(--card2);color:var(--mut);font-weight:700;font-size:12px;border:0;cursor:pointer}
+.stab.on{background:var(--acc);color:#fff}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.inputbar{display:flex;gap:5px;align-items:center;padding:10px 10px 14px;flex-shrink:0;background:#09070f;border-top:1px solid var(--line)}
+.inputbar input{flex:1;min-width:0;background:var(--card);border:0;outline:0;border-radius:16px;padding:12px;color:var(--txt);font-size:14px;font-weight:500}
 .inputbar input::placeholder{color:#6d6583}
-.ibtn{height:44px;min-width:42px;border-radius:14px;border:0;background:var(--card);color:var(--txt);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;user-select:none}
-.ibtn.ai{width:auto;padding:0 10px;font-size:12px;font-weight:800;color:var(--acc2)}
-.ibtn.send{background:var(--acc);color:#fff;font-size:19px;display:none}
+.ibtn{height:42px;min-width:34px;border-radius:13px;border:0;background:var(--card);color:var(--txt);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:1;user-select:none;padding:0 4px}
+.ibtn.ai{width:auto;padding:0 7px;font-size:11px;font-weight:800;color:var(--acc2);flex-shrink:0}
+.ibtn.send{background:var(--acc);color:#fff;font-size:19px;display:none;flex-shrink:0}
 .ibtn:active{filter:brightness(1.2)}
 .recbar{display:none;gap:8px;align-items:center;padding:10px 12px 14px;flex-shrink:0;background:#09070f;border-top:1px solid var(--line)}
 .recbar.show{display:flex}
@@ -244,9 +262,11 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
     <div class="inputbar" id="inputbar">
       <button class="ibtn" id="attachBtn">📎</button>
       <input id="msgInput" placeholder="Сообщение...">
+      <button class="ibtn" id="pollBtn" title="Опрос">📊</button>
+      <button class="ibtn" id="stickerBtn" title="Стикеры">😊</button>
       <button class="ibtn" id="mic">🎙</button>
       <button class="ibtn" id="camBtn">📹</button>
-      <button class="ibtn ai" id="aiBtn">✨ ИИ</button>
+      <button class="ibtn ai" id="aiBtn">✨</button>
       <button class="ibtn send" id="sendBtn">↑</button>
     </div>
     <div class="recbar" id="recbar">
@@ -281,6 +301,24 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
     <h3 style="margin-top:16px;font-size:15px">Магазин рамок для аватарок</h3>
     <div class="frames" id="framesGrid"></div>
   </div></div>
+  <div class="sheet" id="pollSheet"><div class="sheetIn">
+    <div class="grab"></div>
+    <h3>Создать опрос</h3>
+    <p>Вопрос и 2–4 варианта ответа</p>
+    <input class="newinp" id="pollQ" placeholder="Вопрос..." maxlength="120" style="margin-top:12px">
+    <div id="pollOpts" style="display:flex;flex-direction:column;gap:6px"></div>
+    <button class="actbtn" id="addOptBtn" style="background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1.5px #3b2d63;margin-top:10px">+ Добавить вариант</button>
+    <button class="actbtn" id="sendPollBtn" style="margin-top:10px">Опубликовать</button>
+  </div></div>
+  <div class="sheet" id="stickerSheet"><div class="sheetIn">
+    <div class="grab"></div>
+    <h3>Стикеры</h3>
+    <div class="stabs" id="stTabs">
+      <button class="stab on" data-stab="basic">Базовые</button>
+      <button class="stab" data-stab="exclusive">Vibe+ Эксклюзив</button>
+    </div>
+    <div class="sgrid" id="stickerGrid"></div>
+  </div></div>
   <div class="storyView" id="storyView">
     <div class="storyProg" id="storyProg"></div>
     <div class="storyTop">
@@ -314,6 +352,8 @@ const FRAMES=[
 {id:'emerald',name:'Изумрудный импульс',price:100,cls:'f-emerald',desc:'Пульсирующее зелёно-бирюзовое кольцо'},
 {id:'gold',name:'Кибер-золото',price:250,cls:'f-gold',desc:'Вращающийся золотой градиент'},
 {id:'flame',name:'Королевский пламень',price:500,cls:'f-flame',desc:'Двойное анимированное неоновое кольцо'}];
+const STICKERS_BASIC=['🔥','💜','🚀','🎧','😎','👏'];
+const STICKERS_EXCL=['👑','💎','🛸','🐉','🎸','⚡'];
 const gifts=[
 {icon:'🌙',title:'Lunar Lofi',sub:'Ночная капсула',price:'199 ₽',g:'linear-gradient(135deg,#312e81,#7c3aed)',notes:[523.25,659.25,783.99,1046.5]},
 {icon:'🔥',title:'Fire Bars',sub:'Хип-хоп капсула',price:'299 ₽',g:'linear-gradient(135deg,#b91c1c,#f59e0b)',notes:[440,554.37,659.25,880]},
@@ -325,6 +365,7 @@ const TABS=['Все','Личные','Каналы'];
 const st={tab:'Все',q:'',chat:null,sub:false,tariff:'full'};
 let currentUser=null,chan=null,chanStories=null,toastT=null,actx=null;
 let storiesCache=[],storyTimer=null,storyFileInput=null;
+let ownedStickers=new Set(),stickerTab='basic',pollOpts=['',''];
 function now(){ return new Date().toTimeString().slice(0,5); }
 function fmtTime(ts){ try{ const d=new Date(ts||Date.now()); if(isNaN(d.getTime())) throw 0; return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }catch(e){ return new Date().toTimeString().slice(0,5); } }
 function esc(s){ return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
@@ -345,7 +386,8 @@ function setBg(id,v){ try{ if(v) localStorage.setItem('vibe_bg_'+id,v); else loc
 function applyBg(){ const c=st.chat; if(!c) return; const bg=getBg(c.id); const el=$('#msgs'); if(bg){ el.style.background=bg; el.style.backgroundSize='cover'; el.style.backgroundPosition='center'; } else { el.style.background=''; el.style.backgroundSize=''; el.style.backgroundPosition=''; } }
 function tone(freqs){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended')actx.resume(); const t0=actx.currentTime; freqs.forEach((f,i)=>{ const o=actx.createOscillator(),g=actx.createGain(),t=t0+i*0.11; o.type='triangle'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.16,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.55); o.connect(g).connect(actx.destination); o.start(t); o.stop(t+0.62); }); }catch(e){} }
 function inferType(mu){ const u=String(mu||'').toLowerCase(); if(!u) return ''; if(/\.(mp4|webm|mov|m4v)(\?|$)/.test(u)||u.includes('/video')) return 'video'; if(/\.(mp3|wav|ogg|m4a|aac|opus)(\?|$)/.test(u)||u.includes('/audio')) return 'audio'; if(/\.(jpg|jpeg|png|gif|webp|avif|heic)(\?|$)/.test(u)||u.includes('/image')) return 'image'; return ''; }
-function msgFromRow(m){ const s=String(m.sender_email||'').trim().toLowerCase(); const mu=m.media_url||''; let mt=String(m.msg_type||'').toLowerCase(); if(!mt&&mu) mt=inferType(mu)||'text'; return {me:s===myEmail(),content:m.content||'',msg_type:mt||'text',media_url:mu,t2:fmtTime(m.created_at),_id:m.id}; }
+function parseExtra(v){ if(!v) return null; if(typeof v==='string'){ try{ return JSON.parse(v); }catch(e){ return null; } } return v; }
+function msgFromRow(m){ const s=String(m.sender_email||'').trim().toLowerCase(); const mu=m.media_url||''; let mt=String(m.msg_type||'').toLowerCase(); if(!mt&&mu) mt=inferType(mu)||'text'; return {me:s===myEmail(),content:m.content||'',msg_type:mt||'text',media_url:mu,extra_data:parseExtra(m.extra_data),t2:fmtTime(m.created_at),_id:m.id}; }
 function makeAIChat(){ return {id:'ai',name:'✨ Vibe ИИ-помощник',isAI:true,pinned:true,cat:'Личные',av:'ИИ',g:'linear-gradient(135deg,#7c3aed,#a855f7)',msgs:[{me:0,ai:true,content:'Привет! Я Vibe AI 💜 Спроси что угодно про музыку, биты и продакшн.',msg_type:'text',t2:now()}]}; }
 function showAuth(){ $('#authView').style.display='flex'; $('#listView').style.display='none'; $('#chatView').classList.remove('open'); st.chat=null; }
 function showList(){ $('#authView').style.display='none'; $('#listView').style.display='flex'; renderTabs(); renderList(); if(currentUser) loadStories(); }
@@ -407,6 +449,7 @@ async function doSignup(){
 }
 async function onAuth(user){
   currentUser={...user,email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false,balance:0,earned:0,owned:[],active_frame:null};
+  ownedStickers=new Set();
   try{ await sb.from('profiles').upsert({id:user.id,email:currentUser.email}); }catch(e){ console.warn('upsert:',e&&e.message); }
   try{
     const {data}=await sb.from('profiles').select('username,is_verified,is_plus,balance_vibes,earned_vibes,active_frame,owned_frames').eq('email',currentUser.email).maybeSingle();
@@ -420,6 +463,11 @@ async function onAuth(user){
       currentUser.active_frame=data.active_frame||null;
     }
   }catch(e){ console.warn('load profile:',e&&e.message); }
+  try{ const ls=JSON.parse(localStorage.getItem('vibe_stickers_'+currentUser.email)||'[]'); if(Array.isArray(ls)) ls.forEach(x=>ownedStickers.add(x)); }catch(e){}
+  try{
+    const {data:sd,error:se}=await sb.from('profiles').select('owned_stickers').eq('email',currentUser.email).maybeSingle();
+    if(!se&&sd&&Array.isArray(sd.owned_stickers)) sd.owned_stickers.forEach(x=>ownedStickers.add(x));
+  }catch(e){}
   initState(); await loadChats(); subscribeRealtime(); subscribeStories(); await loadStories();
   showList(); updateUsernameButton(); updateWalletBtn(); renderMyAv();
   if(st.sub) $('#plusBtn').textContent='Vibe+ ✓';
@@ -441,7 +489,7 @@ async function loadChats(){
   if(!sb||!currentUser) return;
   const me=myEmail();
   try{
-    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,msg_type,media_url,created_at').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
+    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,msg_type,media_url,extra_data,created_at').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
     if(error){ console.warn('loadChats:',error.message); return; }
     const byEmail={};
     (data||[]).forEach(m=>{
@@ -469,7 +517,7 @@ function subscribeRealtime(){
       const s=(m.sender_email||'').trim().toLowerCase(); const r=(m.receiver_email||'').trim().toLowerCase();
       if(s!==me&&r!==me) return;
       const other=s===me?r:s; if(!other||other===me) return;
-      const missing=!m.msg_type||m.media_url===undefined;
+      const missing=!m.msg_type||m.media_url===undefined||m.extra_data===undefined;
       if(missing){ try{ const {data}=await sb.from('messages').select('*').eq('id',m.id).maybeSingle(); if(data) m=data; }catch(e){} }
       let chat=st.chats.find(c=>c.email===other);
       if(!chat){ chat={id:'c'+other,email:other,name:other,username:null,verified:false,plus:false,frame:null,cat:'Личные',av:avFor(other),g:gradFor(other),msgs:[],unread:0}; st.chats.push(chat); }
@@ -479,6 +527,19 @@ function subscribeRealtime(){
       renderList();
       if(!chat.username||!chat.verified||!chat.plus||!chat.frame){
         try{ const {data}=await sb.from('profiles').select('username,is_verified,is_plus,active_frame').eq('email',other).maybeSingle(); if(data){ if(data.username){ chat.username=data.username; chat.name='@'+data.username; chat.av=avFor(other,chat.username); chat.g=gradFor(chat.username); } chat.verified=!!data.is_verified; chat.plus=!!data.is_plus; chat.frame=data.active_frame||null; renderList(); if(st.chat&&st.chat.id===chat.id){ setAv($('#chAv'),chat); $('#chName').innerHTML=esc(chat.name)+badgesOf(chat); } } }catch(e){}
+      }
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},payload=>{
+      const m=payload.new; if(!m||!m.id) return;
+      const me=myEmail();
+      const s=(m.sender_email||'').trim().toLowerCase(); const r=(m.receiver_email||'').trim().toLowerCase();
+      if(s!==me&&r!==me) return;
+      const other=s===me?r:s; if(!other||other===me) return;
+      const chat=st.chats.find(c=>c.email===other); if(!chat) return;
+      const existing=chat.msgs.find(x=>x._id===m.id);
+      if(existing){
+        existing.extra_data=parseExtra(m.extra_data);
+        if(st.chat&&st.chat.id===chat.id) renderMsgs();
       }
     })
     .subscribe();
@@ -577,14 +638,14 @@ async function doLogout(){
   try{ if(chan){ sb.removeChannel(chan); chan=null; } }catch(e){}
   try{ if(chanStories){ sb.removeChannel(chanStories); chanStories=null; } }catch(e){}
   try{ await sb.auth.signOut(); }catch(e){}
-  currentUser=null; st.sub=false; initState(); st.chat=null; storiesCache=[];
+  currentUser=null; st.sub=false; initState(); st.chat=null; storiesCache=[]; ownedStickers=new Set();
   $('#authEmail').value=''; $('#authPass').value=''; authErr('');
   $('#plusBtn').textContent='Vibe+';
   closeStory();
   updateUsernameButton(); updateWalletBtn(); renderMyAv(); renderStories(); showAuth();
 }
 function renderTabs(){ $('#tabs').innerHTML=TABS.map(t=>'<button class="tab'+(t===st.tab?' on':'')+'" data-t="'+t+'">'+t+'</button>').join(''); }
-function preview(m){ if(!m) return 'Нет сообщений'; if(m.card) return '🎁 '+m.card.title; if(m.msg_type==='image') return '📷 Фото'; if(m.msg_type==='audio') return '🎙 Голосовое'; if(m.msg_type==='video') return '🎥 Видеокружок'; return m.content||''; }
+function preview(m){ if(!m) return 'Нет сообщений'; if(m.card) return '🎁 '+m.card.title; if(m.msg_type==='image') return '📷 Фото'; if(m.msg_type==='audio') return '🎙 Голосовое'; if(m.msg_type==='video') return '🎥 Видеокружок'; if(m.msg_type==='poll') return '📊 Опрос'; if(m.msg_type==='sticker') return m.content||'😊 Стикер'; return m.content||''; }
 function renderList(){
   const L=$('#list'); L.innerHTML='';
   const q=st.q.toLowerCase();
@@ -618,6 +679,22 @@ async function openChat(c){
   $('#msgInput').value=''; syncInput();
 }
 function bars(n){ return Array.from({length:n},()=>'<i style="height:'+(6+Math.random()*14)+'px"></i>').join(''); }
+function renderPollHtml(m){
+  const ed=m.extra_data; if(!ed) return '<div class="bubble">'+esc(m.content||'Опрос')+'</div>';
+  const opts=ed.options||[];
+  const votes=ed.votes||{};
+  const total=Object.keys(votes).length;
+  const me=myEmail();
+  const myVote=votes[me];
+  let h='<div class="pollcard"><div class="pollq">'+esc(m.content||'Опрос')+'</div>';
+  opts.forEach((o,i)=>{
+    const cnt=Object.values(votes).filter(v=>v===i).length;
+    const pct=total>0?Math.round(cnt/total*100):0;
+    h+='<div class="pollopt'+(myVote===i?' voted':'')+'" data-poll-opt="'+i+'"><div class="pollbar" style="width:'+pct+'%"></div><div class="pollrow"><span>'+esc(o)+'</span><span class="pollcnt">'+pct+'% · '+cnt+'</span></div></div>';
+  });
+  h+='</div>';
+  return h;
+}
 function renderMsgHtml(m){
   if(m.card) return '<div class="gcard" style="background:'+m.card.g+'"><span class="gi2">'+m.card.icon+'</span><b>'+esc(m.card.title)+'</b><small>'+esc(m.card.sub)+'</small></div>';
   const url=m.media_url||''; const t=m.msg_type||'';
@@ -625,6 +702,8 @@ function renderMsgHtml(m){
   if(url&&t==='audio') return '<div class="vbub"><div class="vprog"></div><button class="vplay" type="button">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span></div>';
   if(url&&t==='video') return '<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+esc(url)+'" playsinline webkit-playsinline loop preload="metadata"></video><button class="vplay2" type="button">▶</button><span class="vtime">0:00</span></div></div>';
   if(url){ const inf=inferType(url); if(inf==='image') return '<div class="imgbub"><img src="'+esc(url)+'" alt="фото" loading="lazy"></div>'; if(inf==='audio') return '<div class="vbub"><div class="vprog"></div><button class="vplay" type="button">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span></div>'; if(inf==='video') return '<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+esc(url)+'" playsinline webkit-playsinline loop preload="metadata"></video><button class="vplay2" type="button">▶</button><span class="vtime">0:00</span></div></div>'; }
+  if(t==='poll'&&m.extra_data) return renderPollHtml(m);
+  if(t==='sticker'&&m.content) return '<div class="sticker">'+esc(m.content)+'</div>';
   if(m.ai) return '<div class="bubble ai-b">'+esc(m.content)+'</div>';
   return '<div class="bubble">'+esc(m.content)+'</div>';
 }
@@ -649,12 +728,32 @@ function bindMedia(scope,m){
     if(vbtn2) vbtn2.addEventListener('click',ev=>{ ev.stopPropagation(); vid.paused?vid.play().catch(()=>toast('Видео не воспроизводится')):vid.pause(); });
   }
 }
+function bindPoll(scope,m){
+  if(m.msg_type!=='poll'||!m.extra_data) return;
+  scope.querySelectorAll('[data-poll-opt]').forEach(el=>{
+    el.addEventListener('click',async ev=>{
+      ev.stopPropagation();
+      const idx=+el.dataset.pollOpt;
+      const me=myEmail();
+      if(!me) return;
+      const votes=Object.assign({},m.extra_data.votes||{});
+      votes[me]=idx;
+      const newExtra=Object.assign({},m.extra_data,{votes});
+      try{
+        const {error}=await sb.from('messages').update({extra_data:newExtra}).eq('id',m._id);
+        if(error){ toast('Ошибка: '+error.message); return; }
+        m.extra_data=newExtra;
+        renderMsgs();
+      }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
+    });
+  });
+}
 function renderMsgs(){
   const box=$('#msgs'),c=st.chat; if(!c) return; box.innerHTML='';
   c.msgs.forEach(m=>{
     const d=document.createElement('div'); d.className='msg '+(m.me?'me':'them');
     d.innerHTML=renderMsgHtml(m)+'<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
-    bindMedia(d,m); box.appendChild(d);
+    bindMedia(d,m); bindPoll(d,m); box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
 }
@@ -674,6 +773,35 @@ async function sendMsg(){
   if(!c.email) return;
   try{
     const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:t,msg_type:'text',media_url:null}]).select('*').single();
+    if(error){ toast('Ошибка: '+error.message); return; }
+    if(data&&!c.msgs.some(x=>x._id===data.id)) c.msgs.push(msgFromRow(data));
+    renderMsgs(); renderList();
+  }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
+}
+async function sendPoll(question,options){
+  if(!st.chat||!currentUser) return;
+  const c=st.chat;
+  const extra={options:options,votes:{}};
+  if(c.isAI||c.isChannel||!c.email){
+    c.msgs.push({me:1,content:question,msg_type:'poll',extra_data:extra,t2:now()});
+    renderMsgs(); renderList(); return;
+  }
+  try{
+    const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:question,msg_type:'poll',media_url:null,extra_data:extra}]).select('*').single();
+    if(error){ alert('Ошибка опроса: '+error.message); toast(error.message); return; }
+    if(data&&!c.msgs.some(x=>x._id===data.id)) c.msgs.push(msgFromRow(data));
+    renderMsgs(); renderList(); toast('Опрос опубликован ✓');
+  }catch(e){ alert('Ошибка: '+((e&&e.message)||'сеть')); }
+}
+async function sendSticker(emoji){
+  if(!st.chat||!currentUser||!emoji) return;
+  const c=st.chat;
+  if(c.isAI||c.isChannel||!c.email){
+    c.msgs.push({me:1,content:emoji,msg_type:'sticker',t2:now()});
+    renderMsgs(); renderList(); return;
+  }
+  try{
+    const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:emoji,msg_type:'sticker',media_url:null,extra_data:null}]).select('*').single();
     if(error){ toast('Ошибка: '+error.message); return; }
     if(data&&!c.msgs.some(x=>x._id===data.id)) c.msgs.push(msgFromRow(data));
     renderMsgs(); renderList();
@@ -739,6 +867,57 @@ async function handleFrameAction(act,fid){
     renderWallet(); updateWalletBtn(); renderMyAv(); renderList();
     if(st.chat) setAv($('#chAv'),st.chat);
   }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
+}
+function renderPollOpts(){
+  $('#pollOpts').innerHTML=pollOpts.map((o,i)=>
+    '<div style="display:flex;gap:6px;align-items:center">'+
+    '<input class="newinp" data-poll-in="'+i+'" value="'+esc(o)+'" placeholder="Вариант '+(i+1)+'" maxlength="60" style="margin:0;flex:1">'+
+    (pollOpts.length>2?'<button class="ibtn" data-poll-del="'+i+'" style="min-width:38px;font-size:13px;flex-shrink:0">✕</button>':'')+
+    '</div>'
+  ).join('');
+  $('#pollOpts').querySelectorAll('[data-poll-in]').forEach(el=>{
+    el.oninput=()=>{ pollOpts[+el.dataset.pollIn]=el.value; };
+  });
+  $('#pollOpts').querySelectorAll('[data-poll-del]').forEach(el=>{
+    el.onclick=()=>{ if(pollOpts.length<=2) return; pollOpts.splice(+el.dataset.pollDel,1); renderPollOpts(); };
+  });
+}
+function renderStickerPanel(){
+  const list=stickerTab==='basic'?STICKERS_BASIC:STICKERS_EXCL;
+  $('#stickerGrid').innerHTML=list.map(s=>{
+    const isExcl=STICKERS_EXCL.includes(s);
+    const owned=ownedStickers.has(s);
+    const canUse=!isExcl||st.sub||(currentUser&&currentUser.plus)||owned;
+    return '<button class="stickerbtn'+(canUse?'':' locked')+'" data-st="'+s+'">'+s+'</button>';
+  }).join('');
+  $('#stickerGrid').querySelectorAll('[data-st]').forEach(el=>el.onclick=()=>handleStickerClick(el.dataset.st));
+  $('#stTabs').querySelectorAll('[data-stab]').forEach(el=>{
+    el.classList.toggle('on',el.dataset.stab===stickerTab);
+    el.onclick=()=>{ stickerTab=el.dataset.stab; renderStickerPanel(); };
+  });
+}
+async function unlockSticker(emoji){
+  if(!sb||!currentUser) return;
+  if((currentUser.balance||0)<50){ toast('Нужно 50 Vibes (у тебя '+((currentUser.balance||0))+')'); return; }
+  if(!confirm('Открыть стикер '+emoji+' навсегда за 50 Vibes?')) return;
+  const newBal=(currentUser.balance||0)-50;
+  const list=[...ownedStickers,emoji];
+  try{ await sb.from('profiles').update({balance_vibes:newBal}).eq('id',currentUser.id); }catch(e){}
+  try{ await sb.from('profiles').update({owned_stickers:list}).eq('id',currentUser.id); }catch(e){}
+  try{ localStorage.setItem('vibe_stickers_'+currentUser.email, JSON.stringify(list)); }catch(e){}
+  currentUser.balance=newBal;
+  ownedStickers=new Set(list);
+  updateWalletBtn();
+  renderStickerPanel();
+  toast('Стикер '+emoji+' открыт навсегда!');
+}
+function handleStickerClick(s){
+  const isExcl=STICKERS_EXCL.includes(s);
+  const owned=ownedStickers.has(s);
+  const canUse=!isExcl||st.sub||(currentUser&&currentUser.plus)||owned;
+  if(!canUse){ unlockSticker(s); return; }
+  sendSticker(s);
+  closeSheet('stickerSheet');
 }
 function compressImg(file,cb){
   const rd=new FileReader();
@@ -857,7 +1036,7 @@ function stopRec(sendIt){
   try{ rec.recorder.stop(); }catch(e){}
 }
 async function init(){
-  renderTabs(); renderGifts(); syncInput(); renderStories();
+  renderTabs(); renderGifts(); syncInput(); renderStories(); renderPollOpts(); renderStickerPanel();
   $('#rwave').innerHTML=Array.from({length:16},(_,i)=>'<i style="animation-delay:'+(i*0.06).toFixed(2)+'s"></i>').join('');
   if(!sb){ authErr('Не удалось загрузить Supabase SDK. Проверь интернет.'); showAuth(); return; }
   try{ sb.auth.onAuthStateChange((event)=>{ if(event==='SIGNED_OUT'){ showAuth(); } }); }catch(e){}
@@ -907,6 +1086,17 @@ $('#msgInput').addEventListener('input',syncInput);
 $('#aiBtn').addEventListener('click',()=>{ if(!st.chat||!currentUser) return; if(st.chat.isAI){ st.chat.msgs.push({me:1,content:'✨ Спросить ИИ',msg_type:'text',t2:now()}); renderMsgs(); setTimeout(()=>{ st.chat.msgs.push({me:0,ai:true,content:aiReply(''),msg_type:'text',t2:now()}); renderMsgs(); renderList(); },700); } else toast('ИИ доступен в системном чате'); });
 $('#giftBtn').addEventListener('click',()=>openSheet('giftSheet'));
 $('#bgBtn').addEventListener('click',()=>{ renderBgs(); openSheet('bgSheet'); });
+$('#pollBtn').addEventListener('click',()=>{ if(!st.chat) return; pollOpts=['','']; $('#pollQ').value=''; renderPollOpts(); openSheet('pollSheet'); });
+$('#addOptBtn').addEventListener('click',()=>{ if(pollOpts.length>=4){ toast('Максимум 4 варианта'); return; } pollOpts.push(''); renderPollOpts(); });
+$('#sendPollBtn').addEventListener('click',async()=>{
+  const q=($('#pollQ').value||'').trim();
+  const opts=pollOpts.map(x=>x.trim()).filter(x=>x);
+  if(!q){ toast('Введи вопрос'); return; }
+  if(opts.length<2){ toast('Нужно минимум 2 варианта'); return; }
+  await sendPoll(q,opts);
+  closeSheet('pollSheet');
+});
+$('#stickerBtn').addEventListener('click',()=>{ renderStickerPanel(); openSheet('stickerSheet'); });
 $('#bgGalleryBtn').addEventListener('click',()=>{
   const hasPlus=st.sub||(currentUser&&currentUser.plus);
   if(!hasPlus){ toast('Своё фото доступно с Vibe+'); closeSheet('bgSheet'); renderTariffs(); openSheet('vibeSheet'); return; }
