@@ -547,10 +547,7 @@ function subscribeRealtime(){
       const other=s===me?r:s; if(!other||other===me) return;
       const chat=st.chats.find(c=>c.email===other); if(!chat) return;
       const existing=chat.msgs.find(x=>x._id===m.id);
-      if(existing){
-        existing.extra_data=parseExtra(m.extra_data);
-        if(st.chat&&st.chat.id===chat.id) renderMsgs();
-      }
+      if(existing){ existing.extra_data=parseExtra(m.extra_data); if(st.chat&&st.chat.id===chat.id) renderMsgs(); }
     })
     .subscribe();
 }
@@ -558,9 +555,7 @@ function subscribeStories(){
   if(!sb) return;
   try{ if(chanStories){ sb.removeChannel(chanStories); chanStories=null; } }catch(e){}
   try{
-    chanStories=sb.channel('stories-rt')
-      .on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories())
-      .subscribe();
+    chanStories=sb.channel('stories-rt').on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories()).subscribe();
   }catch(e){ console.warn('stories rt:',e&&e.message); }
 }
 async function loadStories(){
@@ -640,10 +635,7 @@ function openStory(idx){
   clearTimeout(storyTimer);
   storyTimer=setTimeout(closeStory,5000);
 }
-function closeStory(){
-  clearTimeout(storyTimer);
-  const v=$('#storyView'); if(v) v.classList.remove('show');
-}
+function closeStory(){ clearTimeout(storyTimer); const v=$('#storyView'); if(v) v.classList.remove('show'); }
 async function doLogout(){
   try{ if(chan){ sb.removeChannel(chan); chan=null; } }catch(e){}
   try{ if(chanStories){ sb.removeChannel(chanStories); chanStories=null; } }catch(e){}
@@ -691,19 +683,15 @@ async function openChat(c){
 function bars(n){ return Array.from({length:n},()=>'<i style="height:'+(6+Math.random()*14)+'px"></i>').join(''); }
 function renderPollHtml(m){
   const ed=m.extra_data; if(!ed) return '<div class="bubble">'+esc(m.content||'Опрос')+'</div>';
-  const opts=ed.options||[];
-  const votes=ed.votes||{};
-  const total=Object.keys(votes).length;
-  const me=myEmail();
-  const myVote=votes[me];
+  const opts=ed.options||[]; const votes=ed.votes||{}; const total=Object.keys(votes).length;
+  const me=myEmail(); const myVote=votes[me];
   let h='<div class="pollcard"><div class="pollq">'+esc(m.content||'Опрос')+'</div>';
   opts.forEach((o,i)=>{
     const cnt=Object.values(votes).filter(v=>v===i).length;
     const pct=total>0?Math.round(cnt/total*100):0;
     h+='<div class="pollopt'+(myVote===i?' voted':'')+'" data-poll-opt="'+i+'"><div class="pollbar" style="width:'+pct+'%"></div><div class="pollrow"><span>'+esc(o)+'</span><span class="pollcnt">'+pct+'% · '+cnt+'</span></div></div>';
   });
-  h+='</div>';
-  return h;
+  return h+'</div>';
 }
 function renderMsgHtml(m){
   if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){
@@ -748,16 +736,13 @@ function bindPoll(scope,m){
     el.addEventListener('click',async ev=>{
       ev.stopPropagation();
       const idx=+el.dataset.pollOpt;
-      const me=myEmail();
-      if(!me) return;
-      const votes=Object.assign({},m.extra_data.votes||{});
-      votes[me]=idx;
+      const me=myEmail(); if(!me) return;
+      const votes=Object.assign({},m.extra_data.votes||{}); votes[me]=idx;
       const newExtra=Object.assign({},m.extra_data,{votes});
       try{
         const {error}=await sb.from('messages').update({extra_data:newExtra}).eq('id',m._id);
         if(error){ toast('Ошибка: '+error.message); return; }
-        m.extra_data=newExtra;
-        renderMsgs();
+        m.extra_data=newExtra; renderMsgs();
       }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
     });
   });
@@ -766,11 +751,7 @@ function bindGift(scope,m){
   if(m.msg_type!=='gift') return;
   const el=scope.querySelector('.giftc'); if(!el) return;
   const ex=m.extra_data||{};
-  el.addEventListener('click',e=>{
-    e.stopPropagation();
-    const g=GIFTS.find(x=>x.id===ex.giftId);
-    if(g) tone(g.notes);
-  });
+  el.addEventListener('click',e=>{ e.stopPropagation(); const g=GIFTS.find(x=>x.id===ex.giftId); if(g) tone(g.notes); });
 }
 function renderMsgs(){
   const box=$('#msgs'),c=st.chat; if(!c) return; box.innerHTML='';
@@ -804,12 +785,8 @@ async function sendMsg(){
 }
 async function sendPoll(question,options){
   if(!st.chat||!currentUser) return;
-  const c=st.chat;
-  const extra={options:options,votes:{}};
-  if(c.isAI||c.isChannel||!c.email){
-    c.msgs.push({me:1,content:question,msg_type:'poll',extra_data:extra,t2:now()});
-    renderMsgs(); renderList(); return;
-  }
+  const c=st.chat; const extra={options:options,votes:{}};
+  if(c.isAI||c.isChannel||!c.email){ c.msgs.push({me:1,content:question,msg_type:'poll',extra_data:extra,t2:now()}); renderMsgs(); renderList(); return; }
   try{
     const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:question,msg_type:'poll',media_url:null,extra_data:extra}]).select('*').single();
     if(error){ alert('Ошибка опроса: '+error.message); toast(error.message); return; }
@@ -820,10 +797,7 @@ async function sendPoll(question,options){
 async function sendSticker(emoji){
   if(!st.chat||!currentUser||!emoji) return;
   const c=st.chat;
-  if(c.isAI||c.isChannel||!c.email){
-    c.msgs.push({me:1,content:emoji,msg_type:'sticker',t2:now()});
-    renderMsgs(); renderList(); return;
-  }
+  if(c.isAI||c.isChannel||!c.email){ c.msgs.push({me:1,content:emoji,msg_type:'sticker',t2:now()}); renderMsgs(); renderList(); return; }
   try{
     const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:emoji,msg_type:'sticker',media_url:null,extra_data:null}]).select('*').single();
     if(error){ toast('Ошибка: '+error.message); return; }
@@ -850,8 +824,8 @@ async function sendGift(giftId){
   try{
     const {data:rd}=await sb.from('profiles').select('gifts').eq('email',c.email).maybeSingle();
     let arr=Array.isArray(rd&&rd.gifts)?rd.gifts.slice():[];
-    const found=arr.find(x=>x&&x.id===giftId);
-    if(found) found.count=(found.count||0)+1;
+    const found=arr.find(x=>x&&x.id===giftId&&!x.isGold);
+    if(found) found.count=(found.count||1)+1;
     else arr.push({id:giftId,count:1});
     await sb.from('profiles').update({gifts:arr}).eq('email',c.email);
   }catch(e){ console.warn('gift recv:',e&&e.message); }
@@ -936,12 +910,8 @@ function renderPollOpts(){
     (pollOpts.length>2?'<button class="ibtn" data-poll-del="'+i+'" style="min-width:38px;font-size:13px;flex-shrink:0">✕</button>':'')+
     '</div>'
   ).join('');
-  $('#pollOpts').querySelectorAll('[data-poll-in]').forEach(el=>{
-    el.oninput=()=>{ pollOpts[+el.dataset.pollIn]=el.value; };
-  });
-  $('#pollOpts').querySelectorAll('[data-poll-del]').forEach(el=>{
-    el.onclick=()=>{ if(pollOpts.length<=2) return; pollOpts.splice(+el.dataset.pollDel,1); renderPollOpts(); };
-  });
+  $('#pollOpts').querySelectorAll('[data-poll-in]').forEach(el=>{ el.oninput=()=>{ pollOpts[+el.dataset.pollIn]=el.value; }; });
+  $('#pollOpts').querySelectorAll('[data-poll-del]').forEach(el=>{ el.onclick=()=>{ if(pollOpts.length<=2) return; pollOpts.splice(+el.dataset.pollDel,1); renderPollOpts(); }; });
 }
 function renderStickerPanel(){
   const list=stickerTab==='basic'?STICKERS_BASIC:STICKERS_EXCL;
@@ -966,10 +936,7 @@ async function unlockSticker(emoji){
   try{ await sb.from('profiles').update({balance_vibes:newBal}).eq('id',currentUser.id); }catch(e){}
   try{ await sb.from('profiles').update({owned_stickers:list}).eq('id',currentUser.id); }catch(e){}
   try{ localStorage.setItem('vibe_stickers_'+currentUser.email, JSON.stringify(list)); }catch(e){}
-  currentUser.balance=newBal;
-  ownedStickers=new Set(list);
-  updateWalletBtn();
-  renderStickerPanel();
+  currentUser.balance=newBal; ownedStickers=new Set(list); updateWalletBtn(); renderStickerPanel();
   toast('Стикер '+emoji+' открыт навсегда!');
 }
 function handleStickerClick(s){
@@ -977,8 +944,7 @@ function handleStickerClick(s){
   const owned=ownedStickers.has(s);
   const canUse=!isExcl||st.sub||(currentUser&&currentUser.plus)||owned;
   if(!canUse){ unlockSticker(s); return; }
-  sendSticker(s);
-  closeSheet('stickerSheet');
+  sendSticker(s); closeSheet('stickerSheet');
 }
 async function openProfile(email){
   if(!email) return;
@@ -991,12 +957,16 @@ async function openProfile(email){
     renderProfileUI(data);
   }catch(e){ $('#profileContent').innerHTML='<div style="text-align:center;padding:20px;color:var(--mut)">Ошибка: '+esc((e&&e.message)||'сеть')+'</div>'; }
 }
+function isGoldItem(it){ return !!(it&&(it.isGold||String(it.id||'').startsWith('gold-'))); }
+function baseGiftId(it){ return String(it&&it.id||'').replace(/^gold-/,''); }
 function renderProfileUI(p){
   const email=(p.email||'').toLowerCase();
   const isMe=email===myEmail();
   const gifts=Array.isArray(p.gifts)?p.gifts:[];
   const displayName=p.username?'@'+p.username:(email||'').split('@')[0];
   const avCls='av'+(p.active_frame?' '+frameClass(p.active_frame):'');
+  const mergeGroups=[];
+  gifts.forEach((it,idx)=>{ if(it&&it.id&&!isGoldItem(it)&&(it.count||1)>=3) mergeGroups.push(idx); });
   let h='<div style="display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:14px">';
   h+='<div class="'+avCls+'" style="width:72px;height:72px;border-radius:22px;font-size:22px;background:'+gradFor(p.username||email)+'">'+esc(avFor(email,p.username))+'</div>';
   h+='<b style="font-size:17px;font-weight:800">'+esc(displayName)+'</b>';
@@ -1004,26 +974,30 @@ function renderProfileUI(p){
   if(p.is_verified||p.is_plus){
     h+='<div style="font-size:13px;margin-top:2px;display:flex;gap:8px">'+(p.is_verified?'<span style="color:#3b82f6;font-weight:800">✔ Верифицирован</span>':'')+(p.is_plus?'<span style="color:#a78bfa;font-weight:800">⚡ Vibe+</span>':'')+'</div>';
   }
+  if(isMe){ h+='<button id="editUsernameBtn" style="margin-top:8px;background:var(--card2);border:0;color:var(--acc2);font-size:11px;font-weight:700;padding:8px 14px;border-radius:11px;cursor:pointer">✏️ Изменить @username</button>'; }
   h+='</div>';
   h+='<h3 style="font-size:15px;font-weight:800;margin-top:6px">🎁 Витрина подарков</h3>';
+  if(isMe&&mergeGroups.length>0){
+    mergeGroups.forEach(idx=>{
+      const it=gifts[idx]; const base=GIFTS.find(x=>x.id===it.id);
+      h+='<button data-mergeidx="'+idx+'" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);border:0;color:#fff;font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:0 6px 20px rgba(251,191,36,.5);animation:goldpulse 2s infinite;line-height:1.3">✨ Объединить '+(base?esc(base.title):esc(it.id))+' ×3 в Золотой значок</button>';
+    });
+  }
   if(!gifts.length){
-    h+='<p style="font-size:12.5px;color:var(--mut);margin-top:6px">Пока нет подарков</p>';
+    h+='<p style="font-size:12.5px;color:var(--mut);margin-top:6px">Пока нет подарков. Отправь или получи капсулу 🎁</p>';
   } else {
     h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">';
     gifts.forEach(it=>{
       if(!it||!it.id) return;
-      const baseId=it.id;
-      const isGold=baseId.startsWith('gold-');
-      const base=GIFTS.find(x=>x.id===(isGold?baseId.slice(5):baseId));
-      const g={icon:base?base.icon:'✨',title:base?(isGold?'Золотой '+base.title:base.title):baseId,sub:base?(isGold?'Легендарный':base.sub):'',g:isGold?'linear-gradient(135deg,#fbbf24,#f59e0b)':(base?base.g:'linear-gradient(135deg,#7c3aed,#a855f7)')};
+      const isGold=isGoldItem(it);
+      const bid=baseGiftId(it);
+      const base=GIFTS.find(x=>x.id===bid);
+      const g={icon:isGold?'👑':(base?base.icon:'🎁'),title:isGold?'Золотой '+(base?base.title:'подарок'):(base?base.title:it.id),g:isGold?'linear-gradient(135deg,#fbbf24,#f59e0b)':(base?base.g:'linear-gradient(135deg,#7c3aed,#a855f7)')};
       const cnt=it.count||1;
-      h+='<div class="pitem'+(isGold?' goldbadge':'')+'" data-pgift="'+esc(baseId)+'" style="background:'+g.g+';border-radius:14px;padding:10px 6px;text-align:center;color:#fff;cursor:pointer">';
+      h+='<div class="pitem'+(isGold?' goldbadge':'')+'" data-pgift="'+esc(bid)+'" data-isgold="'+(isGold?'1':'0')+'" style="background:'+g.g+';border-radius:14px;padding:10px 6px;text-align:center;color:#fff;cursor:pointer">';
       h+='<div style="font-size:26px;line-height:1">'+g.icon+'</div>';
       h+='<div style="font-size:10px;font-weight:700;margin-top:4px;line-height:1.2">'+esc(g.title)+'</div>';
       h+='<div style="font-size:10px;opacity:.85;margin-top:2px">×'+cnt+'</div>';
-      if(isMe&&!isGold&&cnt>=3){
-        h+='<button data-merge="'+esc(baseId)+'" style="margin-top:6px;width:100%;background:linear-gradient(135deg,#fbbf24,#f59e0b);border:0;color:#fff;font-weight:800;font-size:9px;padding:5px 2px;border-radius:9px;cursor:pointer;line-height:1.2">✨ Объединить</button>';
-      }
       h+='</div>';
     });
     h+='</div>';
@@ -1031,16 +1005,19 @@ function renderProfileUI(p){
   $('#profileContent').innerHTML=h;
   $('#profileContent').querySelectorAll('[data-pgift]').forEach(el=>{
     el.addEventListener('click',e=>{
-      if(e.target.closest('[data-merge]')) return;
+      if(e.target.closest('[data-mergeidx]')) return;
+      const isGold=el.dataset.isgold==='1';
       const bid=el.dataset.pgift;
-      const isGold=bid.startsWith('gold-');
-      const base=GIFTS.find(x=>x.id===(isGold?bid.slice(5):bid));
+      if(isGold){ tone([523.25,659.25,783.99,1046.5,1318.5]); return; }
+      const base=GIFTS.find(x=>x.id===bid);
       if(base) tone(base.notes);
     });
   });
-  $('#profileContent').querySelectorAll('[data-merge]').forEach(el=>{
-    el.addEventListener('click',e=>{ e.stopPropagation(); mergeGifts(email,el.dataset.merge); });
+  $('#profileContent').querySelectorAll('[data-mergeidx]').forEach(el=>{
+    el.addEventListener('click',e=>{ e.stopPropagation(); mergeGifts(email,gifts[+el.dataset.mergeidx].id); });
   });
+  const eub=$('#editUsernameBtn');
+  if(eub) eub.onclick=()=>{ closeSheet('profileSheet'); openUsernameSheet(); };
 }
 async function mergeGifts(email,baseId){
   if(!sb) return;
@@ -1050,17 +1027,16 @@ async function mergeGifts(email,baseId){
     const {data,error}=await sb.from('profiles').select('gifts').eq('email',email).maybeSingle();
     if(error||!data){ toast('Ошибка загрузки'); return; }
     let arr=Array.isArray(data.gifts)?data.gifts.slice():[];
-    const idx=arr.findIndex(x=>x&&x.id===baseId);
-    if(idx<0||(arr[idx].count||0)<3){ toast('Недостаточно подарков'); return; }
+    const idx=arr.findIndex(x=>x&&x.id===baseId&&!isGoldItem(x));
+    if(idx<0||(arr[idx].count||1)<3){ toast('Недостаточно подарков'); return; }
     arr[idx].count-=3;
     if(arr[idx].count<=0) arr.splice(idx,1);
-    const goldId='gold-'+baseId;
-    const goldIdx=arr.findIndex(x=>x&&x.id===goldId);
-    if(goldIdx>=0) arr[goldIdx].count=(arr[goldIdx].count||0)+1;
-    else arr.push({id:goldId,count:1});
+    const goldIdx=arr.findIndex(x=>x&&x.id===baseId&&isGoldItem(x));
+    if(goldIdx>=0) arr[goldIdx].count=(arr[goldIdx].count||1)+1;
+    else arr.push({id:baseId,isGold:true,count:1});
     const {error:err2}=await sb.from('profiles').update({gifts:arr}).eq('email',email);
     if(err2){ toast('Ошибка: '+err2.message); return; }
-    tone([659.25,783.99,1046.5,1318.5]);
+    tone([523.25,659.25,783.99,1046.5,1318.5]);
     toast('✨ Золотой значок получен!');
     openProfile(email);
   }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
@@ -1115,26 +1091,15 @@ async function findFriend(){
   const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);
   let found=null;
   try{
-    if(isEmail){
-      const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame').eq('email',raw).maybeSingle();
-      found=data;
-    }else{
-      const uname=raw.replace(/^@+/,''); if(!uname){ toast('Введи @username или Email'); return; }
-      const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame').eq('username',uname).maybeSingle();
-      found=data;
-    }
+    if(isEmail){ const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame').eq('email',raw).maybeSingle(); found=data; }
+    else{ const uname=raw.replace(/^@+/,''); if(!uname){ toast('Введи @username или Email'); return; } const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame').eq('username',uname).maybeSingle(); found=data; }
   }catch(e){ toast('Ошибка поиска: '+((e&&e.message)||'сеть')); return; }
   if(!found||!found.email){ toast('Пользователь не найден'); return; }
   const targetEmail=(found.email||'').toLowerCase();
   if(targetEmail===myEmail()){ toast('Нельзя создать чат с самим собой'); return; }
   let chat=st.chats.find(c=>c.email===targetEmail);
-  if(!chat){
-    chat={id:'c'+targetEmail,email:targetEmail,username:found.username||null,name:chatDisplayName(targetEmail,found.username),verified:!!found.is_verified,plus:!!found.is_plus,frame:found.active_frame||null,cat:'Личные',av:avFor(targetEmail,found.username),g:gradFor(found.username||targetEmail),msgs:[],unread:0};
-    st.chats.push(chat);
-  } else {
-    if(found.username&&!chat.username){ chat.username=found.username; chat.name='@'+found.username; chat.av=avFor(targetEmail,found.username); chat.g=gradFor(found.username); }
-    chat.verified=!!found.is_verified; chat.plus=!!found.is_plus; chat.frame=found.active_frame||null;
-  }
+  if(!chat){ chat={id:'c'+targetEmail,email:targetEmail,username:found.username||null,name:chatDisplayName(targetEmail,found.username),verified:!!found.is_verified,plus:!!found.is_plus,frame:found.active_frame||null,cat:'Личные',av:avFor(targetEmail,found.username),g:gradFor(found.username||targetEmail),msgs:[],unread:0}; st.chats.push(chat); }
+  else { if(found.username&&!chat.username){ chat.username=found.username; chat.name='@'+found.username; chat.av=avFor(targetEmail,found.username); chat.g=gradFor(found.username); } chat.verified=!!found.is_verified; chat.plus=!!found.is_plus; chat.frame=found.active_frame||null; }
   closeSheet('newSheet'); renderList(); openChat(chat);
   toast('Чат с '+chatDisplayName(targetEmail,found.username)+' открыт');
 }
@@ -1194,7 +1159,8 @@ async function init(){
 $('#loginBtn').addEventListener('click',doLogin);
 $('#signupBtn').addEventListener('click',doSignup);
 $('#logoutBtn').addEventListener('click',doLogout);
-$('#usernameBtn').addEventListener('click',openUsernameSheet);
+$('#usernameBtn').addEventListener('click',()=>{ if(currentUser&&currentUser.email) openProfile(currentUser.email); });
+$('#myAv').addEventListener('click',()=>{ if(currentUser&&currentUser.email) openProfile(currentUser.email); });
 $('#saveUsernameBtn').addEventListener('click',saveUsername);
 $('#usernameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') saveUsername(); });
 $('#plusBtn').addEventListener('click',()=>{ renderTariffs(); openSheet('vibeSheet'); });
@@ -1206,8 +1172,7 @@ document.querySelectorAll('#walletSheet [data-amt]').forEach(b=>b.onclick=async(
   try{
     const {error}=await sb.from('profiles').update({balance_vibes:newBal}).eq('id',currentUser.id);
     if(error){ toast('Ошибка: '+error.message); return; }
-    currentUser.balance=newBal;
-    renderWallet(); updateWalletBtn(); toast('+'+amt+' Vibes');
+    currentUser.balance=newBal; renderWallet(); updateWalletBtn(); toast('+'+amt+' Vibes');
   }catch(e){ toast('Ошибка: '+((e&&e.message)||'сеть')); }
 });
 $('#actBtn').addEventListener('click',async()=>{
@@ -1239,8 +1204,7 @@ $('#sendPollBtn').addEventListener('click',async()=>{
   const opts=pollOpts.map(x=>x.trim()).filter(x=>x);
   if(!q){ toast('Введи вопрос'); return; }
   if(opts.length<2){ toast('Нужно минимум 2 варианта'); return; }
-  await sendPoll(q,opts);
-  closeSheet('pollSheet');
+  await sendPoll(q,opts); closeSheet('pollSheet');
 });
 $('#stickerBtn').addEventListener('click',()=>{ renderStickerPanel(); openSheet('stickerSheet'); });
 $('#bgGalleryBtn').addEventListener('click',()=>{
@@ -1255,8 +1219,7 @@ $('#bgFile').addEventListener('change',e=>{
   compressImg(f,data=>{
     if(!data){ toast('Не удалось загрузить'); e.target.value=''; return; }
     const url='url('+data+') center/cover no-repeat';
-    const ok=setBg(st.chat.id,url);
-    applyBg(); closeSheet('bgSheet');
+    const ok=setBg(st.chat.id,url); applyBg(); closeSheet('bgSheet');
     toast(ok?'Фон установлен':'Фон применён (не сохранён)');
   });
   e.target.value='';
@@ -1276,7 +1239,6 @@ $('#storyClose').addEventListener('click',closeStory);
 $('#storyView').addEventListener('click',e=>{ if(e.target.id==='storyView'||e.target.classList.contains('storyMedia')||e.target.id==='storyImg') closeStory(); });
 $('#chAv').addEventListener('click',()=>{ if(st.chat&&st.chat.email) openProfile(st.chat.email); });
 $('#chName').addEventListener('click',()=>{ if(st.chat&&st.chat.email) openProfile(st.chat.email); });
-$('#myAv').addEventListener('click',()=>{ if(currentUser&&currentUser.email) openProfile(currentUser.email); });
 init();
 })();
 </script>
