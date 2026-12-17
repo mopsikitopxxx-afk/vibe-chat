@@ -376,11 +376,7 @@ function showAuth(){$('#authView').style.display='flex';$('#listView').style.dis
 function showList(){$('#authView').style.display='none';$('#listView').style.display='flex';renderTabs();renderList();if(currentUser)loadStories();}
 function initState(){st.chats=[];st.chats.push(makeAIChat());}
 initState();
-function updateUsernameButton(){
-  const b=$('#usernameBtn');if(!b)return;
-  if(!currentUser){b.textContent='@ник';return;}
-  b.textContent=currentUser.username?'@'+currentUser.username:'⚠️ Задать';
-}
+function updateUsernameButton(){const b=$('#usernameBtn');if(!b)return;if(!currentUser){b.textContent='@ник';return;}b.textContent=currentUser.username?'@'+currentUser.username:'⚠️ Задать';}
 function chatDisplayName(e,u){return u?'@'+u:(e||'');}
 function pairKeyFor(a,b){const arr=[String(a).toLowerCase(),String(b).toLowerCase()].sort();return arr[0]+'_'+arr[1];}
 function todayStr(){return new Date().toISOString().slice(0,10);}
@@ -789,10 +785,7 @@ async function saveMsgPrice(){
   try{const {error}=await sb.from('profiles').update({msg_price:v}).eq('id',currentUser.id);if(error){toast('Ошибка: '+error.message);return;}currentUser.msg_price=v;toast(v>0?'Цена: '+v+' Vibes':'Бесплатно для всех');}catch(e){toast('Ошибка');}
 }
 
-async function openMarket(){
-  openSheet('marketSheet');
-  await loadMarket();
-}
+async function openMarket(){openSheet('marketSheet');await loadMarket();}
 
 async function loadMarket(){
   if(!sb||!currentUser)return;
@@ -849,8 +842,8 @@ async function listMyUsername(){
   const price=Math.floor(+(inp&&inp.value)||0);
   if(price<1||price>100000){toast('Цена от 1 до 100000 Vibes');return;}
   try{
-    const {data:existing}=await sb.from('usernames_market').select('id').eq('username',currentUser.username).eq('is_sold',false).maybeSingle();
-    if(existing){toast('Уже выставлен');return;}
+    // Удаляем все старые лоты (в т.ч. проданные) этого ника, чтобы можно было выставить повторно
+    await sb.from('usernames_market').delete().eq('username',currentUser.username);
     const {error}=await sb.from('usernames_market').insert([{username:currentUser.username,price:price,seller_email:myEmail(),is_sold:false}]);
     if(error){toast('Ошибка: '+error.message);return;}
     toast('@'+currentUser.username+' выставлен за '+price+' Vibes');
@@ -860,12 +853,7 @@ async function listMyUsername(){
 
 async function cancelListing(id){
   if(!sb)return;
-  try{
-    const {error}=await sb.from('usernames_market').delete().eq('id',id);
-    if(error){toast('Ошибка: '+error.message);return;}
-    toast('Лот снят с продажи');
-    await loadMarket();
-  }catch(e){toast('Ошибка');}
+  try{const {error}=await sb.from('usernames_market').delete().eq('id',id);if(error){toast('Ошибка: '+error.message);return;}toast('Лот снят с продажи');await loadMarket();}catch(e){toast('Ошибка');}
 }
 
 async function buyUsername(id){
@@ -878,19 +866,28 @@ async function buyUsername(id){
     if(sellerEmail===myEmail()){toast('Это ваш лот');return;}
     const price=+lot.price;
     if((currentUser.balance||0)<price){toast('💎 Нужно '+price+' Vibes — пополни кошелёк');closeSheet('marketSheet');renderWallet();openSheet('walletSheet');return;}
-    const {data:sellerProfile}=await sb.from('profiles').select('username').eq('email',sellerEmail).maybeSingle();
+    const {data:sellerProfile}=await sb.from('profiles').select('username,earned_vibes').eq('email',sellerEmail).maybeSingle();
     if(!sellerProfile||sellerProfile.username!==lot.username){
       toast('Лот устарел');await sb.from('usernames_market').delete().eq('id',id);await loadMarket();return;
     }
+    // 1. СНАЧАЛА освобождаем ник у продавца (username = null) — иначе будет duplicate key на profiles.username
+    const {error:eFree}=await sb.from('profiles').update({username:null}).eq('email',sellerEmail);
+    if(eFree){toast('Ошибка освобождения ника: '+eFree.message);return;}
+    // 2. Теперь пишем ник покупателю и списываем баланс
     const nb=(currentUser.balance||0)-price;
     const {error:e2}=await sb.from('profiles').update({balance_vibes:nb,username:lot.username}).eq('id',currentUser.id);
-    if(e2){toast('Ошибка: '+e2.message);return;}
+    if(e2){
+      // Откат: возвращаем ник продавцу, если второй шаг не удался
+      try{await sb.from('profiles').update({username:lot.username}).eq('email',sellerEmail);}catch(_){}
+      toast('Ошибка покупки: '+e2.message);return;
+    }
     currentUser.balance=nb;currentUser.username=lot.username;
+    // 3. Начисляем продавцу 90% на earned_vibes (10% комиссия платформы)
     const earn=Math.floor(price*0.9);
-    const {data:seller}=await sb.from('profiles').select('earned_vibes').eq('email',sellerEmail).maybeSingle();
-    const ne=+((seller&&seller.earned_vibes)||0)+earn;
-    await sb.from('profiles').update({earned_vibes:ne,username:null}).eq('email',sellerEmail);
-    await sb.from('usernames_market').update({is_sold:true}).eq('id',id);
+    const ne=+((sellerProfile.earned_vibes)||0)+earn;
+    await sb.from('profiles').update({earned_vibes:ne}).eq('email',sellerEmail);
+    // 4. Удаляем проданный лот, чтобы ник можно было выставить заново
+    await sb.from('usernames_market').delete().eq('id',id);
     updateWalletBtn();updateUsernameButton();renderMyAv();renderList();
     if($('#walletSheet').classList.contains('show'))renderWallet();
     tone([659.25,783.99,1046.5,1318.5]);
