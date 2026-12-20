@@ -715,7 +715,7 @@ async function getWhisperPipeline(){
         for(let i=0;i<80&&typeof window.__vibeWhisperPipeline!=='function';i++)await new Promise(r=>setTimeout(r,100));
       }
       if(typeof window.__vibeWhisperPipeline!=='function')throw new Error('Не удалось загрузить Transformers.js. Проверь подключение к CDN.');
-      return await window.__vibeWhisperPipeline('automatic-speech-recognition','Xenova/whisper-tiny',{ quantized:true });
+      return await window.__vibeWhisperPipeline('automatic-speech-recognition','Xenova/whisper-base',{ quantized:true });
     })().catch(err=>{whisperPipelinePromise=null;throw err;});
   }
   return whisperPipelinePromise;
@@ -729,7 +729,7 @@ async function startAudioTranscription(url,textEl,message){
   message._transcribing=true;textEl.innerHTML='<b>⏳ Нейросеть слушает аудио...</b><small>Первая загрузка модели может занять некоторое время.</small>';
   try{
     const transcriber=await getWhisperPipeline();
-    const result=await transcriber(url,{language:'russian',task:'transcribe'});
+    const result=await transcriber(url,{language:'russian',task:'transcribe',chunk_length_s:30,stride_length_s:5});
     const transcript=String(result&&result.text||'').trim();
     if(!transcript)throw new Error('Речь не распознана или аудио не содержит речи.');
     const nextExtra=Object.assign({},parseExtra(message.extra_data)||{},{transcript});
