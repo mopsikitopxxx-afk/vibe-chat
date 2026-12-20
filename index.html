@@ -334,6 +334,10 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
   <input type="file" id="bgFile" accept="image/*" hidden>
   <div class="toast" id="toast"></div>
 </div>
+<script type="module">
+import { pipeline } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+window.__vibeWhisperPipeline = pipeline;
+</script>
 <script>
 (function(){
 'use strict';
@@ -357,6 +361,7 @@ let currentUser=null,chan=null,chanStories=null,chanSelf=null,toastT=null,actx=n
 let storiesCache=[],storyTimer=null,storyFileInput=null;
 let ownedStickers=new Set(),stickerTab='basic',pollOpts=['',''];
 let hiddenMode=false,burnEnabled=false,activeBurnTimers=new Map();
+let messagePollTimer=null,messagePollBusy=false,whisperPipelinePromise=null;
 
 function now(){return new Date().toTimeString().slice(0,5);}
 function fmtTime(ts){try{const d=new Date(ts||Date.now());if(isNaN(d.getTime()))throw 0;return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return new Date().toTimeString().slice(0,5);}}
@@ -482,7 +487,7 @@ async function onAuth(user){
   try{const {data}=await sb.from('profiles').select('username,is_verified,is_plus,balance_vibes,earned_vibes,active_frame,owned_frames,msg_price,secret_pin,hidden_chats,free_burn_date').eq('email',currentUser.email).maybeSingle();if(data){if(data.username)currentUser.username=String(data.username).toLowerCase();if(data.is_plus){st.sub=true;currentUser.plus=true;}currentUser.verified=!!data.is_verified;currentUser.balance=+(data.balance_vibes||0);currentUser.earned=+(data.earned_vibes||0);currentUser.owned=Array.isArray(data.owned_frames)?data.owned_frames:[];currentUser.active_frame=data.active_frame||null;currentUser.msg_price=+(data.msg_price||0);currentUser.secret_pin=data.secret_pin||null;currentUser.hiddenChats=Array.isArray(data.hidden_chats)?data.hidden_chats:[];currentUser.free_burn_date=data.free_burn_date||null;}}catch(e){}
   try{const ls=JSON.parse(localStorage.getItem('vibe_stickers_'+currentUser.email)||'[]');if(Array.isArray(ls))ls.forEach(x=>ownedStickers.add(x));}catch(e){}
   try{const {data:sd}=await sb.from('profiles').select('owned_stickers').eq('email',currentUser.email).maybeSingle();if(sd&&Array.isArray(sd.owned_stickers))sd.owned_stickers.forEach(x=>ownedStickers.add(x));}catch(e){}
-  initState();await loadChats();await loadStreaksForChats();subscribeRealtime();subscribeStories();subscribeSelfProfile();await loadStories();
+  initState();await loadChats();await loadStreaksForChats();subscribeRealtime();startMessagePolling();subscribeStories();subscribeSelfProfile();await loadStories();
   showList();updateUsernameButton();updateWalletBtn();renderMyAv();
   if(st.sub)$('#plusBtn').textContent='Vibe+ ✓';
   if(!currentUser.username)setTimeout(()=>openUsernameSheet(),120);
@@ -598,6 +603,7 @@ function openStory(idx){
 }
 function closeStory(){clearTimeout(storyTimer);$('#storyView').classList.remove('show');}
 async function doLogout(){
+  if(messagePollTimer){clearInterval(messagePollTimer);messagePollTimer=null;}messagePollBusy=false;
   try{if(chan){sb.removeChannel(chan);chan=null;}}catch(e){}
   try{if(chanStories){sb.removeChannel(chanStories);chanStories=null;}}catch(e){}
   try{if(chanSelf){sb.removeChannel(chanSelf);chanSelf=null;}}catch(e){}
@@ -701,21 +707,42 @@ async function openHiddenFolder(){
 }
 function updateHideChatButton(){const b=$('#hideChatBtn');if(!b)return;const c=st.chat;if(!c||!c.email){b.style.display='none';return;}b.style.display='inline-block';const hidden=!!(currentUser&&currentUser.hiddenChats&&currentUser.hiddenChats.includes(c.email.toLowerCase()));b.textContent=hidden?'👁️ Вернуть':'👁️ Скрыть';}
 async function toggleHiddenChat(){const c=st.chat;if(!c||!c.email||!currentUser||!sb)return;const e=c.email.toLowerCase(),arr=Array.isArray(currentUser.hiddenChats)?currentUser.hiddenChats.slice():[];const hidden=arr.includes(e),next=hidden?arr.filter(x=>x!==e):[...arr,e];try{const {error}=await sb.from('profiles').update({hidden_chats:next}).eq('id',currentUser.id);if(error){toast('Ошибка: '+error.message);return;}currentUser.hiddenChats=next;updateHideChatButton();renderList();toast(hidden?'Чат возвращён в общий список':'Чат скрыт');if(hiddenMode&&!next.includes(e)){/* keep folder open */}}catch(err){toast('Ошибка сохранения');}}
+async function getWhisperPipeline(){
+  if(!whisperPipelinePromise){
+    whisperPipelinePromise=(async()=>{
+      if(typeof window.__vibeWhisperPipeline!=='function'){
+        // Module script may still be loading; wait briefly for the local browser pipeline bootstrap.
+        for(let i=0;i<80&&typeof window.__vibeWhisperPipeline!=='function';i++)await new Promise(r=>setTimeout(r,100));
+      }
+      if(typeof window.__vibeWhisperPipeline!=='function')throw new Error('Не удалось загрузить Transformers.js. Проверь подключение к CDN.');
+      return await window.__vibeWhisperPipeline('automatic-speech-recognition','Xenova/whisper-tiny',{ quantized:true });
+    })().catch(err=>{whisperPipelinePromise=null;throw err;});
+  }
+  return whisperPipelinePromise;
+}
 async function startAudioTranscription(url,textEl,message){
-  if(!textEl)return;textEl.style.display='block';
-  const saved=message&&message.extra_data&&String(message.extra_data.transcript||'').trim();
+  if(!textEl||!message)return;textEl.style.display='block';
+  if(!currentUser||currentUser.plus!==true){renderTariffs();openSheet('vibeSheet');return;}
+  const saved=message.extra_data&&String(message.extra_data.transcript||'').trim();
   if(saved){textEl.innerHTML='<b>📝 Расшифровка</b><div>'+esc(saved)+'</div>';return;}
-  // Web Speech API cannot reliably consume an existing audio file. Never start it against playback:
-  // Chrome commonly returns the misleading "network" error. Recording-time transcript is used instead.
-  textEl.innerHTML='<b>🎧 Анализ голосового</b><div>Для этого старого сообщения нет сохранённой расшифровки. Длительность и уровень звука можно оценить, но они не позволяют восстановить произнесённые слова.</div>';
+  if(message._transcribing){textEl.innerHTML='<b>⏳ Нейросеть слушает аудио...</b>';return;}
+  message._transcribing=true;textEl.innerHTML='<b>⏳ Нейросеть слушает аудио...</b><small>Первая загрузка модели может занять некоторое время.</small>';
   try{
-    const response=await fetch(url);if(!response.ok)throw new Error('Файл недоступен');const blob=await response.blob();
-    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('AudioContext недоступен');
-    const ctx=new AC();const buf=await ctx.decodeAudioData(await blob.arrayBuffer());let peak=0,sum=0,count=0;
-    for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c);for(let i=0;i<a.length;i+=Math.max(1,Math.floor(a.length/50000))){const v=Math.abs(a[i]);peak=Math.max(peak,v);sum+=v*v;count++;}}
-    const rms=count?Math.sqrt(sum/count):0;await ctx.close();
-    textEl.innerHTML='<b>🎧 Голосовое проанализировано</b><div>Длительность: '+fmtDur(buf.duration)+' · Средняя громкость: '+Math.round(rms*100)+'% · Пик: '+Math.round(peak*100)+'%</div><small>Точная текстовая расшифровка для этого сообщения недоступна: аудиоанализ не распознаёт речь. Новые записи сохраняют распознанный текст, если SpeechRecognition доступен во время записи.</small>';
-  }catch(err){textEl.innerHTML='<b>🎧 Расшифровка пока недоступна</b><div>Текст не был сохранён при записи, а браузер не смог проанализировать аудиофайл. Ошибка сетевого распознавания больше не показывается.</div>';}
+    const transcriber=await getWhisperPipeline();
+    const result=await transcriber(url,{language:'russian',task:'transcribe'});
+    const transcript=String(result&&result.text||'').trim();
+    if(!transcript)throw new Error('Речь не распознана или аудио не содержит речи.');
+    const nextExtra=Object.assign({},parseExtra(message.extra_data)||{},{transcript});
+    if(!message._id)throw new Error('У сообщения отсутствует ID — невозможно сохранить расшифровку.');
+    const {error}=await sb.from('messages').update({extra_data:nextExtra}).eq('id',message._id);
+    if(error)throw error;
+    message.extra_data=nextExtra;
+    textEl.innerHTML='<b>📝 Расшифровка</b><div>'+esc(transcript)+'</div>';
+  }catch(err){
+    console.error('Vibe Whisper transcription:',err);
+    const msg=String(err&&err.message||err||'Неизвестная ошибка');
+    textEl.innerHTML='<b>⚠️ Не удалось расшифровать</b><div>'+esc(msg)+'</div><small>Проверь доступ к CDN, совместимость браузера и CORS для аудиофайла.</small>';
+  }finally{message._transcribing=false;}
 }
 async function openBurnMedia(scope,m,t){
   if(!m.media_url||m.is_viewed)return;const host=scope.querySelector('[data-burn-open]');if(!host)return;
@@ -747,15 +774,63 @@ function bindGift(scope,m){
   const ex=m.extra_data||{};
   el.addEventListener('click',e=>{e.stopPropagation();const g=GIFTS.find(x=>x.id===ex.giftId);if(g)tone(g.notes);});
 }
+function messageSignature(m){return JSON.stringify([m.content,m.msg_type,m.media_url,m.extra_data,m.is_burn,m.is_viewed,m.t2]);}
+function makeMessageNode(m){
+  const d=document.createElement('div');d.className='msg '+(m.sys?'sys':(m.me?'me':'them'));
+  if(m._id!==undefined&&m._id!==null)d.dataset.msgId=String(m._id);
+  d.dataset.signature=messageSignature(m);
+  if(m.sys)d.innerHTML=renderMsgHtml(m);
+  else d.innerHTML=renderMsgHtml(m)+'<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
+  bindMedia(d,m);bindPoll(d,m);bindGift(d,m);return d;
+}
 function renderMsgs(){
   const box=$('#msgs'),c=st.chat;if(!c)return;box.innerHTML='';
-  c.msgs.forEach(m=>{
-    const d=document.createElement('div');d.className='msg '+(m.sys?'sys':(m.me?'me':'them'));
-    if(m.sys){d.innerHTML=renderMsgHtml(m);box.appendChild(d);return;}
-    d.innerHTML=renderMsgHtml(m)+'<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
-    bindMedia(d,m);bindPoll(d,m);bindGift(d,m);box.appendChild(d);
-  });
+  c.msgs.forEach(m=>box.appendChild(makeMessageNode(m)));
   box.scrollTop=box.scrollHeight;
+}
+function startMessagePolling(){
+  if(messagePollTimer)clearInterval(messagePollTimer);
+  messagePollTimer=setInterval(()=>{pollMessagesQuietly();},2000);
+}
+async function pollMessagesQuietly(){
+  if(messagePollBusy||!sb||!currentUser)return;messagePollBusy=true;
+  try{
+    const me=myEmail();
+    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,msg_type,media_url,extra_data,created_at,is_burn,is_viewed').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
+    if(error||!Array.isArray(data))return;
+    const byEmail=new Map();
+    for(const row of data){const sender=String(row.sender_email||'').trim().toLowerCase(),receiver=String(row.receiver_email||'').trim().toLowerCase();const other=sender===me?receiver:sender;if(!other||other===me)continue;if(!byEmail.has(other))byEmail.set(other,[]);byEmail.get(other).push(row);}
+    for(const [email,rows] of byEmail){
+      let chat=st.chats.find(c=>c.email===email);
+      if(!chat){chat={id:'c'+email,email,name:email,username:null,verified:false,plus:false,frame:null,msg_price:0,cat:'Личные',av:avFor(email),g:gradFor(email),msgs:[],unread:0};st.chats.push(chat);}
+      const existing=new Map(chat.msgs.filter(m=>m._id!==undefined&&m._id!==null).map(m=>[String(m._id),m]));
+      const merged=[];
+      for(const row of rows){const fresh=msgFromRow(row),key=String(row.id),prior=existing.get(key);if(prior){Object.assign(prior,fresh);merged.push(prior);}else{merged.push(fresh);if(!(st.chat&&st.chat.id===chat.id))chat.unread=(chat.unread||0)+1;}}
+      // Preserve local-only/system items that do not have a database id.
+      chat.msgs.filter(m=>m._id===undefined||m._id===null).forEach(m=>merged.push(m));
+      chat.msgs=merged;
+    }
+    await loadUsernamesForChats();
+    st.chats.forEach(c=>{if(c.email&&!c.isChannel){c.av=avFor(c.email,c.username);c.g=gradFor(c.username||c.email);}});
+    const open=st.chat;
+    if(open&&open.email){
+      const box=$('#msgs');if(box){
+        const wasNearBottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+        const current=open.msgs;
+        const wanted=new Set(current.filter(m=>m._id!==undefined&&m._id!==null).map(m=>String(m._id)));
+        [...box.querySelectorAll('[data-msg-id]')].forEach(node=>{if(!wanted.has(node.dataset.msgId))node.remove();});
+        current.forEach(m=>{
+          if(m._id===undefined||m._id===null)return;
+          const key=String(m._id);let node=[...box.querySelectorAll('[data-msg-id]')].find(n=>n.dataset.msgId===key);
+          const sig=messageSignature(m);
+          if(!node){node=makeMessageNode(m);box.appendChild(node);}
+          else if(node.dataset.signature!==sig){const fresh=makeMessageNode(m);node.replaceWith(fresh);}
+        });
+        if(wasNearBottom)box.scrollTop=box.scrollHeight;
+      }
+    }
+    renderList();
+  }catch(e){console.warn('Vibe message polling:',e);}finally{messagePollBusy=false;}
 }
 function aiReply(t){const FREE='✨ Я Vibe AI. Полные ответы доступны с подпиской Vibe+. Активируй демо — и я отвечу 💜';const TIPS=['начни с простого лупа на 4 такта — проще поймать грув.','сведи в наушниках и мониторах.','сделай паузу на 8 тактов перед дропом.','добавь реверб на вокал, не больше 20% wet.','бит в 140 BPM с плотным 808 — классика.'];if(!st.sub)return FREE;let r='🤖 '+rnd(TIPS);if(t)r+=' По поводу «'+String(t).slice(0,60)+'»: '+rnd(TIPS);return r;}
 
@@ -1049,7 +1124,7 @@ async function findFriend(){
 }
 function createChannel(){const name=($('#newName').value||'').trim();if(!name){toast('Введи название');return;}const chat={id:'ch'+Date.now(),name,isChannel:true,cat:'Каналы',av:name.slice(0,2).toUpperCase(),g:rnd(GRADS),msgs:[{me:0,content:'Канал создан',msg_type:'text',t2:now()}]};st.chats.push(chat);closeSheet('newSheet');renderList();openChat(chat);toast('Канал создан 📣');}
 function mimeFor(v){const T=v?['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4'];for(const t of T){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
-const rec={active:false,mode:'voice',recorder:null,chunks:[],start:0,timer:null,stream:null,recognition:null,transcript:'',recognitionSupported:false};
+const rec={active:false,mode:'voice',recorder:null,chunks:[],start:0,timer:null,stream:null};
 async function startRec(mode){
   if(rec.active||!st.chat)return;
   if(!navigator.mediaDevices||!window.MediaRecorder){toast('Запись не поддерживается');return;}
@@ -1059,19 +1134,15 @@ async function startRec(mode){
   if(mode==='video'){const pv=$('#camPreview');if(pv){pv.srcObject=stream;const p=pv.play();if(p&&p.catch)p.catch(()=>{});}}
   const mime=mimeFor(mode==='video');let mr;
   try{mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){toast('Формат не поддерживается');stream.getTracks().forEach(t=>t.stop());return;}
-  rec.recorder=mr;rec.chunks=[];rec.transcript='';rec.recognition=null;rec.recognitionSupported=false;
-  if(mode==='voice'){
-    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(SR){try{const recognition=new SR();recognition.lang='ru-RU';recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)rec.transcript+=(e.results[i][0].transcript||'')+' ';}};recognition.onerror=e=>console.warn('SpeechRecognition recording:',e.error);recognition.onend=()=>{if(rec.active&&rec.mode==='voice'){try{recognition.start();}catch(e){}}};recognition.start();rec.recognition=recognition;rec.recognitionSupported=true;}catch(e){console.warn('SpeechRecognition unavailable during recording',e);}}
-  }
+  rec.recorder=mr;rec.chunks=[];
   mr.ondataavailable=e=>{if(e.data&&e.data.size)rec.chunks.push(e.data);};
-  mr.onstop=async ()=>{stream.getTracks().forEach(t=>t.stop());const pv=$('#camPreview');if(pv)pv.srcObject=null;const blob=new Blob(rec.chunks,{type:mr.mimeType||(mode==='video'?'video/webm':'audio/webm')});if(!st.chat)return;if(mode==='video')await sendMedia(blob,'video','🎥 Видеокружок','webm');else {try{if(rec.recognition)rec.recognition.stop();}catch(e){}const transcript=String(rec.transcript||'').trim();await sendMedia(blob,'audio','🎙 Голосовое','webm',transcript);}tone([659.25,523.25]);};
+  mr.onstop=async ()=>{stream.getTracks().forEach(t=>t.stop());const pv=$('#camPreview');if(pv)pv.srcObject=null;const blob=new Blob(rec.chunks,{type:mr.mimeType||(mode==='video'?'video/webm':'audio/webm')});if(!st.chat)return;if(mode==='video')await sendMedia(blob,'video','🎥 Видеокружок','webm');else await sendMedia(blob,'audio','🎙 Голосовое','webm');tone([659.25,523.25]);};
   mr.start();rec.active=true;rec.start=Date.now();
   const rb=$('#recbar');rb.classList.add('show');rb.classList.toggle('video',mode==='video');$('#inputbar').style.display='none';$('#rtime').textContent='0:00';
   clearInterval(rec.timer);rec.timer=setInterval(()=>{$('#rtime').textContent=fmtDur((Date.now()-rec.start)/1000);},200);
   tone(mode==='video'?[440,587.33]:[392,523.25]);
 }
-function stopRec(sendIt){if(!rec.active)return;clearInterval(rec.timer);$('#recbar').classList.remove('show','video');$('#inputbar').style.display='';rec.active=false;if(!sendIt){try{if(rec.recognition)rec.recognition.stop();}catch(e){}try{rec.recorder.onstop=null;rec.recorder.stop();}catch(e){}if(rec.stream)rec.stream.getTracks().forEach(t=>t.stop());const pv=$('#camPreview');if(pv)pv.srcObject=null;toast('Отменено');return;}try{if(rec.recognition)rec.recognition.stop();}catch(e){}try{rec.recorder.stop();}catch(e){}}
+function stopRec(sendIt){if(!rec.active)return;clearInterval(rec.timer);$('#recbar').classList.remove('show','video');$('#inputbar').style.display='';rec.active=false;if(!sendIt){try{rec.recorder.onstop=null;rec.recorder.stop();}catch(e){}if(rec.stream)rec.stream.getTracks().forEach(t=>t.stop());const pv=$('#camPreview');if(pv)pv.srcObject=null;toast('Отменено');return;}try{rec.recorder.stop();}catch(e){}}
 async function init(){
   renderTabs();renderGifts();syncInput();renderStories();renderPollOpts();renderStickerPanel();
   $('#rwave').innerHTML=Array.from({length:16},(_,i)=>'<i style="animation-delay:'+(i*0.06).toFixed(2)+'s"></i>').join('');
