@@ -429,6 +429,21 @@ input,button{touch-action:manipulation}
 #walletSheet .bal b{font-size:clamp(17px,5.4vw,22px);max-width:100%;overflow-wrap:anywhere}
 #walletSheet .bal span,#walletSheet .bal small{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){#walletSheet .balances{gap:6px}#walletSheet .bal{padding:9px 8px}#walletSheet .bal b{font-size:17px}}
+
+/* Final features: scheduled messages, username auctions and Vibes duels. */
+.scheduled-label{font-size:10px;color:#c4b5fd;margin-top:6px;opacity:.9}
+.msg.scheduled{opacity:.58}
+.duel-card{min-width:210px;max-width:280px;padding:13px;border-radius:16px;background:linear-gradient(145deg,#211a32,#171720);border:1px solid rgba(167,139,250,.28);color:#f4f4f5}
+.duel-card b{display:block;font-size:13px;margin-bottom:5px}.duel-card p{font-size:12px;color:#b9b6c6;line-height:1.4;margin:4px 0}
+.duel-card .duel-result{font-weight:800;color:#d8b4fe;margin-top:7px}
+.duel-card button{width:100%;margin-top:9px;padding:10px;border:0;border-radius:10px;background:#7c3aed;color:white;font-weight:800;font-size:12px}
+.duel-moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.duel-moves button{min-width:0;padding:10px 5px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:#22212b;color:#eee;font-size:11px}
+.duel-moves button.selected{border-color:#a78bfa;background:rgba(124,58,237,.25)}
+.auction-clock{font-size:11px;color:#c4b5fd;margin-top:4px;font-variant-numeric:tabular-nums}
+.mkbtn.bid{background:#7c3aed;color:#fff;box-shadow:none}.auction-tag{font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:#c4b5fd;border:1px solid rgba(167,139,250,.3);padding:3px 6px;border-radius:20px}
+#scheduleAt,#duelBet{width:100%;color:#f4f4f5;background:#20202a;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:13px;margin-top:8px;box-sizing:border-box}
+@media(max-width:380px){.duel-card{min-width:0;max-width:250px}.duel-moves{gap:4px}.duel-moves button{font-size:10px;padding:9px 3px}}
 </style>
 </head>
 <body>
@@ -495,6 +510,8 @@ input,button{touch-action:manipulation}
           <button class="ibtn" id="attachBtn">Фото</button>
           <button class="ibtn" id="camBtn">Видеокружок</button>
           <button class="ibtn" id="pollBtn">Опрос</button>
+          <button class="ibtn" id="scheduleBtn">🕒 Отложенная отправка</button>
+          <button class="ibtn" id="duelBtn">🎮 Дуэль на Vibes</button>
           <button class="ibtn" id="stickerBtn">Стикеры</button>
           <button class="ibtn ai" id="aiBtn">ИИ-помощник</button>
           <div class="burnbar"><label><input type="checkbox" id="burnToggle"> На 1 просмотр</label></div>
@@ -531,6 +548,8 @@ input,button{touch-action:manipulation}
     <div class="frames" id="framesGrid"></div>
   </div></div>
   <div class="sheet" id="marketSheet"><div class="sheetIn"><div class="grab"></div><div id="marketContent"></div></div></div>
+  <div class="sheet" id="scheduleSheet"><div class="sheetIn"><div class="grab"></div><h3>🕒 Отложенная отправка</h3><p>Сообщение появится у собеседника в выбранное время.</p><input class="newinp" id="scheduleAt" type="datetime-local"><button class="actbtn" id="scheduleSendBtn" style="margin-top:10px">Запланировать</button></div></div>
+  <div class="sheet" id="duelSheet"><div class="sheetIn"><div class="grab"></div><h3 id="duelSheetTitle">🎮 Дуэль на Vibes</h3><p id="duelSheetDesc">Выбери ставку и свой ход. Ставка блокируется до результата.</p><div id="duelBetWrap"><label class="hint" for="duelBet">Ставка</label><select class="newinp" id="duelBet"><option value="10">10 Vibes</option><option value="25">25 Vibes</option><option value="50">50 Vibes</option></select></div><label class="hint" style="display:block;margin:10px 0 6px">Твой ход</label><div class="duel-moves" id="duelMoves"><button type="button" data-move="rock">✊ Камень</button><button type="button" data-move="scissors">✌️ Ножницы</button><button type="button" data-move="paper">✋ Бумага</button></div><button class="actbtn" id="duelConfirmBtn" style="margin-top:12px">Отправить вызов</button></div></div>
   <div class="sheet" id="pollSheet"><div class="sheetIn"><div class="grab"></div><h3>Создать опрос</h3><input class="newinp" id="pollQ" placeholder="Вопрос..."><div id="pollOpts" style="display:flex;flex-direction:column;gap:6px"></div><button class="actbtn" id="addOptBtn" style="background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1.5px #3b2d63;margin-top:10px">+ Вариант</button><button class="actbtn" id="sendPollBtn" style="margin-top:10px">Опубликовать</button></div></div>
   <div class="sheet" id="stickerSheet"><div class="sheetIn"><div class="grab"></div><h3>Стикеры</h3><div class="stabs" id="stTabs"><button class="stab on" data-stab="basic">Базовые</button><button class="stab" data-stab="exclusive">Vibe+</button></div><div class="sgrid" id="stickerGrid"></div></div></div>
   <div class="sheet" id="profileSheet"><div class="sheetIn"><div class="grab"></div><div id="profileContent"></div></div></div>
@@ -613,7 +632,7 @@ function parseExtra(v){if(!v)return null;if(typeof v==='string'){try{return JSON
 function parseGifts(v){if(!v)return [];if(Array.isArray(v))return v.filter(x=>x&&typeof x==='object');if(typeof v==='string'){try{const p=JSON.parse(v);return Array.isArray(p)?p.filter(x=>x&&typeof x==='object'):[];}catch(e){return [];}}return [];}
 function isGoldItem(it){return !!(it&&(it.isGold||String(it.id||'').startsWith('gold-')));}
 function baseGiftId(it){return String((it&&it.id)||'').replace(/^gold-/,'');}
-function msgFromRow(m){const s=String(m.sender_email||'').trim().toLowerCase();const mu=m.media_url||'';let mt=String(m.msg_type||'').toLowerCase();if(!mt&&mu)mt=inferType(mu)||'text';return {me:s===myEmail(),content:m.content||'',msg_type:mt||'text',media_url:mu,extra_data:parseExtra(m.extra_data),is_burn:!!m.is_burn,is_viewed:!!m.is_viewed,t2:fmtTime(m.created_at),_id:m.id};}
+function msgFromRow(m){const s=String(m.sender_email||'').trim().toLowerCase();const mu=m.media_url||'';let mt=String(m.msg_type||'').toLowerCase();if(!mt&&mu)mt=inferType(mu)||'text';return {me:s===myEmail(),sender_email:s,receiver_email:String(m.receiver_email||'').trim().toLowerCase(),content:m.content||'',msg_type:mt||'text',media_url:mu,extra_data:parseExtra(m.extra_data),is_burn:!!m.is_burn,is_viewed:!!m.is_viewed,scheduled_at:m.scheduled_at||null,t2:fmtTime(m.created_at),_id:m.id};}
 function makeAIChat(){return {id:'ai',name:'✨ Vibe ИИ-помощник',isAI:true,pinned:true,cat:'Личные',av:'ИИ',g:'linear-gradient(135deg,#7c3aed,#a855f7)',msgs:[{me:0,ai:true,content:'Привет! Я Vibe AI 💜 Спроси что угодно про музыку.',msg_type:'text',t2:now()}]};}
 function showAuth(){$('#authView').style.display='flex';$('#listView').style.display='none';$('#chatView').classList.remove('open');st.chat=null;}
 function showList(){$('#authView').style.display='none';$('#listView').style.display='flex';renderTabs();renderList();if(currentUser)loadStories();}
@@ -725,7 +744,10 @@ function subscribeSelfProfile(){
     chanSelf=sb.channel('self-'+currentUser.id)
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'profiles',filter:'id=eq.'+currentUser.id},payload=>{
         const p=payload.new;if(!p)return;
-        if(!p.username&&currentUser.username){currentUser.username=null;updateUsernameButton();renderMyAv();toast('⚠️ Ваш @ник продан! Придумайте новый');setTimeout(()=>openUsernameSheet(),500);}
+        if(p.username!==undefined&&(p.username||null)!==(currentUser.username||null)){
+          const lost=!p.username&&!!currentUser.username;currentUser.username=p.username||null;updateUsernameButton();renderMyAv();renderList();
+          if(lost){toast('⚠️ Ваш @ник продан! Придумайте новый');setTimeout(()=>openUsernameSheet(),500);}
+        }
         if(p.balance_vibes!==undefined)currentUser.balance=+p.balance_vibes;
         if(p.earned_vibes!==undefined)currentUser.earned=+p.earned_vibes;
         updateWalletBtn();
@@ -740,9 +762,9 @@ async function loadUsernamesForChats(){
 async function loadChats(){
   if(!sb||!currentUser)return;const me=myEmail();
   try{
-    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,msg_type,media_url,extra_data,created_at,is_burn,is_viewed').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
+    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,msg_type,media_url,extra_data,created_at,is_burn,is_viewed,scheduled_at').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
     if(error)return;
-    const byE={};(data||[]).forEach(m=>{const s=(m.sender_email||'').trim().toLowerCase(),r=(m.receiver_email||'').trim().toLowerCase();const o=s===me?r:s;if(!o||o===me)return;if(!byE[o])byE[o]=[];byE[o].push(msgFromRow(m));});
+    const byE={};(data||[]).forEach(m=>{const s=(m.sender_email||'').trim().toLowerCase(),r=(m.receiver_email||'').trim().toLowerCase();if(m.scheduled_at&&new Date(m.scheduled_at).getTime()>Date.now()&&s!==me)return;const o=s===me?r:s;if(!o||o===me)return;if(!byE[o])byE[o]=[];byE[o].push(msgFromRow(m));});
     Object.keys(byE).forEach(email=>{let chat=st.chats.find(c=>c.email===email);if(!chat){chat={id:'c'+email,email,name:email,username:null,verified:false,plus:false,frame:null,msg_price:0,cat:'Личные',av:avFor(email),g:gradFor(email),msgs:[],unread:0};st.chats.push(chat);}chat.msgs=byE[email];});
     await loadUsernamesForChats();
     st.chats.forEach(c=>{if(c.email&&!c.isChannel){c.av=avFor(c.email,c.username);c.g=gradFor(c.username||c.email);}});
@@ -890,6 +912,7 @@ function renderPollHtml(m){
 function renderMsgHtml(m){
   if(m.is_burn&&m.is_viewed)return '<div class="burnGone">💨 Медиа сгорело</div>';
   if(m.sys)return '<div class="sysmsg">'+esc(m.content)+'</div>';
+  if(m.msg_type==='duel'&&m.extra_data)return renderDuelHtml(m);
   if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){const ex=m.extra_data;return '<div class="gcard giftc" data-giftid="'+esc(ex.giftId||'')+'" style="background:'+(ex.g||'linear-gradient(135deg,#7c3aed,#a855f7)')+'"><span class="gi2">'+(ex.icon||'🎁')+'</span><b>'+esc(ex.title)+'</b><small>'+esc(ex.sub||'')+'</small></div>';}
   const url=m.media_url||'',t=m.msg_type||'';
   if(url&&t==='image')return m.is_burn?(m.is_viewed?'<div class="burnGone">💨 Медиа сгорело</div>':'<div class="secretMedia" data-burn-open="1"><span>🔥 Секретное фото (нажми для просмотра)</span></div>'):'<div class="imgbub"><img src="'+esc(url)+'"></div>';
@@ -902,6 +925,23 @@ function renderMsgHtml(m){
   if(m.ai)return '<div class="bubble ai-b">'+esc(m.content)+'</div>';
   return '<div class="bubble">'+esc(m.content)+'</div>'+paidBadge;
 }
+function moveLabel(v){return v==='rock'?'✊ Камень':v==='scissors'?'✌️ Ножницы':'✋ Бумага';}
+function renderDuelHtml(m){
+  const ex=m.extra_data||{},me=myEmail(),waiting=ex.status==='waiting';
+  let h='<div class="duel-card"><b>🎮 Камень · Ножницы · Бумага</b><p>Ставка: '+esc(ex.bet||0)+' Vibes · комиссия 10%</p>';
+  if(waiting){h+='<p>Вызов от '+(String(ex.p1_email||'').toLowerCase()===me?'вас':'собеседника')+'. Ожидаем ответ.</p>';if(String(m.receiver_email||'').toLowerCase()===me)h+='<button type="button" data-duel-accept="1">Принять вызов</button>';}
+  else {h+='<p>'+esc(ex.p1_email||'Игрок 1')+': '+esc(moveLabel(ex.p1_move||''))+'</p><p>'+esc(ex.p2_email||'Игрок 2')+': '+esc(moveLabel(ex.p2_move||''))+'</p><div class="duel-result">'+esc(ex.result_text||'Раунд завершён')+'</div>';}
+  return h+'</div>';
+}
+function bindDuel(scope,m){const b=scope.querySelector('[data-duel-accept]');if(b)b.addEventListener('click',e=>{e.stopPropagation();openDuelSheet(m);});}
+let duelSelectedMove='rock',duelAcceptingMessage=null;
+function openDuelSheet(message=null){duelAcceptingMessage=message;duelSelectedMove='rock';$('#duelSheetTitle').textContent=message?'🎮 Принять дуэль':'🎮 Дуэль на Vibes';$('#duelSheetDesc').textContent=message?'Выбери свой ход. Ставка будет списана после подтверждения.':'Выбери ставку и свой ход. Ставка спишется при отправке вызова.';$('#duelBetWrap').style.display=message?'none':'block';$('#duelConfirmBtn').textContent=message?'Принять вызов':'Отправить вызов';$$('#duelMoves [data-move]').forEach(x=>x.classList.toggle('selected',x.dataset.move==='rock'));openSheet('duelSheet');}
+async function confirmDuel(){if(!sb||!currentUser||!st.chat||!st.chat.email){toast('Дуэль доступна только в личном чате');return;}const move=duelSelectedMove,btn=$('#duelConfirmBtn');btn.disabled=true;try{
+  let result;
+  if(duelAcceptingMessage){result=await sb.rpc('vibe_accept_duel',{p_message_id:String(duelAcceptingMessage._id),p_move:move});}
+  else {const bet=+$('#duelBet').value;if(![10,25,50].includes(bet)){toast('Некорректная ставка');return;}result=await sb.rpc('vibe_create_duel',{p_receiver_email:st.chat.email.toLowerCase(),p_bet:bet,p_move:move});}
+  if(result.error)throw result.error;closeSheet('duelSheet');duelAcceptingMessage=null;const {data:bal}=await sb.from('profiles').select('balance_vibes').eq('id',currentUser.id).maybeSingle();if(bal){currentUser.balance=+(bal.balance_vibes||0);updateWalletBtn();if($('#walletSheet').classList.contains('show'))renderWallet();}await pollMessagesQuietly();toast('Дуэль обновлена 🎮');
+}catch(e){toast('Не удалось выполнить дуэль: '+(e.message||'ошибка'));}finally{btn.disabled=false;}}
 function bindMedia(scope,m){
   const url=m.media_url||'';if(!url)return;const t=m.msg_type||inferType(url);
   const vbtn=scope.querySelector('.vplay');
@@ -1003,14 +1043,17 @@ function bindGift(scope,m){
   const ex=m.extra_data||{};
   el.addEventListener('click',e=>{e.stopPropagation();const g=GIFTS.find(x=>x.id===ex.giftId);if(g)tone(g.notes);});
 }
-function messageSignature(m){return JSON.stringify([m.content,m.msg_type,m.media_url,m.extra_data,m.is_burn,m.is_viewed,m.t2]);}
+function messageSignature(m){return JSON.stringify([m.content,m.msg_type,m.media_url,m.extra_data,m.is_burn,m.is_viewed,m.scheduled_at,!!(m.scheduled_at&&new Date(m.scheduled_at).getTime()>Date.now()),m.t2]);}
 function makeMessageNode(m){
   const d=document.createElement('div');d.className='msg '+(m.sys?'sys':(m.me?'me':'them'));
   if(m._id!==undefined&&m._id!==null)d.dataset.msgId=String(m._id);
   d.dataset.signature=messageSignature(m);
+  const pending=!!(m.me&&m.scheduled_at&&new Date(m.scheduled_at).getTime()>Date.now());
+  if(pending)d.classList.add('scheduled');
+  const scheduledLabel=pending?'<div class="scheduled-label">🕒 Отправится '+esc(fmtTime(m.scheduled_at))+'</div>':'';
   if(m.sys)d.innerHTML=renderMsgHtml(m);
-  else d.innerHTML=renderMsgHtml(m)+'<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
-  bindMedia(d,m);bindPoll(d,m);bindGift(d,m);return d;
+  else d.innerHTML=renderMsgHtml(m)+scheduledLabel+'<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
+  bindMedia(d,m);bindPoll(d,m);bindGift(d,m);bindDuel(d,m);return d;
 }
 function renderMsgs(){
   const box=$('#msgs'),c=st.chat;if(!c)return;box.innerHTML='';
@@ -1025,10 +1068,10 @@ async function pollMessagesQuietly(){
   if(messagePollBusy||!sb||!currentUser)return;messagePollBusy=true;
   try{
     const me=myEmail();
-    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,msg_type,media_url,extra_data,created_at,is_burn,is_viewed').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
+    const {data,error}=await sb.from('messages').select('id,sender_email,receiver_email,content,msg_type,media_url,extra_data,created_at,is_burn,is_viewed,scheduled_at').or('sender_email.eq.'+me+',receiver_email.eq.'+me).order('created_at',{ascending:true});
     if(error||!Array.isArray(data))return;
     const byEmail=new Map();
-    for(const row of data){const sender=String(row.sender_email||'').trim().toLowerCase(),receiver=String(row.receiver_email||'').trim().toLowerCase();const other=sender===me?receiver:sender;if(!other||other===me)continue;if(!byEmail.has(other))byEmail.set(other,[]);byEmail.get(other).push(row);}
+    for(const row of data){const sender=String(row.sender_email||'').trim().toLowerCase(),receiver=String(row.receiver_email||'').trim().toLowerCase();if(row.scheduled_at&&new Date(row.scheduled_at).getTime()>Date.now()&&sender!==me)continue;const other=sender===me?receiver:sender;if(!other||other===me)continue;if(!byEmail.has(other))byEmail.set(other,[]);byEmail.get(other).push(row);}
     for(const [email,rows] of byEmail){
       let chat=st.chats.find(c=>c.email===email);
       if(!chat){chat={id:'c'+email,email,name:email,username:null,verified:false,plus:false,frame:null,msg_price:0,cat:'Личные',av:avFor(email),g:gradFor(email),msgs:[],unread:0};st.chats.push(chat);}
@@ -1203,6 +1246,8 @@ function toggleCallMute(){
 
 function aiReply(t){const FREE='✨ Я Vibe AI. Полные ответы доступны с подпиской Vibe+. Активируй демо — и я отвечу 💜';const TIPS=['начни с простого лупа на 4 такта — проще поймать грув.','сведи в наушниках и мониторах.','сделай паузу на 8 тактов перед дропом.','добавь реверб на вокал, не больше 20% wet.','бит в 140 BPM с плотным 808 — классика.'];if(!st.sub)return FREE;let r='🤖 '+rnd(TIPS);if(t)r+=' По поводу «'+String(t).slice(0,60)+'»: '+rnd(TIPS);return r;}
 
+function openScheduleSheet(){if(!st.chat||!st.chat.email||st.chat.isAI||st.chat.isChannel){toast('Отложенная отправка доступна в личном чате');return;}const d=new Date(Date.now()+5*60000);d.setSeconds(0,0);const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#scheduleAt').min=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);$('#scheduleAt').value=local;openSheet('scheduleSheet');}
+async function scheduleMessage(){const c=st.chat,inp=$('#msgInput'),content=inp.value.trim(),v=$('#scheduleAt').value;if(!c||!c.email||!content||!v){toast('Введи сообщение и дату отправки');return;}const when=new Date(v);if(!Number.isFinite(when.getTime())||when.getTime()<Date.now()+30000){toast('Выбери время минимум через 30 секунд');return;}try{const {data,error}=await sb.rpc('vibe_schedule_message',{p_receiver_email:c.email.toLowerCase(),p_content:content,p_scheduled_at:when.toISOString()});if(error)throw error;if(data){const row=Array.isArray(data)?data[0]:data;if(row&&!c.msgs.some(x=>String(x._id)===String(row.id)))c.msgs.push(msgFromRow(row));}const {data:bal}=await sb.from('profiles').select('balance_vibes').eq('id',currentUser.id).maybeSingle();if(bal){currentUser.balance=+(bal.balance_vibes||0);updateWalletBtn();}inp.value='';syncInput();closeSheet('scheduleSheet');renderMsgs();renderList();toast('🕒 Сообщение запланировано');}catch(e){toast('Не удалось запланировать: '+(e.message||'ошибка'));}}
 async function sendMsg(){
   const inp=$('#msgInput'),t=inp.value.trim();
   if(!t||!st.chat||!currentUser)return;
@@ -1309,82 +1354,39 @@ async function saveMsgPrice(){
 }
 
 async function openMarket(){openSheet('marketSheet');await loadMarket();}
-
+let marketClockTimer=null;
+function auctionRemaining(ends){const ms=new Date(ends).getTime()-Date.now();if(ms<=0)return 'Завершается…';const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);return (d?d+'д ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');}
+async function settleExpiredAuctions(lots){for(const l of (lots||[])){if(l.is_auction&&l.ends_at&&new Date(l.ends_at).getTime()<=Date.now()){try{await sb.rpc('vibe_settle_username_auction',{p_lot_id:String(l.id),p_force:false});}catch(e){}}}}
 async function loadMarket(){
-  if(!sb||!currentUser)return;
-  const box=$('#marketContent');box.innerHTML='<div style="text-align:center;padding:30px 20px;color:var(--mut);font-size:13px">Загрузка...</div>';
-  let lots=[];
-  try{const {data}=await sb.from('usernames_market').select('*').eq('is_sold',false).order('price',{ascending:true});lots=data||[];}catch(e){}
-  let h='<h3>🏷️ Биржа @ников</h3><p>Покупайте и продавайте редкие ники</p>';
-  h+='<div style="margin-top:14px;padding:14px;background:var(--card2);border-radius:14px">';
-  h+='<b style="font-size:13px">Выставить свой @ник на продажу</b>';
-  if(currentUser.username){
-    const myLot=lots.find(l=>l.username===currentUser.username&&(l.seller_email||'').toLowerCase()===myEmail());
-    if(myLot){
-      h+='<div style="margin-top:10px;font-size:12px;color:var(--mut)">@'+esc(currentUser.username)+' уже выставлен за '+myLot.price+' Vibes</div>';
-      h+='<button data-cancel="'+esc(myLot.id)+'" class="mkbtn cancel" style="width:100%;margin-top:10px;padding:11px">Снять с продажи</button>';
-    } else {
-      h+='<div style="margin-top:10px;font-size:13px;font-weight:700">@'+esc(currentUser.username)+'</div>';
-      h+='<div style="display:flex;gap:8px;margin-top:10px;align-items:center">';
-      h+='<input class="newinp" id="marketPriceInput" type="number" min="1" max="100000" placeholder="Цена в Vibes" style="margin:0;flex:1">';
-      h+='<button id="marketListBtn" class="actbtn" style="width:auto;padding:14px 18px;margin:0">Выставить</button>';
-      h+='</div>';
-    }
-  } else {
-    h+='<div style="margin-top:10px;font-size:12.5px;color:var(--gold);font-weight:700;padding:10px;background:rgba(251,191,36,.13);border-radius:11px;line-height:1.4">⚠️ Ваш прошлый ник продан! Придумайте новый бесплатный @ник</div>';
-    h+='<button id="marketSetNewNickBtn" class="actbtn" style="margin-top:10px">Придумать @ник</button>';
-  }
-  h+='</div>';
-  h+='<h3 style="margin-top:18px;font-size:15px">Активные лоты</h3>';
-  h+='<p style="font-size:11px;color:var(--mut);margin-top:2px">Комиссия платформы 10%</p>';
-  if(!lots.length){
-    h+='<p style="font-size:12.5px;color:var(--mut);margin-top:10px;text-align:center">Пока нет лотов на продажу</p>';
-  } else {
-    h+='<div class="mklist">';
-    lots.forEach(l=>{
-      const isOwn=(l.seller_email||'').toLowerCase()===myEmail();
-      h+='<div class="mklot">';
-      h+='<div class="mkinfo"><b>@'+esc(l.username)+'</b><small>'+(isOwn?'Ваш лот':'Продавец: '+esc((l.seller_email||'').split('@')[0]))+'</small></div>';
-      h+='<div style="text-align:right"><div style="font-size:13px;font-weight:800;color:var(--gold)">'+l.price+' Vibes</div>';
-      if(isOwn)h+='<button data-cancel="'+esc(l.id)+'" class="mkbtn cancel" style="margin-top:6px">Снять</button>';
-      else h+='<button data-buy="'+esc(l.id)+'" class="mkbtn buy" style="margin-top:6px">Купить</button>';
-      h+='</div></div>';
-    });
-    h+='</div>';
-  }
-  box.innerHTML=h;
-  const listBtn=$('#marketListBtn');if(listBtn)listBtn.onclick=listMyUsername;
-  const newNickBtn=$('#marketSetNewNickBtn');if(newNickBtn)newNickBtn.onclick=()=>{closeSheet('marketSheet');openUsernameSheet();};
-  $$('#marketContent [data-buy]').forEach(b=>b.onclick=()=>buyUsername(b.dataset.buy));
-  $$('#marketContent [data-cancel]').forEach(b=>b.onclick=()=>cancelListing(b.dataset.cancel));
+  if(!sb||!currentUser)return;const box=$('#marketContent');box.innerHTML='<div style="text-align:center;padding:30px 20px;color:var(--mut);font-size:13px">Загрузка...</div>';let lots=[];
+  try{const {data,error}=await sb.from('usernames_market').select('*').eq('is_sold',false).order('price',{ascending:true});if(error)throw error;lots=data||[];await settleExpiredAuctions(lots);const {data:fresh}=await sb.from('usernames_market').select('*').eq('is_sold',false).order('price',{ascending:true});lots=fresh||[];const {data:meProfile}=await sb.from('profiles').select('username,balance_vibes,earned_vibes').eq('id',currentUser.id).maybeSingle();if(meProfile){currentUser.username=meProfile.username||null;currentUser.balance=+(meProfile.balance_vibes||0);currentUser.earned=+(meProfile.earned_vibes||0);updateWalletBtn();updateUsernameButton();renderMyAv();}}catch(e){console.warn('Market load:',e);}
+  let h='<h3>🏷️ Биржа @ников</h3><p>Покупайте и продавайте редкие ники</p><div style="margin-top:14px;padding:14px;background:var(--card2);border-radius:14px"><b style="font-size:13px">Выставить свой @ник</b>';
+  if(currentUser.username){const myLot=lots.find(l=>l.username===currentUser.username&&(l.seller_email||'').toLowerCase()===myEmail());if(myLot){h+='<div style="margin-top:10px;font-size:12px;color:var(--mut)">@'+esc(currentUser.username)+' уже выставлен за '+myLot.price+' Vibes</div>';if(!(myLot.is_auction&&myLot.highest_bidder))h+='<button data-cancel="'+esc(myLot.id)+'" class="mkbtn cancel" style="width:100%;margin-top:10px;padding:11px">Снять с продажи</button>';if(myLot.is_auction&&myLot.highest_bidder)h+='<button data-finish-auction="'+esc(myLot.id)+'" class="mkbtn bid" style="width:100%;margin-top:7px;padding:11px">Завершить аукцион</button>';}else{
+    h+='<div style="margin-top:10px;font-size:13px;font-weight:700">@'+esc(currentUser.username)+'</div><div style="display:flex;gap:8px;margin-top:10px;align-items:center"><input class="newinp" id="marketPriceInput" type="number" min="1" max="100000" placeholder="Стартовая цена" style="margin:0;flex:1;min-width:0"></div><div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><label style="font-size:12px;color:var(--mut)"><input type="radio" name="marketMode" value="sale" checked> Обычная продажа</label><label style="font-size:12px;color:var(--mut)"><input type="radio" name="marketMode" value="auction"> Аукцион на 24 часа</label></div><button id="marketListBtn" class="actbtn" style="margin-top:10px">Выставить @ник</button>';
+  }}else{h+='<div style="margin-top:10px;font-size:12.5px;color:var(--gold);font-weight:700;padding:10px;background:rgba(251,191,36,.13);border-radius:11px;line-height:1.4">⚠️ Ваш прошлый ник продан! Придумайте новый бесплатный @ник</div><button id="marketSetNewNickBtn" class="actbtn" style="margin-top:10px">Придумать @ник</button>';}
+  h+='</div><h3 style="margin-top:18px;font-size:15px">Активные лоты</h3><p style="font-size:11px;color:var(--mut);margin-top:2px">Комиссия платформы 10%</p>';
+  if(!lots.length)h+='<p style="font-size:12.5px;color:var(--mut);margin-top:10px;text-align:center">Пока нет лотов на продажу</p>';
+  else{h+='<div class="mklist">';lots.forEach(l=>{const own=(l.seller_email||'').toLowerCase()===myEmail(),auction=!!l.is_auction;h+='<div class="mklot"><div class="mkinfo"><b>@'+esc(l.username)+'</b>'+(auction?'<span class="auction-tag">Аукцион</span>':'')+'<small>'+(own?'Ваш лот':'Продавец: '+esc((l.seller_email||'').split('@')[0]))+'</small>'+(auction?'<div class="auction-clock" data-auction-clock="'+esc(l.ends_at||'')+'">⏳ '+esc(auctionRemaining(l.ends_at))+'</div>':'')+'</div><div style="text-align:right"><div style="font-size:13px;font-weight:800;color:var(--gold)">'+(auction?'Макс. ставка: ':'Цена: ')+esc(l.highest_bid||l.price)+' Vibes</div>';
+    if(auction&&l.highest_bidder)h+='<small style="display:block;color:var(--mut);font-size:10px">Есть ставка</small>';
+    if(own){if(!(auction&&l.highest_bidder))h+='<button data-cancel="'+esc(l.id)+'" class="mkbtn cancel" style="margin-top:6px">Снять</button>';if(auction&&l.highest_bidder)h+='<button data-finish-auction="'+esc(l.id)+'" class="mkbtn bid" style="margin-top:6px">Завершить</button>';}
+    else if(auction)h+='<button data-bid="'+esc(l.id)+'" class="mkbtn bid" style="margin-top:6px">Перебить ставку (+10)</button>';else h+='<button data-buy="'+esc(l.id)+'" class="mkbtn buy" style="margin-top:6px">Купить</button>';
+    h+='</div></div>';});h+='</div>';}
+  box.innerHTML=h;const listBtn=$('#marketListBtn');if(listBtn)listBtn.onclick=listMyUsername;const newNickBtn=$('#marketSetNewNickBtn');if(newNickBtn)newNickBtn.onclick=()=>{closeSheet('marketSheet');openUsernameSheet();};
+  $$('#marketContent [data-buy]').forEach(b=>b.onclick=()=>buyUsername(b.dataset.buy));$$('#marketContent [data-bid]').forEach(b=>b.onclick=()=>bidUsername(b.dataset.bid));$$('#marketContent [data-cancel]').forEach(b=>b.onclick=()=>cancelListing(b.dataset.cancel));$$('#marketContent [data-finish-auction]').forEach(b=>b.onclick=()=>finishUsernameAuction(b.dataset.finishAuction));
+  if(marketClockTimer)clearInterval(marketClockTimer);marketClockTimer=setInterval(()=>{$$('#marketContent [data-auction-clock]').forEach(el=>{el.textContent='⏳ '+auctionRemaining(el.dataset.auctionClock);if(el.textContent.includes('Завершается')){clearInterval(marketClockTimer);loadMarket();}});},1000);
 }
-
 async function listMyUsername(){
-  if(!sb||!currentUser||!currentUser.username){toast('Нет @ника для продажи');return;}
-  const inp=$('#marketPriceInput');
-  const price=Math.floor(+(inp&&inp.value)||0);
-  if(price<1||price>100000){toast('Цена от 1 до 100000 Vibes');return;}
-  try{
-    // Удаляем все старые лоты (в т.ч. проданные) этого ника, чтобы можно было выставить повторно
-    await sb.from('usernames_market').delete().eq('username',currentUser.username);
-    const {error}=await sb.from('usernames_market').insert([{username:currentUser.username,price:price,seller_email:myEmail(),is_sold:false}]);
-    if(error){toast('Ошибка: '+error.message);return;}
-    toast('@'+currentUser.username+' выставлен за '+price+' Vibes');
-    await loadMarket();
-  }catch(e){toast('Ошибка');}
+  if(!sb||!currentUser||!currentUser.username){toast('Нет @ника для продажи');return;}const price=Math.floor(+($('#marketPriceInput')&&$('#marketPriceInput').value)||0);if(price<1||price>100000){toast('Цена от 1 до 100000 Vibes');return;}const mode=$('input[name="marketMode"]:checked')?.value||'sale';
+  try{await sb.from('usernames_market').delete().eq('username',currentUser.username);const row={username:currentUser.username,price,seller_email:myEmail(),is_sold:false,is_auction:mode==='auction',ends_at:mode==='auction'?new Date(Date.now()+24*60*60*1000).toISOString():null,highest_bidder:null,highest_bid:price};const {error}=await sb.from('usernames_market').insert([row]);if(error)throw error;toast(mode==='auction'?'Аукцион @'+currentUser.username+' запущен на 24 часа':'@'+currentUser.username+' выставлен за '+price+' Vibes');await loadMarket();}catch(e){toast('Ошибка: '+e.message);}
 }
-
-async function cancelListing(id){
-  if(!sb)return;
-  try{const {error}=await sb.from('usernames_market').delete().eq('id',id);if(error){toast('Ошибка: '+error.message);return;}toast('Лот снят с продажи');await loadMarket();}catch(e){toast('Ошибка');}
-}
-
+async function bidUsername(id){if(!sb)return;try{const {data,error}=await sb.rpc('vibe_place_username_bid',{p_lot_id:String(id)});if(error)throw error;const payload=Array.isArray(data)?data[0]:data;if(payload&&payload.new_bid)toast('Ставка '+payload.new_bid+' Vibes принята');else toast('Ставка принята');await loadMarket();if(currentUser){const {data:p}=await sb.from('profiles').select('balance_vibes').eq('id',currentUser.id).maybeSingle();if(p){currentUser.balance=+p.balance_vibes;updateWalletBtn();}}}catch(e){toast('Ставка не принята: '+e.message);}}
+async function finishUsernameAuction(id){if(!sb)return;try{const {error}=await sb.rpc('vibe_settle_username_auction',{p_lot_id:String(id),p_force:true});if(error)throw error;const {data:p}=await sb.from('profiles').select('username,balance_vibes,earned_vibes').eq('id',currentUser.id).maybeSingle();if(p){currentUser.username=p.username;currentUser.balance=+p.balance_vibes;currentUser.earned=+p.earned_vibes;updateWalletBtn();updateUsernameButton();renderMyAv();}toast('Аукцион завершён');await loadMarket();}catch(e){toast('Не удалось завершить: '+e.message);}}
 async function buyUsername(id){
   if(!sb||!currentUser)return;
   try{
     const {data:lot,error:e1}=await sb.from('usernames_market').select('*').eq('id',id).maybeSingle();
     if(e1||!lot){toast('Лот не найден');return;}
-    if(lot.is_sold){toast('Лот уже продан');return;}
+    if(lot.is_sold){toast('Лот уже продан');return;}if(lot.is_auction){toast('Это аукцион — используйте ставку');return;}
     const sellerEmail=(lot.seller_email||'').toLowerCase();
     if(sellerEmail===myEmail()){toast('Это ваш лот');return;}
     const price=+lot.price;
@@ -1568,6 +1570,11 @@ $('#callMuteBtn').addEventListener('click',toggleCallMute);
 $('#callAcceptBtn').addEventListener('click',acceptIncomingCall);
 $('#callRejectBtn').addEventListener('click',rejectIncomingCall);
 $('#sendBtn').addEventListener('click',sendMsg);
+$('#scheduleBtn').addEventListener('click',openScheduleSheet);
+$('#scheduleSendBtn').addEventListener('click',scheduleMessage);
+$('#duelBtn').addEventListener('click',()=>openDuelSheet());
+$('#duelConfirmBtn').addEventListener('click',confirmDuel);
+$('#duelMoves').addEventListener('click',e=>{const b=e.target.closest('[data-move]');if(!b)return;duelSelectedMove=b.dataset.move;$$('#duelMoves [data-move]').forEach(x=>x.classList.toggle('selected',x===b));});
 $('#msgInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
 $('#msgInput').addEventListener('input',syncInput);
 $('#aiBtn').addEventListener('click',()=>{if(!st.chat||!currentUser)return;if(st.chat.isAI){st.chat.msgs.push({me:1,content:'✨ Спросить ИИ',msg_type:'text',t2:now()});renderMsgs();setTimeout(()=>{st.chat.msgs.push({me:0,ai:true,content:aiReply(''),msg_type:'text',t2:now()});renderMsgs();renderList();},700);}else toast('ИИ только в системном чате');});
