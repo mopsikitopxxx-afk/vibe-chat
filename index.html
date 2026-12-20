@@ -274,6 +274,148 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .call-audio-only{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
 @media(min-width:520px){.call-screen{max-width:460px;left:50%;transform:translateX(-50%);width:100%}.call-incoming{padding-left:max(22px,calc((100vw - 460px)/2));padding-right:max(22px,calc((100vw - 460px)/2))}}
 
+
+/* Vibe · native dark visual system */
+:root{
+ --bg:#0a0a0e;--card:#14141b;--card2:#1c1c24;--acc:#7c3aed;--acc2:#b7a0f5;
+ --txt:#f4f4f5;--mut:#92929d;--line:rgba(255,255,255,.07);--gold:#d4b779;
+ color-scheme:dark;
+}
+html,body{background:#0a0a0e;color:var(--txt);width:100%;max-width:100%;overflow:hidden}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+.app{background:var(--bg);box-shadow:none;border-left:1px solid rgba(255,255,255,.035);border-right:1px solid rgba(255,255,255,.035)}
+.view{background:var(--bg)}
+#chatView{background:var(--bg)}
+.authBox,.card,.search,.pollcard,.bal,.tariff,.sheetIn,.call-in-card{
+ background:#14141b;border:1px solid rgba(255,255,255,.07);box-shadow:0 12px 36px rgba(0,0,0,.2)
+}
+.authBox{border-radius:24px}
+.authInp,.newinp,.inputbar input{background:#1b1b23;border:1px solid rgba(255,255,255,.07);color:#f4f4f5}
+.authInp:focus,.newinp:focus,.inputbar input:focus{border-color:rgba(124,58,237,.65);box-shadow:0 0 0 3px rgba(124,58,237,.12)}
+.authBtn,.actbtn,.fbtn,.rbtn.send,.rowBtns .c1{background:#7c3aed;box-shadow:none;border-radius:13px}
+.authBtn.ghost,.rowBtns .c2{background:#27272a;color:#ddd;border:1px solid rgba(255,255,255,.07);box-shadow:none}
+.hdr{height:64px;padding:0 18px;gap:12px;border-bottom:1px solid var(--line);background:rgba(10,10,14,.92)}
+.brand{font-size:22px;letter-spacing:-.7px;font-weight:800;color:#fafafa}
+.brand span{color:#fafafa}
+.hdrBtns{gap:10px;align-items:center}
+.home-new{border:0;border-radius:12px;background:#27272a;color:#f4f4f5;font-size:12px;font-weight:650;padding:10px 13px;white-space:nowrap;cursor:pointer}
+.profile-menu{position:relative}
+.profile-trigger{list-style:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#202027;border:1px solid rgba(255,255,255,.09);cursor:pointer}
+.profile-trigger::-webkit-details-marker,.more-trigger::-webkit-details-marker,.attach-trigger::-webkit-details-marker{display:none}
+.profile-glyph{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:#7c3aed;color:white;font-size:12px;font-weight:800}
+.profile-popover{position:absolute;right:0;top:calc(100% + 10px);z-index:500;width:218px;padding:12px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(23,23,30,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 18px 50px #0009;display:flex;flex-direction:column;gap:7px;animation:menuIn .18s ease-out}
+.profile-menu-title{font-size:11px;color:#92929d;text-transform:uppercase;letter-spacing:.1em;padding:3px 5px 5px}
+.profile-self{margin:0 auto 4px;background:#27272a;display:grid;place-items:center}
+.profile-popover .uname,.profile-popover .wbtn,.profile-popover .plus,.profile-popover .hiddenBtn,.profile-popover .logout{display:block;width:100%;max-width:none;text-align:left;padding:11px 12px;border-radius:11px;background:#202027;color:#e4e4e7;border:1px solid rgba(255,255,255,.055);font-size:12px;font-weight:600;box-shadow:none}
+.profile-popover .wbtn::first-letter{color:inherit}
+.profile-popover .plus{background:rgba(124,58,237,.17);color:#c4b5fd}
+.profile-popover .logout{color:#f1a0a0;background:rgba(239,68,68,.08)}
+#newBtn{display:none}
+.search{margin:12px 16px 10px;border-radius:14px;padding:12px 14px;background:#14141b}
+.search input{font-size:14px}
+.stories{padding:0 16px 13px;gap:12px}
+.storyAv{background:#30303a;padding:2px}
+.storyAv .inner{background:#202027}
+.tabs{gap:7px;padding:0 16px 12px}
+.tab{background:#17171e;color:#a1a1aa;border:1px solid rgba(255,255,255,.045);padding:8px 14px}
+.tab.on{background:rgba(124,58,237,.22);color:#d8c8ff;box-shadow:inset 0 0 0 1px rgba(124,58,237,.5)}
+.list{padding:4px 12px calc(24px + env(safe-area-inset-bottom));gap:5px}
+.card{background:transparent;border:0;border-radius:15px;padding:11px 10px;gap:12px}
+.card:active{background:#17171e}
+.av{border-radius:15px;background:#24242d}
+.av.f-neon,.av.f-emerald,.av.f-gold,.av.f-flame{box-shadow:0 0 0 1px rgba(255,255,255,.13);animation:none}
+.cn{font-size:14px;font-weight:680}
+.lm{font-size:12px;color:#92929d}
+.ct{color:#777782}
+.badge{background:#7c3aed}
+.fab{background:#7c3aed;box-shadow:0 8px 24px rgba(124,58,237,.22);border-radius:17px}
+.chdr{height:66px;padding:0 10px;gap:9px;background:rgba(10,10,14,.96);border-bottom:1px solid var(--line)}
+.back{width:34px;height:38px;padding:0;display:grid;place-items:center;border-radius:11px;background:#1c1c24;color:#e4e4e7;font-size:0}
+.back::before{content:"";width:9px;height:9px;border-left:1.8px solid #e4e4e7;border-bottom:1.8px solid #e4e4e7;transform:rotate(45deg);margin-left:4px}
+.chdr .av{width:40px;height:40px;border-radius:13px}
+.chinfo b{font-size:14px;font-weight:700}
+.chinfo span{font-size:11px;color:#92929d}
+.call-action{width:36px;height:36px;border-radius:12px;background:#1c1c24;border:1px solid rgba(255,255,255,.07);color:#e4e4e7;font-size:0}
+.svg-icon{display:block;width:19px;height:19px;background-position:center;background-repeat:no-repeat;background-size:contain}
+.icon-phone{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e4e4e7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 3.2 2 2 0 0 1 4.11 1h3a2 2 0 0 1 2 1.72c.12.96.35 1.9.69 2.8a2 2 0 0 1-.45 2.11L8.08 8.92a16 16 0 0 0 6 6l1.29-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.57 2.8.69A2 2 0 0 1 22 16.92z'/%3E%3C/svg%3E")}
+.icon-video{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e4e4e7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='13' height='14' rx='2'/%3E%3Cpath d='m16 10 5-3v10l-5-3z'/%3E%3C/svg%3E")}
+.icon-more{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e4e4e7' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='5' r='1'/%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='12' cy='19' r='1'/%3E%3C/svg%3E")}
+.icon-plus{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e4e4e7' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
+.icon-mic{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23e4e4e7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8'/%3E%3C/svg%3E")}
+.icon-send{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4zM22 2 11 13'/%3E%3C/svg%3E")}
+.chat-more{position:relative;flex-shrink:0}
+.more-trigger{list-style:none;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#1c1c24;border:1px solid rgba(255,255,255,.07);cursor:pointer}
+.chat-more-pop{position:absolute;right:0;top:calc(100% + 9px);z-index:600;width:174px;padding:7px;border-radius:15px;background:rgba(25,25,32,.97);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 16px 42px #0009;display:flex;flex-direction:column;gap:3px;animation:menuIn .18s ease-out}
+.chat-more-pop .giftbtn{width:100%;text-align:left;padding:11px 10px;border-radius:9px;background:transparent;color:#e4e4e7;font-size:12px;font-weight:550}
+.chat-more-pop .giftbtn:active{background:#30303a}
+#giftBtn{font-size:0}#giftBtn::after{content:"Подарок";font-size:12px}
+#streakBtn{font-size:0}#streakBtn::after{content:"Стрик дня";font-size:12px}
+#bgBtn{font-size:0}#bgBtn::after{content:"Фон чата";font-size:12px}
+#hideChatBtn{font-size:0}#hideChatBtn::after{content:"Скрыть в папку";font-size:12px}
+.msgs{background-color:#0a0a0e;padding:16px 12px 10px;gap:8px}
+.bubble{font-size:14px;line-height:1.48;padding:10px 13px;border-radius:18px}
+.them .bubble{background:#1c1c24;color:#f4f4f5;border:1px solid rgba(255,255,255,.035)}
+.me .bubble{background:linear-gradient(135deg,#6730c9,#7c3aed);color:#fff}
+.them .bubble.ai-b{background:#20202a;color:#e4d9ff}
+.mt{color:#777782}
+.sysmsg{background:#1b1725;color:#c4b5fd;border:1px solid rgba(124,58,237,.2)}
+.inputbar{position:relative;gap:8px;padding:9px 10px 8px;background:#0a0a0e;border-top:1px solid var(--line);min-height:64px}
+.inputbar input{height:46px;border-radius:24px;padding:0 16px;background:#1a1a22;border:1px solid rgba(255,255,255,.06);font-size:14px}
+.attach-menu{position:relative;flex-shrink:0}
+.attach-trigger{list-style:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#27272a;border:1px solid rgba(255,255,255,.06);cursor:pointer}
+.attach-pop{position:absolute;left:0;bottom:calc(100% + 10px);z-index:600;width:190px;padding:8px;border-radius:16px;background:rgba(25,25,32,.97);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 18px 45px #0009;display:flex;flex-direction:column;gap:4px;animation:menuIn .18s ease-out}
+.attach-pop .ibtn{width:100%;height:40px;justify-content:flex-start;padding:0 12px;border-radius:10px;background:transparent;color:#e4e4e7;font-size:12px;font-weight:550}
+.attach-pop .ibtn:active{background:#30303a}
+.attach-pop .ai{color:#c4b5fd}
+.attach-pop .burnbar{display:flex;padding:8px 10px 5px;background:transparent;color:#a1a1aa;border-top:1px solid var(--line);margin-top:3px;font-size:11px}
+.attach-pop .burnbar label{display:flex;align-items:center;gap:7px}
+#mic{width:42px;height:42px;min-width:42px;border-radius:50%;background:#27272a;padding:0}
+#sendBtn{width:42px;height:42px;min-width:42px;border-radius:50%;background:#7c3aed;padding:0}
+#mic .svg-icon,#sendBtn .svg-icon{width:19px;height:19px}
+#sendBtn{font-size:0}
+.recbar{background:#0a0a0e;border-top:1px solid var(--line);padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.burnbar{color:#92929d;background:#0a0a0e}
+.paidbanner{background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);color:#c4b5fd}
+.sheet{background:rgba(0,0,0,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.sheetIn{background:rgba(20,20,27,.97);border:1px solid rgba(255,255,255,.08);border-bottom:0;border-radius:24px 24px 0 0;padding:12px 18px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -16px 50px #0007}
+.grab{background:#44444e;width:34px}
+.sheetIn h3{font-size:17px;letter-spacing:-.2px}
+.sheetIn p{color:#92929d}
+.tariff,.bal,.pollcard,.mklot,.fcard{background:#1c1c24;border:1px solid rgba(255,255,255,.06);box-shadow:none}
+.tariff.on{background:rgba(124,58,237,.12);box-shadow:inset 0 0 0 1px rgba(124,58,237,.6)}
+.topups button{background:#1c1c24;border:1px solid rgba(255,255,255,.07);box-shadow:none}
+.bal b{color:#e4e4e7}
+.mkbtn.buy{background:#7c3aed}
+.mkbtn.cancel{background:#27272a;color:#d4d4d8;box-shadow:none}
+.toast{background:rgba(30,30,38,.96);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:#f4f4f5}
+.storyView{background:#09090d}
+.storyTop,.storyProg{background:linear-gradient(180deg,rgba(0,0,0,.35),transparent)}
+.call-screen{background:radial-gradient(ellipse at 50% 15%,#211a32 0%,#0a0a0e 52%,#050507 100%);backdrop-filter:blur(20px)}
+.call-in-card{background:rgba(20,20,27,.96);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px)}
+.call-avatar{background:#27272a;box-shadow:none}
+.call-local{border:1px solid rgba(255,255,255,.18)}
+.call-control{background:#27272a;border:1px solid rgba(255,255,255,.08)}
+.call-control.muted{background:#5b421d}
+.call-control.hang{background:#b42336}
+.call-accept{background:#26764b}
+.call-reject{background:#a62c3c}
+.call-incoming{background:rgba(5,5,8,.72);backdrop-filter:blur(20px)}
+@keyframes menuIn{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
+.sheet.show .sheetIn{animation:up .28s cubic-bezier(.2,.8,.2,1)}
+button{font-family:inherit;transition:background .16s ease,border-color .16s ease,transform .16s ease,opacity .16s ease}
+button:active{transform:scale(.97)}
+input,button{touch-action:manipulation}
+@media(max-width:380px){
+ .hdr{padding:0 12px}.brand{font-size:21px}.home-new{padding:9px 10px;font-size:11px}
+ .chdr{gap:6px;padding:0 7px}.chdr .av{width:36px;height:36px}
+ .call-action,.more-trigger{width:33px;height:33px}
+ .chinfo b{font-size:13px}.chinfo span{font-size:10px}
+ .inputbar{gap:6px;padding-left:8px;padding-right:8px}
+ .inputbar input{font-size:13px;padding:0 13px}
+}
+@media(min-width:520px){.app{border-radius:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -291,14 +433,21 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
   </div>
   <div id="listView" class="view" style="display:none">
     <div class="hdr">
-      <div class="brand">Vibe<span>Chat</span></div>
+      <div class="brand">Vibe</div>
       <div class="hdrBtns">
-        <div class="av" id="myAv" style="width:28px;height:28px;border-radius:9px;font-size:10px;flex-shrink:0;cursor:pointer">·</div>
-        <button id="usernameBtn" class="uname">@ник</button>
-        <button id="walletBtn" class="wbtn">💎 0</button>
-        <button id="plusBtn" class="plus">Vibe+</button>
-        <button id="hiddenFolderBtn" class="hiddenBtn">🔒 Скрытые</button>
-        <button id="logoutBtn" class="logout">Выйти</button>
+        <button class="home-new" id="newBtnHeader" type="button" onclick="document.getElementById('newBtn').click()">+ Новый чат</button>
+        <details class="profile-menu">
+          <summary class="profile-trigger" aria-label="Меню профиля"><span class="profile-glyph">V</span></summary>
+          <div class="profile-popover">
+            <div class="profile-menu-title">Аккаунт</div>
+            <div class="profile-self" id="myAv" style="width:34px;height:34px;border-radius:11px;font-size:11px;flex-shrink:0;cursor:pointer">·</div>
+            <button id="usernameBtn" class="uname">@ник</button>
+            <button id="walletBtn" class="wbtn">💎 0</button>
+            <button id="plusBtn" class="plus">Vibe+</button>
+            <button id="hiddenFolderBtn" class="hiddenBtn">🔒 Скрытые</button>
+            <button id="logoutBtn" class="logout">Выйти</button>
+          </div>
+        </details>
       </div>
     </div>
     <div class="search"><input id="search" placeholder="Поиск по чатам"></div>
@@ -312,26 +461,36 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
       <button class="back" id="back">‹</button>
       <div class="av" id="chAv"></div>
       <div class="chinfo"><b id="chName"></b><span id="chStatus"></span></div>
-      <button class="call-action" id="audioCallBtn" title="Аудиозвонок" aria-label="Аудиозвонок">📞</button>
-      <button class="call-action" id="videoCallBtn" title="Видеозвонок" aria-label="Видеозвонок">📹</button>
-      <button class="giftbtn" id="streakBtn" style="display:none">🔥</button>
-      <button class="giftbtn" id="bgBtn">🎨</button>
-      <button class="giftbtn" id="giftBtn">🎁</button>
-      <button class="giftbtn" id="hideChatBtn">👁️ Скрыть</button>
+      <button class="call-action" id="audioCallBtn" title="Аудиозвонок" aria-label="Аудиозвонок"><span class="svg-icon icon-phone"></span></button>
+      <button class="call-action" id="videoCallBtn" title="Видеозвонок" aria-label="Видеозвонок"><span class="svg-icon icon-video"></span></button>
+      <details class="chat-more">
+        <summary class="more-trigger" aria-label="Ещё"><span class="svg-icon icon-more"></span></summary>
+        <div class="chat-more-pop">
+          <button class="giftbtn" id="giftBtn">Подарок</button>
+          <button class="giftbtn" id="streakBtn" style="display:none">Стрик дня</button>
+          <button class="giftbtn" id="bgBtn">Фон чата</button>
+          <button class="giftbtn" id="hideChatBtn">Скрыть в папку</button>
+        </div>
+      </details>
     </div>
     <div class="msgs" id="msgs"></div>
     <div class="paidbanner" id="paidBanner"></div>
     <div class="inputbar" id="inputbar">
-      <button class="ibtn" id="attachBtn">📎</button>
+      <details class="attach-menu">
+        <summary class="attach-trigger" aria-label="Вложения"><span class="svg-icon icon-plus"></span></summary>
+        <div class="attach-pop">
+          <button class="ibtn" id="attachBtn">Фото</button>
+          <button class="ibtn" id="camBtn">Видеокружок</button>
+          <button class="ibtn" id="pollBtn">Опрос</button>
+          <button class="ibtn" id="stickerBtn">Стикеры</button>
+          <button class="ibtn ai" id="aiBtn">ИИ-помощник</button>
+          <div class="burnbar"><label><input type="checkbox" id="burnToggle"> На 1 просмотр</label></div>
+        </div>
+      </details>
       <input id="msgInput" placeholder="Сообщение...">
-      <button class="ibtn" id="pollBtn">📊</button>
-      <button class="ibtn" id="stickerBtn">😊</button>
-      <button class="ibtn" id="mic">🎙</button>
-      <button class="ibtn" id="camBtn">📹</button>
-      <button class="ibtn ai" id="aiBtn">✨</button>
-      <button class="ibtn send" id="sendBtn">↑</button>
+      <button class="ibtn" id="mic" aria-label="Записать голосовое"><span class="svg-icon icon-mic"></span></button>
+      <button class="ibtn send" id="sendBtn" aria-label="Отправить"><span class="svg-icon icon-send"></span></button>
     </div>
-    <div class="burnbar"><label><input type="checkbox" id="burnToggle"> 🔥 На 1 просмотр (5 сек)</label></div>
     <div class="recbar" id="recbar">
       <button class="rbtn ghost" id="recCancel">Отмена</button>
       <span class="rdot"></span>
