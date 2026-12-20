@@ -446,7 +446,7 @@ async function uploadMedia(blob,ext){
   const ctype=blob.type||'application/octet-stream';
   try{const {error}=await sb.storage.from('chat-media').upload(fname,blob,{contentType:ctype,upsert:false});if(error)return {error};const {data}=sb.storage.from('chat-media').getPublicUrl(fname);return {url:data.publicUrl,path:fname};}catch(e){return {error:{message:(e&&e.message)||'upload failed'}};}
 }
-async function sendMedia(blob,msgType,label,ext){
+async function sendMedia(blob,msgType,label,ext,transcript=""){
   const c=st.chat;if(!c)return;
   let burning=!!burnEnabled;
   if(burning&&msgType!=='image'&&msgType!=='video'){burning=false;burnEnabled=false;$('#burnToggle').checked=false;toast('Режим на 1 просмотр доступен только для фото и кружков');}
@@ -461,7 +461,7 @@ async function sendMedia(blob,msgType,label,ext){
   toast('Загрузка...');const up=await uploadMedia(blob,ext);
   if(up.error){alert('Ошибка загрузки: '+up.error.message);toast('Ошибка: '+up.error.message);return;}
   try{
-    const payload={sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:label,msg_type:msgType,media_url:up.url,is_burn:burning,is_viewed:false,extra_data:burning?{storage_path:up.path}:null};
+    const payload={sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:label,msg_type:msgType,media_url:up.url,is_burn:burning,is_viewed:false,extra_data:(burning||transcript)?Object.assign({},burning?{storage_path:up.path}:{},{transcript:String(transcript||'').trim()}):null};
     const {data,error}=await sb.from('messages').insert([payload]).select('*').single();
     if(error){toast('Ошибка: '+error.message);return;}
     if(data){const row=msgFromRow(data);if(!row.media_url)row.media_url=up.url;if(!c.msgs.some(x=>x._id===row._id))c.msgs.push(row);}
@@ -518,31 +518,34 @@ async function loadChats(){
   }catch(e){}
 }
 function subscribeRealtime(){
-  if(!sb||!currentUser)return;try{if(chan){sb.removeChannel(chan);chan=null;}}catch(e){}
+  if(!sb||!currentUser)return;
+  try{if(chan){sb.removeChannel(chan);chan=null;}}catch(e){}
   const me=myEmail();
-  chan=sb.channel('vibe-'+me)
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},async payload=>{
-      let m=payload.new;if(!m||!m.id)return;
-      const s=(m.sender_email||'').trim().toLowerCase(),r=(m.receiver_email||'').trim().toLowerCase();
-      if(s!==me&&r!==me)return;
-      const other=s===me?r:s;if(!other||other===me)return;
-      if(!m.msg_type||m.media_url===undefined||m.extra_data===undefined){try{const {data}=await sb.from('messages').select('*').eq('id',m.id).maybeSingle();if(data)m=data;}catch(e){}}
-      let chat=st.chats.find(c=>c.email===other);
+  chan=sb.channel('messages-realtime')
+    .on('postgres_changes',{event:'*',schema:'public',table:'messages'},async payload=>{
+      const raw=payload.new||payload.old;if(!raw||!raw.id)return;
+      const sender=String(raw.sender_email||'').trim().toLowerCase(),receiver=String(raw.receiver_email||'').trim().toLowerCase();
+      if(sender!==me&&receiver!==me)return;
+      const other=sender===me?receiver:sender;if(!other||other===me)return;
+      let m=raw;
+      if(payload.eventType==='INSERT'&&(!m.msg_type||m.media_url===undefined||m.extra_data===undefined)){
+        try{const {data}=await sb.from('messages').select('*').eq('id',m.id).maybeSingle();if(data)m=data;}catch(e){}
+      }
+      let chat=st.chats.find(x=>x.email===other);
       if(!chat){chat={id:'c'+other,email:other,name:other,username:null,verified:false,plus:false,frame:null,msg_price:0,cat:'Личные',av:avFor(other),g:gradFor(other),msgs:[],unread:0};st.chats.push(chat);}
-      if(chat.msgs.some(x=>x._id===m.id))return;
-      chat.msgs.push(msgFromRow(m));
-      if(st.chat&&st.chat.id===chat.id)renderMsgs();else chat.unread=(chat.unread||0)+1;
+      if(payload.eventType==='INSERT'){
+        if(!chat.msgs.some(x=>x._id===m.id)){chat.msgs.push(msgFromRow(m));if(!(st.chat&&st.chat.id===chat.id))chat.unread=(chat.unread||0)+1;}
+      }else if(payload.eventType==='UPDATE'){
+        const fresh=msgFromRow(m),idx=chat.msgs.findIndex(x=>x._id===m.id);
+        if(idx>=0)chat.msgs[idx]=Object.assign(chat.msgs[idx],fresh);else chat.msgs.push(fresh);
+      }else if(payload.eventType==='DELETE'){
+        chat.msgs=chat.msgs.filter(x=>x._id!==m.id);
+      }
+      if(st.chat&&st.chat.id===chat.id)renderMsgs();
       renderList();
     })
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},payload=>{
-      const m=payload.new;if(!m||!m.id)return;const me=myEmail();
-      const s=(m.sender_email||'').trim().toLowerCase(),r=(m.receiver_email||'').trim().toLowerCase();
-      if(s!==me&&r!==me)return;const other=s===me?r:s;
-      const chat=st.chats.find(c=>c.email===other);if(!chat)return;
-      const ex=chat.msgs.find(x=>x._id===m.id);if(ex){ex.extra_data=parseExtra(m.extra_data);ex.is_burn=!!m.is_burn;ex.is_viewed=!!m.is_viewed;if(st.chat&&st.chat.id===chat.id)renderMsgs();}
-    })
     .on('postgres_changes',{event:'*',schema:'public',table:'streaks'},()=>{loadStreaksForChats().then(()=>{renderList();if(st.chat)updateStreakBtn();});})
-    .subscribe();
+    .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Supabase messages-realtime:',status);});
 }
 function subscribeStories(){if(!sb)return;try{if(chanStories){sb.removeChannel(chanStories);chanStories=null;}}catch(e){}try{chanStories=sb.channel('stories-rt').on('postgres_changes',{event:'*',schema:'public',table:'stories'},()=>loadStories()).subscribe();}catch(e){}}
 async function loadStories(){
@@ -655,7 +658,7 @@ function renderMsgHtml(m){
   if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){const ex=m.extra_data;return '<div class="gcard giftc" data-giftid="'+esc(ex.giftId||'')+'" style="background:'+(ex.g||'linear-gradient(135deg,#7c3aed,#a855f7)')+'"><span class="gi2">'+(ex.icon||'🎁')+'</span><b>'+esc(ex.title)+'</b><small>'+esc(ex.sub||'')+'</small></div>';}
   const url=m.media_url||'',t=m.msg_type||'';
   if(url&&t==='image')return m.is_burn?(m.is_viewed?'<div class="burnGone">💨 Медиа сгорело</div>':'<div class="secretMedia" data-burn-open="1"><span>🔥 Секретное фото (нажми для просмотра)</span></div>'):'<div class="imgbub"><img src="'+esc(url)+'"></div>';
-  if(url&&t==='audio')return '<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span><button class="transcriptBtn" data-transcribe="1">А → Т</button></div><div class="transcriptText" style="display:none"></div>';
+  if(url&&t==='audio')return '<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span><button class="transcriptBtn" data-transcribe="1">А → Т</button></div><div class="transcriptText" style="display:'+(m.extra_data&&m.extra_data.transcript?'block':'none')+'">'+esc(m.extra_data&&m.extra_data.transcript||'')+'</div>';
   if(url&&t==='video')return m.is_burn?(m.is_viewed?'<div class="burnGone">💨 Медиа сгорело</div>':'<div class="secretMedia" data-burn-open="1"><span>🔥 Секретный кружок (нажми для просмотра)</span></div>'):'<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+esc(url)+'" playsinline loop preload="metadata"></video><button class="vplay2">▶</button><span class="vtime">0:00</span></div></div>';
   if(url){const inf=inferType(url);if(inf==='image')return '<div class="imgbub"><img src="'+esc(url)+'"></div>';if(inf==='audio')return '<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span><button class="transcriptBtn" data-transcribe="1">А → Т</button></div><div class="transcriptText" style="display:none"></div>';if(inf==='video')return '<div class="vcwrap"><div class="vcring"></div><div class="vcircbub"><video src="'+esc(url)+'" playsinline loop preload="metadata"></video><button class="vplay2">▶</button><span class="vtime">0:00</span></div></div>';}
   if(t==='poll'&&m.extra_data)return renderPollHtml(m);
@@ -668,7 +671,7 @@ function bindMedia(scope,m){
   const url=m.media_url||'';if(!url)return;const t=m.msg_type||inferType(url);
   const vbtn=scope.querySelector('.vplay');
   const transBtn=scope.querySelector('[data-transcribe]');
-  if(transBtn&&t==='audio')transBtn.addEventListener('click',ev=>{ev.stopPropagation();if(!currentUser||currentUser.plus!==true){renderTariffs();openSheet('vibeSheet');return;}const textEl=scope.querySelector('.transcriptText');startAudioTranscription(url,textEl);});
+  if(transBtn&&t==='audio')transBtn.addEventListener('click',ev=>{ev.stopPropagation();if(!currentUser||currentUser.plus!==true){renderTariffs();openSheet('vibeSheet');return;}const textEl=scope.querySelector('.transcriptText');startAudioTranscription(url,textEl,m);});
   const burnBtn=scope.querySelector('[data-burn-open]');
   if(burnBtn)burnBtn.addEventListener('click',ev=>{ev.stopPropagation();openBurnMedia(scope,m,t);});
   if(vbtn&&t==='audio'){
@@ -698,15 +701,21 @@ async function openHiddenFolder(){
 }
 function updateHideChatButton(){const b=$('#hideChatBtn');if(!b)return;const c=st.chat;if(!c||!c.email){b.style.display='none';return;}b.style.display='inline-block';const hidden=!!(currentUser&&currentUser.hiddenChats&&currentUser.hiddenChats.includes(c.email.toLowerCase()));b.textContent=hidden?'👁️ Вернуть':'👁️ Скрыть';}
 async function toggleHiddenChat(){const c=st.chat;if(!c||!c.email||!currentUser||!sb)return;const e=c.email.toLowerCase(),arr=Array.isArray(currentUser.hiddenChats)?currentUser.hiddenChats.slice():[];const hidden=arr.includes(e),next=hidden?arr.filter(x=>x!==e):[...arr,e];try{const {error}=await sb.from('profiles').update({hidden_chats:next}).eq('id',currentUser.id);if(error){toast('Ошибка: '+error.message);return;}currentUser.hiddenChats=next;updateHideChatButton();renderList();toast(hidden?'Чат возвращён в общий список':'Чат скрыт');if(hiddenMode&&!next.includes(e)){/* keep folder open */}}catch(err){toast('Ошибка сохранения');}}
-async function startAudioTranscription(url,textEl){
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast('Web Speech API не поддерживается этим браузером');return;}
-  if(!textEl)return;textEl.style.display='block';textEl.textContent='🎙 Распознавание… Разреши доступ к микрофону и включи звук.';
-  // SpeechRecognition listens to the microphone, not directly to an audio element. Playback is started concurrently so the browser can hear the audio acoustically.
-  const recognition=new SR();recognition.lang='ru-RU';recognition.continuous=true;recognition.interimResults=true;let finalText='';
-  recognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t;}textEl.textContent=(finalText+interim).trim()||'Распознавание…';};
-  recognition.onerror=e=>{textEl.textContent='Не удалось распознать речь: '+(e.error||'ошибка микрофона');};
-  recognition.onend=()=>{if(!textEl.textContent.trim())textEl.textContent='Речь не распознана.';};
-  try{recognition.start();const a=new Audio(url);a.onended=()=>{try{recognition.stop();}catch(e){}};a.onerror=()=>{try{recognition.stop();}catch(e){}textEl.textContent='Не удалось воспроизвести голосовое.';};await a.play();}catch(e){textEl.textContent='Не удалось запустить распознавание. Проверь доступ к микрофону.';try{recognition.stop();}catch(_){}}
+async function startAudioTranscription(url,textEl,message){
+  if(!textEl)return;textEl.style.display='block';
+  const saved=message&&message.extra_data&&String(message.extra_data.transcript||'').trim();
+  if(saved){textEl.innerHTML='<b>📝 Расшифровка</b><div>'+esc(saved)+'</div>';return;}
+  // Web Speech API cannot reliably consume an existing audio file. Never start it against playback:
+  // Chrome commonly returns the misleading "network" error. Recording-time transcript is used instead.
+  textEl.innerHTML='<b>🎧 Анализ голосового</b><div>Для этого старого сообщения нет сохранённой расшифровки. Длительность и уровень звука можно оценить, но они не позволяют восстановить произнесённые слова.</div>';
+  try{
+    const response=await fetch(url);if(!response.ok)throw new Error('Файл недоступен');const blob=await response.blob();
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('AudioContext недоступен');
+    const ctx=new AC();const buf=await ctx.decodeAudioData(await blob.arrayBuffer());let peak=0,sum=0,count=0;
+    for(let c=0;c<buf.numberOfChannels;c++){const a=buf.getChannelData(c);for(let i=0;i<a.length;i+=Math.max(1,Math.floor(a.length/50000))){const v=Math.abs(a[i]);peak=Math.max(peak,v);sum+=v*v;count++;}}
+    const rms=count?Math.sqrt(sum/count):0;await ctx.close();
+    textEl.innerHTML='<b>🎧 Голосовое проанализировано</b><div>Длительность: '+fmtDur(buf.duration)+' · Средняя громкость: '+Math.round(rms*100)+'% · Пик: '+Math.round(peak*100)+'%</div><small>Точная текстовая расшифровка для этого сообщения недоступна: аудиоанализ не распознаёт речь. Новые записи сохраняют распознанный текст, если SpeechRecognition доступен во время записи.</small>';
+  }catch(err){textEl.innerHTML='<b>🎧 Расшифровка пока недоступна</b><div>Текст не был сохранён при записи, а браузер не смог проанализировать аудиофайл. Ошибка сетевого распознавания больше не показывается.</div>';}
 }
 async function openBurnMedia(scope,m,t){
   if(!m.media_url||m.is_viewed)return;const host=scope.querySelector('[data-burn-open]');if(!host)return;
@@ -1040,7 +1049,7 @@ async function findFriend(){
 }
 function createChannel(){const name=($('#newName').value||'').trim();if(!name){toast('Введи название');return;}const chat={id:'ch'+Date.now(),name,isChannel:true,cat:'Каналы',av:name.slice(0,2).toUpperCase(),g:rnd(GRADS),msgs:[{me:0,content:'Канал создан',msg_type:'text',t2:now()}]};st.chats.push(chat);closeSheet('newSheet');renderList();openChat(chat);toast('Канал создан 📣');}
 function mimeFor(v){const T=v?['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4'];for(const t of T){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
-const rec={active:false,mode:'voice',recorder:null,chunks:[],start:0,timer:null,stream:null};
+const rec={active:false,mode:'voice',recorder:null,chunks:[],start:0,timer:null,stream:null,recognition:null,transcript:'',recognitionSupported:false};
 async function startRec(mode){
   if(rec.active||!st.chat)return;
   if(!navigator.mediaDevices||!window.MediaRecorder){toast('Запись не поддерживается');return;}
@@ -1050,15 +1059,19 @@ async function startRec(mode){
   if(mode==='video'){const pv=$('#camPreview');if(pv){pv.srcObject=stream;const p=pv.play();if(p&&p.catch)p.catch(()=>{});}}
   const mime=mimeFor(mode==='video');let mr;
   try{mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);}catch(e){toast('Формат не поддерживается');stream.getTracks().forEach(t=>t.stop());return;}
-  rec.recorder=mr;rec.chunks=[];
+  rec.recorder=mr;rec.chunks=[];rec.transcript='';rec.recognition=null;rec.recognitionSupported=false;
+  if(mode==='voice'){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(SR){try{const recognition=new SR();recognition.lang='ru-RU';recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)rec.transcript+=(e.results[i][0].transcript||'')+' ';}};recognition.onerror=e=>console.warn('SpeechRecognition recording:',e.error);recognition.onend=()=>{if(rec.active&&rec.mode==='voice'){try{recognition.start();}catch(e){}}};recognition.start();rec.recognition=recognition;rec.recognitionSupported=true;}catch(e){console.warn('SpeechRecognition unavailable during recording',e);}}
+  }
   mr.ondataavailable=e=>{if(e.data&&e.data.size)rec.chunks.push(e.data);};
-  mr.onstop=async ()=>{stream.getTracks().forEach(t=>t.stop());const pv=$('#camPreview');if(pv)pv.srcObject=null;const blob=new Blob(rec.chunks,{type:mr.mimeType||(mode==='video'?'video/webm':'audio/webm')});if(!st.chat)return;if(mode==='video')await sendMedia(blob,'video','🎥 Видеокружок','webm');else await sendMedia(blob,'audio','🎙 Голосовое','webm');tone([659.25,523.25]);};
+  mr.onstop=async ()=>{stream.getTracks().forEach(t=>t.stop());const pv=$('#camPreview');if(pv)pv.srcObject=null;const blob=new Blob(rec.chunks,{type:mr.mimeType||(mode==='video'?'video/webm':'audio/webm')});if(!st.chat)return;if(mode==='video')await sendMedia(blob,'video','🎥 Видеокружок','webm');else {try{if(rec.recognition)rec.recognition.stop();}catch(e){}const transcript=String(rec.transcript||'').trim();await sendMedia(blob,'audio','🎙 Голосовое','webm',transcript);}tone([659.25,523.25]);};
   mr.start();rec.active=true;rec.start=Date.now();
   const rb=$('#recbar');rb.classList.add('show');rb.classList.toggle('video',mode==='video');$('#inputbar').style.display='none';$('#rtime').textContent='0:00';
   clearInterval(rec.timer);rec.timer=setInterval(()=>{$('#rtime').textContent=fmtDur((Date.now()-rec.start)/1000);},200);
   tone(mode==='video'?[440,587.33]:[392,523.25]);
 }
-function stopRec(sendIt){if(!rec.active)return;clearInterval(rec.timer);$('#recbar').classList.remove('show','video');$('#inputbar').style.display='';rec.active=false;if(!sendIt){try{rec.recorder.onstop=null;rec.recorder.stop();}catch(e){}if(rec.stream)rec.stream.getTracks().forEach(t=>t.stop());const pv=$('#camPreview');if(pv)pv.srcObject=null;toast('Отменено');return;}try{rec.recorder.stop();}catch(e){}}
+function stopRec(sendIt){if(!rec.active)return;clearInterval(rec.timer);$('#recbar').classList.remove('show','video');$('#inputbar').style.display='';rec.active=false;if(!sendIt){try{if(rec.recognition)rec.recognition.stop();}catch(e){}try{rec.recorder.onstop=null;rec.recorder.stop();}catch(e){}if(rec.stream)rec.stream.getTracks().forEach(t=>t.stop());const pv=$('#camPreview');if(pv)pv.srcObject=null;toast('Отменено');return;}try{if(rec.recognition)rec.recognition.stop();}catch(e){}try{rec.recorder.stop();}catch(e){}}
 async function init(){
   renderTabs();renderGifts();syncInput();renderStories();renderPollOpts();renderStickerPanel();
   $('#rwave').innerHTML=Array.from({length:16},(_,i)=>'<i style="animation-delay:'+(i*0.06).toFixed(2)+'s"></i>').join('');
