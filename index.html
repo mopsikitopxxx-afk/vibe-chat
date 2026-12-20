@@ -243,6 +243,37 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .burnbar{display:flex;align-items:center;gap:7px;padding:0 12px 8px;background:#09070f;color:#fbbf24;font-size:10.5px;font-weight:700}.burnbar input{accent-color:#f97316}
 .hiddenBtn{background:var(--card2);border:0;color:var(--acc2);font-size:10px;font-weight:800;padding:7px 8px;border-radius:10px;white-space:nowrap;cursor:pointer}
 
+
+/* WebRTC calls */
+.call-action{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid #3b2d63;background:linear-gradient(135deg,#211735,#30204e);color:#e9ddff;border-radius:11px;font-size:17px;cursor:pointer;flex-shrink:0}
+.call-action:active{transform:scale(.94)}
+.call-screen{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(ellipse at 50% 20%,#35205f 0%,#120c22 48%,#050409 100%);color:#fff}
+.call-screen.show{display:flex}
+.call-top{text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:2}
+.call-top strong{font-size:21px;font-weight:800}
+.call-top span{font-size:13px;color:#c4b5fd}
+.call-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.call-remote{width:100%;height:100%;object-fit:cover;background:#100b1b}
+.call-local{position:absolute;right:18px;top:calc(env(safe-area-inset-top) + 92px);width:112px;height:154px;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.55);background:#241735;box-shadow:0 12px 32px #0008;z-index:2}
+.call-avatar{width:116px;height:116px;border-radius:38px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;background:linear-gradient(135deg,#7c3aed,#ec4899);box-shadow:0 18px 60px #0008}
+.call-controls{display:flex;align-items:center;justify-content:center;gap:24px;z-index:3;margin-top:auto}
+.call-control{width:64px;height:64px;border:0;border-radius:50%;font-size:23px;color:#fff;background:#ffffff24;backdrop-filter:blur(12px);cursor:pointer;box-shadow:0 8px 26px #0005}
+.call-control.muted{background:#f59e0b}
+.call-control.hang{background:linear-gradient(135deg,#ef4444,#be123c);width:72px;height:72px}
+.call-clock{font-size:14px;color:#e9ddff;font-weight:700;letter-spacing:.08em}
+.call-incoming{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(5,3,12,.82);backdrop-filter:blur(16px)}
+.call-incoming.show{display:flex}
+.call-in-card{width:min(100%,360px);padding:30px 24px;border-radius:28px;text-align:center;background:linear-gradient(155deg,#2c1c50,#171126 70%);border:1px solid #7450b4;box-shadow:0 24px 80px #000b}
+.call-in-card .call-avatar{margin:0 auto 18px}
+.call-in-card h3{font-size:21px;margin-bottom:6px}
+.call-in-card p{color:#c4b5fd;font-size:13px;margin-bottom:26px}
+.call-in-actions{display:flex;gap:12px}
+.call-in-actions button{flex:1;border:0;border-radius:15px;padding:14px 8px;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.call-accept{background:linear-gradient(135deg,#16a34a,#059669)}
+.call-reject{background:linear-gradient(135deg,#ef4444,#be123c)}
+.call-audio-only{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+@media(min-width:520px){.call-screen{max-width:460px;left:50%;transform:translateX(-50%);width:100%}.call-incoming{padding-left:max(22px,calc((100vw - 460px)/2));padding-right:max(22px,calc((100vw - 460px)/2))}}
+
 </style>
 </head>
 <body>
@@ -281,6 +312,8 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
       <button class="back" id="back">‹</button>
       <div class="av" id="chAv"></div>
       <div class="chinfo"><b id="chName"></b><span id="chStatus"></span></div>
+      <button class="call-action" id="audioCallBtn" title="Аудиозвонок" aria-label="Аудиозвонок">📞</button>
+      <button class="call-action" id="videoCallBtn" title="Видеозвонок" aria-label="Видеозвонок">📹</button>
       <button class="giftbtn" id="streakBtn" style="display:none">🔥</button>
       <button class="giftbtn" id="bgBtn">🎨</button>
       <button class="giftbtn" id="giftBtn">🎁</button>
@@ -333,6 +366,26 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
   <div class="storyView" id="storyView"><div class="storyProg" id="storyProg"></div><div class="storyTop"><div class="av" id="storyAv"></div><b id="storyAuthor"></b><button class="storyClose" id="storyClose">✕</button></div><div class="storyMedia"><img id="storyImg"></div><div class="storyCap" id="storyCap"></div></div>
   <input type="file" id="bgFile" accept="image/*" hidden>
   <div class="toast" id="toast"></div>
+  <div class="call-screen" id="callScreen" aria-live="polite">
+    <div class="call-stage">
+      <video class="call-remote" id="callRemoteVideo" autoplay playsinline></video>
+      <div class="call-audio-only" id="callAudioOnly"><div class="call-avatar" id="callAvatar">V</div><div class="call-clock" id="callClock">00:00</div></div>
+      <video class="call-local" id="callLocalVideo" autoplay playsinline muted></video>
+    </div>
+    <div class="call-top"><strong id="callName">Звонок</strong><span id="callStatus">Подключение…</span><span class="call-clock" id="callClockTop">00:00</span></div>
+    <div class="call-controls">
+      <button class="call-control" id="callMuteBtn" title="Отключить микрофон">🎙</button>
+      <button class="call-control hang" id="callHangBtn" title="Сбросить">📵</button>
+    </div>
+  </div>
+  <div class="call-incoming" id="callIncoming">
+    <div class="call-in-card">
+      <div class="call-avatar" id="incomingAvatar">V</div>
+      <h3 id="incomingName">Входящий звонок</h3>
+      <p id="incomingType">Аудиозвонок · Vibe Chat</p>
+      <div class="call-in-actions"><button class="call-reject" id="callRejectBtn">Отклонить</button><button class="call-accept" id="callAcceptBtn">Принять</button></div>
+    </div>
+  </div>
 </div>
 <script type="module">
 import { pipeline } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
@@ -362,6 +415,7 @@ let storiesCache=[],storyTimer=null,storyFileInput=null;
 let ownedStickers=new Set(),stickerTab='basic',pollOpts=['',''];
 let hiddenMode=false,burnEnabled=false,activeBurnTimers=new Map();
 let messagePollTimer=null,messagePollBusy=false,whisperPipelinePromise=null;
+let activeCall=null,incomingCall=null,callPollBusy=false,callClockTimer=null,callStartedAt=0;
 
 function now(){return new Date().toTimeString().slice(0,5);}
 function fmtTime(ts){try{const d=new Date(ts||Date.now());if(isNaN(d.getTime()))throw 0;return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return new Date().toTimeString().slice(0,5);}}
@@ -603,6 +657,8 @@ function openStory(idx){
 }
 function closeStory(){clearTimeout(storyTimer);$('#storyView').classList.remove('show');}
 async function doLogout(){
+  await finishCall(true);
+  if(incomingCall){try{await sb.from('calls').update({status:'ended'}).eq('id',incomingCall.id);}catch(e){}incomingCall=null;$('#callIncoming').classList.remove('show');}
   if(messagePollTimer){clearInterval(messagePollTimer);messagePollTimer=null;}messagePollBusy=false;
   try{if(chan){sb.removeChannel(chan);chan=null;}}catch(e){}
   try{if(chanStories){sb.removeChannel(chanStories);chanStories=null;}}catch(e){}
@@ -644,6 +700,7 @@ function updatePaidBanner(){
 async function openChat(c){
   if(c.email&&sb){try{const {data}=await sb.from('profiles').select('username,is_verified,is_plus,active_frame,msg_price').eq('email',c.email).maybeSingle();if(data){if(data.username){c.username=data.username;c.name='@'+data.username;c.av=avFor(c.email,c.username);c.g=gradFor(data.username);}c.verified=!!data.is_verified;c.plus=!!data.is_plus;c.frame=data.active_frame||null;c.msg_price=+(data.msg_price||0);}}catch(e){}}
   st.chat=c;c.unread=0;
+  const canCall=!!(c.email&&!c.isAI&&!c.isChannel);$('#audioCallBtn').style.display=canCall?'flex':'none';$('#videoCallBtn').style.display=canCall?'flex':'none';
   setAv($('#chAv'),c);$('#chName').innerHTML=esc(c.name)+badgesOf(c);
   $('#chStatus').textContent=c.isAI?'онлайн':(c.isChannel?'канал':'в сети');
   if(c.email&&!c.isAI&&!c.isChannel){try{const s=await loadStreak(c.email);c.streak=s;}catch(e){}}
@@ -790,7 +847,7 @@ function renderMsgs(){
 }
 function startMessagePolling(){
   if(messagePollTimer)clearInterval(messagePollTimer);
-  messagePollTimer=setInterval(()=>{pollMessagesQuietly();},2000);
+  messagePollTimer=setInterval(()=>{pollMessagesQuietly();pollCallsQuietly();},2000);
 }
 async function pollMessagesQuietly(){
   if(messagePollBusy||!sb||!currentUser)return;messagePollBusy=true;
@@ -832,6 +889,146 @@ async function pollMessagesQuietly(){
     renderList();
   }catch(e){console.warn('Vibe message polling:',e);}finally{messagePollBusy=false;}
 }
+
+const CALL_RTC_CONFIG={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+function callPeerName(email){const c=st.chats.find(x=>x.email===String(email||'').toLowerCase());return c?(c.username?'@'+c.username:c.name||email):email;}
+function callSetStatus(v){const el=$('#callStatus');if(el)el.textContent=v;}
+function callShowScreen(name,type,localStream){
+  $('#callClock').textContent='00:00';$('#callClockTop').textContent='00:00';$('#callName').textContent=name||'Звонок';$('#callStatus').textContent=type==='video'?'Видеозвонок':'Аудиозвонок';
+  $('#callAvatar').textContent=(name||'V').replace(/^@/,'').slice(0,2).toUpperCase()||'V';
+  const lv=$('#callLocalVideo'),rv=$('#callRemoteVideo');
+  lv.srcObject=localStream||null;rv.srcObject=null;
+  lv.style.display=type==='video'?'block':'none';rv.style.display=type==='video'?'block':'none';
+  $('#callAudioOnly').style.display=type==='video'?'none':'flex';
+  $('#callScreen').classList.add('show');
+}
+function callStartClock(){
+  if(callStartedAt)return;callStartedAt=Date.now();
+  clearInterval(callClockTimer);
+  callClockTimer=setInterval(()=>{$('#callClock').textContent=fmtDur((Date.now()-callStartedAt)/1000);$('#callClockTop').textContent=$('#callClock').textContent;},500);
+}
+function callWaitIce(pc){
+  return new Promise(resolve=>{
+    if(pc.iceGatheringState==='complete'){resolve();return;}
+    const timeout=setTimeout(done,12000);
+    function done(){clearTimeout(timeout);pc.removeEventListener('icegatheringstatechange',check);resolve();}
+    function check(){if(pc.iceGatheringState==='complete')done();}
+    pc.addEventListener('icegatheringstatechange',check);
+  });
+}
+function callCreatePeer(type,localStream){
+  const pc=new RTCPeerConnection(CALL_RTC_CONFIG),candidates=[];
+  localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
+  pc.onicecandidate=e=>{if(e.candidate)candidates.push(e.candidate.toJSON?e.candidate.toJSON():e.candidate);};
+  pc.ontrack=e=>{
+    const stream=e.streams&&e.streams[0];
+    if(stream){const rv=$('#callRemoteVideo');rv.srcObject=stream;const audio=$('#callRemoteAudio');if(audio)audio.srcObject=stream;}
+    else if(e.track){let rs=pc.__remoteStream;if(!rs){rs=new MediaStream();pc.__remoteStream=rs;$('#callRemoteVideo').srcObject=rs;}rs.addTrack(e.track);}
+    const rv=$('#callRemoteVideo');if(rv&&rv.srcObject){const play=rv.play();if(play&&play.catch)play.catch(()=>{});}
+  };
+  pc.onconnectionstatechange=()=>{
+    if(!activeCall||activeCall.pc!==pc)return;
+    if(pc.connectionState==='connected'){callSetStatus('На связи');callStartClock();}
+    else if(pc.connectionState==='connecting')callSetStatus('Соединяем…');
+    else if(pc.connectionState==='disconnected')callSetStatus('Связь прервана…');
+    else if(pc.connectionState==='failed'){callSetStatus('Не удалось соединиться');}
+  };
+  return {pc,candidates};
+}
+async function callGetMedia(type){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Звонки доступны только по HTTPS или localhost');
+  return navigator.mediaDevices.getUserMedia(type==='video'?{audio:true,video:{facingMode:'user'}}:{audio:true});
+}
+async function startCall(type){
+  const chat=st.chat;
+  if(!currentUser||!sb||!chat||!chat.email||chat.isAI||chat.isChannel){toast('Звонить можно только в личном чате');return;}
+  if(activeCall){toast('Звонок уже активен');return;}
+  if(incomingCall){toast('Сначала ответь на входящий звонок');return;}
+  let stream;
+  try{stream=await callGetMedia(type);}catch(e){toast(e.message||'Нет доступа к микрофону/камере');return;}
+  const {pc,candidates}=callCreatePeer(type,stream);
+  activeCall={role:'caller',type,peerEmail:chat.email.toLowerCase(),name:chat.username?'@'+chat.username:chat.name,stream,pc,candidates,id:null,answerApplied:false,ending:false};
+  callShowScreen(activeCall.name,type,stream);callSetStatus('Вызов…');
+  try{
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);await callWaitIce(pc);
+    const payload={caller_email:myEmail(),callee_email:activeCall.peerEmail,call_type:type,status:'ringing',offer:pc.localDescription.toJSON?pc.localDescription.toJSON():pc.localDescription,answer:null,ice_candidates:candidates};
+    const {data,error}=await sb.from('calls').insert([payload]).select('*').single();
+    if(error)throw error;
+    activeCall.id=data.id;callSetStatus('Ожидание ответа…');
+  }catch(e){toast('Не удалось начать звонок: '+(e.message||'ошибка'));await finishCall(false);}
+}
+async function pollCallsQuietly(){
+  if(callPollBusy||!sb||!currentUser)return;callPollBusy=true;
+  try{
+    if(activeCall&&activeCall.id){
+      const {data,error}=await sb.from('calls').select('*').eq('id',activeCall.id).maybeSingle();
+      if(!error&&data){
+        if(data.status==='ended'||data.status==='declined'||data.status==='rejected'){await finishCall(false);toast('Звонок завершён');}
+        else if(activeCall.role==='caller'&&data.status==='accepted'&&data.answer&&!activeCall.answerApplied){
+          try{await activeCall.pc.setRemoteDescription(new RTCSessionDescription(data.answer));activeCall.answerApplied=true;callSetStatus('Соединяем…');}catch(e){console.warn('Call answer:',e);callSetStatus('Ошибка сигнала');}
+        }
+      }
+    }
+    if(!activeCall&&!incomingCall){
+      const {data,error}=await sb.from('calls').select('*').eq('callee_email',myEmail()).eq('status','ringing').order('id',{ascending:false}).limit(1).maybeSingle();
+      if(!error&&data&&data.id){
+        incomingCall=data;
+        const name=await resolveCallerName(data.caller_email);
+        incomingCall.displayName=name;
+        $('#incomingName').textContent=name;$('#incomingType').textContent=(data.call_type==='video'?'📹 Видеозвонок':'📞 Аудиозвонок')+' · Vibe Chat';
+        $('#incomingAvatar').textContent=name.replace(/^@/,'').slice(0,2).toUpperCase()||'V';
+        $('#callIncoming').classList.add('show');
+      }
+    }
+  }catch(e){console.warn('Vibe calls polling:',e);}finally{callPollBusy=false;}
+}
+async function resolveCallerName(email){
+  const e=String(email||'').toLowerCase(),cached=st.chats.find(c=>c.email===e);
+  if(cached)return cached.username?'@'+cached.username:(cached.name||e);
+  try{const {data}=await sb.from('profiles').select('username').eq('email',e).maybeSingle();if(data&&data.username)return '@'+data.username;}catch(err){}
+  return e;
+}
+async function acceptIncomingCall(){
+  const incoming=incomingCall;if(!incoming||!currentUser||!sb)return;
+  $('#callIncoming').classList.remove('show');
+  let stream;
+  try{stream=await callGetMedia(incoming.call_type==='video'?'video':'audio');}
+  catch(e){toast(e.message||'Нет доступа к микрофону/камере');try{await sb.from('calls').update({status:'ended'}).eq('id',incoming.id);}catch(err){}incomingCall=null;return;}
+  const {pc,candidates}=callCreatePeer(incoming.call_type,stream);
+  activeCall={role:'callee',type:incoming.call_type,peerEmail:incoming.caller_email,name:incoming.displayName||incoming.caller_email,stream,pc,candidates,id:incoming.id,answerApplied:true,ending:false};
+  incomingCall=null;callShowScreen(activeCall.name,activeCall.type,stream);callSetStatus('Подключение…');
+  try{
+    if(!incoming.offer)throw new Error('В вызове отсутствует offer');
+    await pc.setRemoteDescription(new RTCSessionDescription(incoming.offer));
+    const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await callWaitIce(pc);
+    const combined=[...(Array.isArray(incoming.ice_candidates)?incoming.ice_candidates:[]),...candidates];
+    const {error}=await sb.from('calls').update({answer:pc.localDescription.toJSON?pc.localDescription.toJSON():pc.localDescription,ice_candidates:combined,status:'accepted'}).eq('id',incoming.id);
+    if(error)throw error;
+  }catch(e){toast('Не удалось принять звонок: '+(e.message||'ошибка'));await finishCall(true);}
+}
+async function rejectIncomingCall(){
+  const incoming=incomingCall;if(!incoming)return;
+  $('#callIncoming').classList.remove('show');incomingCall=null;
+  try{await sb.from('calls').update({status:'ended'}).eq('id',incoming.id);}catch(e){}
+}
+async function finishCall(updateRemote=true){
+  const call=activeCall;
+  if(!call){$('#callScreen').classList.remove('show');return;}
+  activeCall=null;clearInterval(callClockTimer);callClockTimer=null;callStartedAt=0;
+  if(updateRemote&&call.id&&sb){try{await sb.from('calls').update({status:'ended'}).eq('id',call.id);}catch(e){}}
+  try{call.pc.ontrack=null;call.pc.onicecandidate=null;call.pc.close();}catch(e){}
+  try{call.stream.getTracks().forEach(t=>t.stop());}catch(e){}
+  $('#callLocalVideo').srcObject=null;$('#callRemoteVideo').srcObject=null;
+  $('#callScreen').classList.remove('show');$('#callMuteBtn').classList.remove('muted');$('#callMuteBtn').textContent='🎙';
+}
+function toggleCallMute(){
+  if(!activeCall)return;
+  const track=activeCall.stream.getAudioTracks()[0];if(!track)return;
+  track.enabled=!track.enabled;
+  $('#callMuteBtn').classList.toggle('muted',!track.enabled);
+  $('#callMuteBtn').textContent=track.enabled?'🎙':'🔇';
+}
+
 function aiReply(t){const FREE='✨ Я Vibe AI. Полные ответы доступны с подпиской Vibe+. Активируй демо — и я отвечу 💜';const TIPS=['начни с простого лупа на 4 такта — проще поймать грув.','сведи в наушниках и мониторах.','сделай паузу на 8 тактов перед дропом.','добавь реверб на вокал, не больше 20% wet.','бит в 140 BPM с плотным 808 — классика.'];if(!st.sub)return FREE;let r='🤖 '+rnd(TIPS);if(t)r+=' По поводу «'+String(t).slice(0,60)+'»: '+rnd(TIPS);return r;}
 
 async function sendMsg(){
@@ -1172,6 +1369,12 @@ $('#hiddenFolderBtn').addEventListener('click',openHiddenFolder);
 $('#hideChatBtn').addEventListener('click',toggleHiddenChat);
 $('#burnToggle').addEventListener('change',e=>{burnEnabled=!!e.target.checked;if(burnEnabled&&currentUser&&currentUser.plus!==true&&currentUser.free_burn_date===localDateStr()){burnEnabled=false;e.target.checked=false;renderTariffs();openSheet('vibeSheet');}});
 $('#back').addEventListener('click',()=>{stopRec(false);$('#chatView').classList.remove('open');renderList();});
+$('#audioCallBtn').addEventListener('click',()=>startCall('audio'));
+$('#videoCallBtn').addEventListener('click',()=>startCall('video'));
+$('#callHangBtn').addEventListener('click',()=>finishCall(true));
+$('#callMuteBtn').addEventListener('click',toggleCallMute);
+$('#callAcceptBtn').addEventListener('click',acceptIncomingCall);
+$('#callRejectBtn').addEventListener('click',rejectIncomingCall);
 $('#sendBtn').addEventListener('click',sendMsg);
 $('#msgInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
 $('#msgInput').addEventListener('input',syncInput);
