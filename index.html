@@ -25,7 +25,7 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .authInp::placeholder{color:#6d6583}
 .authBtn{background:linear-gradient(135deg,#7c3aed,#a855f7);border:0;color:#fff;font-weight:800;font-size:14px;padding:15px;border-radius:16px;cursor:pointer}
 .authBtn.ghost{background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1.5px #3b2d63}
-.authMsg{font-size:12.5px;color:#f87171;min-height:16px;text-align:center;font-weight:600;line-height:1.35}
+.authMsg{font-size:13px!important;color:#ff334f!important;min-height:18px;text-align:center;font-weight:800;line-height:1.4;text-shadow:0 0 10px rgba(255,35,75,.45);margin:8px 0 4px;white-space:normal;overflow-wrap:anywhere}
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 10px;flex-shrink:0;gap:4px}
 .brand{font-size:20px;font-weight:800;flex-shrink:0}
 .brand span{color:var(--acc2)}
@@ -514,9 +514,9 @@ input,button{touch-action:manipulation}
       <p>Войди или создай аккаунт по Email, чтобы переписываться с друзьями.</p>
       <input class="authInp" id="authEmail" type="email" placeholder="Email" autocomplete="email">
       <input class="authInp" id="authPass" type="password" placeholder="Пароль (мин. 6 символов)">
-      <button class="authBtn" id="loginBtn">Войти</button>
-      <button class="authBtn ghost" id="signupBtn">Зарегистрироваться</button>
-      <div class="authMsg" id="authMsg"></div>
+      <button class="authBtn" id="loginBtn" type="button">Войти</button>
+      <div class="authMsg" id="authMsg" role="alert" aria-live="assertive"></div>
+      <button class="authBtn ghost" id="signupBtn" type="button">Зарегистрироваться</button>
     </div>
   </div>
   <div id="listView" class="view" style="display:none">
@@ -665,9 +665,11 @@ window.__vibeWhisperPipeline = pipeline;
 (function(){
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const SUPA_URL='https://mlptoemsektljzwhjsjy.supabase.co';
-const SUPA_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
-let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){console.error(e);}
+const SUPABASE_URL='https://mlptoemsektljzwhjsjy.supabase.co';
+// Existing working Supabase publishable key (the current replacement for legacy anon keys).
+const SUPABASE_ANON_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
+const SUPA_URL=SUPABASE_URL,SUPA_KEY=SUPABASE_ANON_KEY;
+let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){console.error('Supabase init:',e); }
 const GRADS=['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#6366f1,#22d3ee)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#8b5cf6)','linear-gradient(135deg,#a855f7,#3b82f6)'];
 const BGS=[{name:'Неон',g:'linear-gradient(135deg,#1a103c,#2d1b69)'},{name:'Закат',g:'linear-gradient(135deg,#2e102f,#4c1d95)'},{name:'Сияние',g:'linear-gradient(135deg,#062c2b,#0f4c5c)'},{name:'Океан',g:'linear-gradient(135deg,#0b192c,#1e3a8a)'},{name:'Чёрный',g:'#09070f'}];
 const FRAMES=[{id:'neon',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Water%20wave/3D/water_wave_3d.png',name:'Неоновый фиолет',price:50,cls:'f-neon',desc:'Фиолетовое свечение'},{id:'emerald',name:'Изумрудный импульс',price:100,cls:'f-emerald',desc:'Зелёно-бирюзовое кольцо'},{id:'gold',name:'Кибер-золото',price:250,cls:'f-gold',desc:'Золотой градиент'},{id:'flame',name:'Королевский пламень',price:500,cls:'f-flame',desc:'Двойное неоновое кольцо'}];
@@ -704,7 +706,7 @@ function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function fmtDur(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');}
 function myEmail(){return currentUser?currentUser.email.trim().toLowerCase():'';}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800);}
-function authErr(msg){$('#authMsg').textContent=msg||'';}
+function authErr(msg){const el=$('#authMsg');if(!el)return;el.textContent=msg==null?'':String(msg);el.style.display=msg?'block':'none';}
 function avFor(e,u){const s=(u||e||'?');return s.replace(/[^a-zA-Zа-яА-Я0-9]/g,'').slice(0,2).toUpperCase()||'??';}
 function gradFor(s){let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return GRADS[h%GRADS.length];}
 function badgesOf(c){let s='';if(c.verified)s+='<span style="color:#3b82f6;font-size:11px;font-weight:800;margin-left:2px">✔</span>';if(c.plus)s+='<span style="color:#a78bfa;font-size:11px;font-weight:800;margin-left:2px">⚡</span>';return s;}
@@ -1002,7 +1004,7 @@ function renderMsgHtml(m){
   if(m.is_burn&&m.is_viewed)return '<div class="burnGone">💨 Медиа сгорело</div>';
   if(m.sys)return '<div class="sysmsg">'+esc(m.content)+'</div>';
   if(m.msg_type==='duel'&&m.extra_data)return renderDuelHtml(m);
-  if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){const ex=m.extra_data;const g=GIFTS.find(x=>x.id===ex.giftId)||{icon:ex.icon||'🎁',title:ex.title,image:ex.image||''};const inner=giftArtHtml(g,'gift-art-large')+'<b>'+esc(ex.title)+'</b><small>'+esc(ex.sub||'')+'</small>'+(ex.serial?'<small>'+esc(ex.serial)+'</small>':'')+(ex.greeting?'<small>«'+esc(ex.greeting)+'»</small>':'');if(ex.boxed&&!ex.box_opened)return '<button class="gift-box" data-giftbox="1"><span class="cube gift-art gift-box-art" data-fallback="📦"><img src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Wrapped%20gift/3D/wrapped_gift_3d.png" alt="Тайная коробка" loading="lazy" onerror="this.parentNode.classList.add('img-failed');this.remove()"></span><b>Нажми ' +Math.max(0,5-(ex.box_taps||0))+' раз, чтобы распаковать!</b><small>'+esc(ex.greeting||'Тебя ждёт сюрприз')+'</small></button>';return '<div class="gcard giftc" data-giftid="'+esc(ex.giftId||'')+'" data-rarity="'+(g.rarity==='Обычные'?'common':g.rarity==='Редкие'?'rare':'legendary')+'" style="background:'+(ex.g||'linear-gradient(135deg,#7c3aed,#a855f7)')+'">'+inner+'</div>'; }
+  if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){const ex=m.extra_data;const g=GIFTS.find(x=>x.id===ex.giftId)||{icon:ex.icon||'🎁',title:ex.title,image:ex.image||''};const inner=giftArtHtml(g,'gift-art-large')+'<b>'+esc(ex.title)+'</b><small>'+esc(ex.sub||'')+'</small>'+(ex.serial?'<small>'+esc(ex.serial)+'</small>':'')+(ex.greeting?'<small>«'+esc(ex.greeting)+'»</small>':'');if(ex.boxed&&!ex.box_opened)return '<button class="gift-box" data-giftbox="1"><span class="cube gift-art gift-box-art" data-fallback="📦"><img src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Wrapped%20gift/3D/wrapped_gift_3d.png" alt="Тайная коробка" loading="lazy" onerror="this.parentNode.classList.add(&quot;img-failed&quot;);this.remove()"></span><b>Нажми ' +Math.max(0,5-(ex.box_taps||0))+' раз, чтобы распаковать!</b><small>'+esc(ex.greeting||'Тебя ждёт сюрприз')+'</small></button>';return '<div class="gcard giftc" data-giftid="'+esc(ex.giftId||'')+'" data-rarity="'+(g.rarity==='Обычные'?'common':g.rarity==='Редкие'?'rare':'legendary')+'" style="background:'+(ex.g||'linear-gradient(135deg,#7c3aed,#a855f7)')+'">'+inner+'</div>'; }
   const url=m.media_url||'',t=m.msg_type||'';
   if(url&&t==='image')return m.is_burn?(m.is_viewed?'<div class="burnGone">💨 Медиа сгорело</div>':'<div class="secretMedia" data-burn-open="1"><span>🔥 Секретное фото (нажми для просмотра)</span></div>'):'<div class="imgbub"><img src="'+esc(url)+'"></div>';
   if(url&&t==='audio')return '<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span><button class="transcriptBtn" data-transcribe="1">А → Т</button></div><div class="transcriptText" style="display:'+(m.extra_data&&m.extra_data.transcript?'block':'none')+'">'+esc(m.extra_data&&m.extra_data.transcript||'')+'</div>';
