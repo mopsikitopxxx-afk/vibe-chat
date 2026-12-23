@@ -482,6 +482,28 @@ input,button{touch-action:manipulation}
 @keyframes boxPulse{to{filter:drop-shadow(0 0 14px #c084fc);transform:translateY(-3px)}}
 .gift-box.opened{background:linear-gradient(135deg,#3b0764,#7e22ce);animation:giftLevelGlow 1s 2}
 
+
+/* Fluent Emoji 3D gift artwork */
+.gift-catalog .gift{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:154px;padding:11px 8px 10px;border-radius:17px;box-shadow:inset 0 1px 0 #ffffff30,0 8px 24px #0005;transition:transform .2s,box-shadow .2s}
+.gift-catalog .gift:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 25%,#ffffff2b,transparent 56%);pointer-events:none}
+.gift-catalog .gift[data-rarity="common"]{border:1px solid #a3a3a355;box-shadow:inset 0 0 0 1px #ffffff13,0 0 12px #94a3b822}
+.gift-catalog .gift[data-rarity="rare"]{border:1px solid #38bdf899;box-shadow:inset 0 0 0 1px #38bdf833,0 0 16px #38bdf833}
+.gift-catalog .gift[data-rarity="legendary"]{border:1px solid #f0abfcaa;box-shadow:inset 0 0 0 1px #f0abfc44,0 0 19px #c026d355}
+.gift-art{--art-size:72px;width:var(--art-size);height:var(--art-size);display:inline-flex;align-items:center;justify-content:center;position:relative;flex:0 0 auto;margin:0 auto 5px;border-radius:50%;background:radial-gradient(circle,#ffffff18 0%,#8b5cf633 46%,transparent 72%);filter:drop-shadow(0 7px 9px #0008);animation:giftFloat 3.2s ease-in-out infinite}
+.gift-art img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 8px #0008)}
+.gift-art.img-failed{background:radial-gradient(circle at 40% 35%,#ffffff28,#8b5cf666 48%,#21113c 78%);box-shadow:inset 0 0 0 1px #ffffff2b,0 0 19px #a855f766}
+.gift-art.img-failed:before{content:attr(data-fallback);font-size:calc(var(--art-size)*.58);line-height:1;filter:drop-shadow(0 4px 9px #0009)}
+.gift-art-large{--art-size:90px;margin:2px auto 8px}
+.gift-box-art{--art-size:76px;width:76px;height:76px;border-radius:18px;background:radial-gradient(circle,#c084fc44,#4c1d9555 70%,transparent)}
+.gift-box-art.img-failed:before{font-size:48px}
+.gift-box{border-color:#c084fc;box-shadow:0 0 18px #8b5cf688,inset 0 0 20px #c084fc18}
+.gift-box .cube{font-size:0;display:flex;align-items:center;justify-content:center;animation:boxPulse 1.2s infinite alternate}
+.gcard.giftc{border:1px solid #ffffff45;box-shadow:inset 0 0 0 1px #ffffff16,0 0 20px #8b5cf655}
+.gcard.giftc[data-rarity="rare"]{border-color:#38bdf899;box-shadow:0 0 20px #38bdf844}
+.gcard.giftc[data-rarity="legendary"]{border-color:#f0abfccc;box-shadow:0 0 24px #c026f066}
+@keyframes giftFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.gift-art{animation:none}}
+
 </style>
 </head>
 <body>
@@ -648,22 +670,22 @@ const SUPA_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
 let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){console.error(e);}
 const GRADS=['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#6366f1,#22d3ee)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#8b5cf6)','linear-gradient(135deg,#a855f7,#3b82f6)'];
 const BGS=[{name:'Неон',g:'linear-gradient(135deg,#1a103c,#2d1b69)'},{name:'Закат',g:'linear-gradient(135deg,#2e102f,#4c1d95)'},{name:'Сияние',g:'linear-gradient(135deg,#062c2b,#0f4c5c)'},{name:'Океан',g:'linear-gradient(135deg,#0b192c,#1e3a8a)'},{name:'Чёрный',g:'#09070f'}];
-const FRAMES=[{id:'neon',name:'Неоновый фиолет',price:50,cls:'f-neon',desc:'Фиолетовое свечение'},{id:'emerald',name:'Изумрудный импульс',price:100,cls:'f-emerald',desc:'Зелёно-бирюзовое кольцо'},{id:'gold',name:'Кибер-золото',price:250,cls:'f-gold',desc:'Золотой градиент'},{id:'flame',name:'Королевский пламень',price:500,cls:'f-flame',desc:'Двойное неоновое кольцо'}];
+const FRAMES=[{id:'neon',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Water%20wave/3D/water_wave_3d.png',name:'Неоновый фиолет',price:50,cls:'f-neon',desc:'Фиолетовое свечение'},{id:'emerald',name:'Изумрудный импульс',price:100,cls:'f-emerald',desc:'Зелёно-бирюзовое кольцо'},{id:'gold',name:'Кибер-золото',price:250,cls:'f-gold',desc:'Золотой градиент'},{id:'flame',name:'Королевский пламень',price:500,cls:'f-flame',desc:'Двойное неоновое кольцо'}];
 const STICKERS_BASIC=['🔥','💜','🚀','🎧','😎','👏'];
 const STICKERS_EXCL=['👑','💎','🛸','🐉','🎸','⚡'];
 const GIFTS=[
-{id:'bear',icon:'🧸',title:'Мишка',sub:'Обычный',rarity:'Обычные',price:25,g:'linear-gradient(135deg,#a16207,#d97706)',notes:[392,493.88,587.33]},
-{id:'heart',icon:'❤️',title:'Сердце',sub:'Обычный',rarity:'Обычные',price:50,g:'linear-gradient(135deg,#be123c,#fb7185)',notes:[523.25,659.25,783.99]},
-{id:'coffee',icon:'☕',title:'Кофе',sub:'Обычный',rarity:'Обычные',price:50,g:'linear-gradient(135deg,#78350f,#b45309)',notes:[349.23,440,523.25]},
-{id:'fire',icon:'🔥',title:'Огонёк',sub:'Обычный',rarity:'Обычные',price:75,g:'linear-gradient(135deg,#c2410c,#f97316)',notes:[440,554.37,659.25]},
-{id:'beatbox',icon:'🥁',title:'Бит-бокс',sub:'Редкий',rarity:'Редкие',price:100,g:'linear-gradient(135deg,#312e81,#7c3aed)',notes:[523.25,659.25,783.99,1046.5]},
+{id:'bear',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Bear/3D/bear_3d.png',icon:'🧸',title:'Мишка',sub:'Обычный',rarity:'Обычные',price:25,g:'linear-gradient(135deg,#a16207,#d97706)',notes:[392,493.88,587.33]},
+{id:'heart',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Red%20heart/3D/red_heart_3d.png',icon:'❤️',title:'Сердце',sub:'Обычный',rarity:'Обычные',price:50,g:'linear-gradient(135deg,#be123c,#fb7185)',notes:[523.25,659.25,783.99]},
+{id:'coffee',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Hot%20beverage/3D/hot_beverage_3d.png',icon:'☕',title:'Кофе',sub:'Обычный',rarity:'Обычные',price:50,g:'linear-gradient(135deg,#78350f,#b45309)',notes:[349.23,440,523.25]},
+{id:'fire',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Fire/3D/fire_3d.png',icon:'🔥',title:'Огонёк',sub:'Обычный',rarity:'Обычные',price:75,g:'linear-gradient(135deg,#c2410c,#f97316)',notes:[440,554.37,659.25]},
+{id:'beatbox',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Drum/3D/drum_3d.png',icon:'🥁',title:'Бит-бокс',sub:'Редкий',rarity:'Редкие',price:100,g:'linear-gradient(135deg,#312e81,#7c3aed)',notes:[523.25,659.25,783.99,1046.5]},
 {id:'neon',icon:'🌊',title:'Неоновая волна',sub:'Редкий',rarity:'Редкие',price:150,g:'linear-gradient(135deg,#0ea5e9,#8b5cf6)',notes:[440,554.37,659.25,880]},
-{id:'cyber_cat',icon:'🐈‍⬛',title:'Кибер-кот',sub:'Редкий',rarity:'Редкие',price:200,g:'linear-gradient(135deg,#0f766e,#06b6d4)',notes:[493.88,587.33,739.99,987.77]},
-{id:'gold_vinyl',icon:'💿',title:'Золотой винил',sub:'Редкий',rarity:'Редкие',price:250,g:'linear-gradient(135deg,#a16207,#fbbf24)',notes:[392,493.88,587.33,783.99]},
-{id:'cosmic',icon:'🌌',title:'Космический басс',sub:'Легендарные',rarity:'Легендарные и Лимитированные',price:500,g:'linear-gradient(135deg,#7c3aed,#ec4899)',notes:[392,493.88,587.33,783.99,987.77]},
-{id:'creator_crown',icon:'👑',title:'Корона создателя',sub:'Легендарный',rarity:'Легендарные и Лимитированные',price:750,g:'linear-gradient(135deg,#b45309,#facc15)',notes:[523.25,659.25,783.99,1046.5,1318.5]},
-{id:'diamond_mic',icon:'🎙️',title:'Алмазный микрофон',sub:'Лимит 100',rarity:'Легендарные и Лимитированные',price:1000,limit:100,gift_id:'diamond_mic',g:'linear-gradient(135deg,#0891b2,#a5f3fc)',notes:[587.33,739.99,880,1174.66,1479.98]},
-{id:'cyber_dragon',icon:'🐉',title:'Кибер-дракон',sub:'Лимит 50',rarity:'Легендарные и Лимитированные',price:2500,limit:50,gift_id:'cyber_dragon',g:'linear-gradient(135deg,#7f1d1d,#dc2626,#7c3aed)',notes:[392,523.25,659.25,783.99,1046.5,1318.5]}
+{id:'cyber_cat',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Black%20cat/3D/black_cat_3d.png',icon:'🐈‍⬛',title:'Кибер-кот',sub:'Редкий',rarity:'Редкие',price:200,g:'linear-gradient(135deg,#0f766e,#06b6d4)',notes:[493.88,587.33,739.99,987.77]},
+{id:'gold_vinyl',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Optical%20disk/3D/optical_disk_3d.png',icon:'💿',title:'Золотой винил',sub:'Редкий',rarity:'Редкие',price:250,g:'linear-gradient(135deg,#a16207,#fbbf24)',notes:[392,493.88,587.33,783.99]},
+{id:'cosmic',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Milky%20way/3D/milky_way_3d.png',icon:'🌌',title:'Космический басс',sub:'Легендарные',rarity:'Легендарные и Лимитированные',price:500,g:'linear-gradient(135deg,#7c3aed,#ec4899)',notes:[392,493.88,587.33,783.99,987.77]},
+{id:'creator_crown',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Crown/3D/crown_3d.png',icon:'👑',title:'Корона создателя',sub:'Легендарный',rarity:'Легендарные и Лимитированные',price:750,g:'linear-gradient(135deg,#b45309,#facc15)',notes:[523.25,659.25,783.99,1046.5,1318.5]},
+{id:'diamond_mic',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Studio%20microphone/3D/studio_microphone_3d.png',icon:'🎙️',title:'Алмазный микрофон',sub:'Лимит 100',rarity:'Легендарные и Лимитированные',price:1000,limit:100,gift_id:'diamond_mic',g:'linear-gradient(135deg,#0891b2,#a5f3fc)',notes:[587.33,739.99,880,1174.66,1479.98]},
+{id:'cyber_dragon',image:'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Dragon/3D/dragon_3d.png',icon:'🐉',title:'Кибер-дракон',sub:'Лимит 50',rarity:'Легендарные и Лимитированные',price:2500,limit:50,gift_id:'cyber_dragon',g:'linear-gradient(135deg,#7f1d1d,#dc2626,#7c3aed)',notes:[392,523.25,659.25,783.99,1046.5,1318.5]}
 ];
 const tariffs=[{id:'chat',icon:'💬',name:'Только Vibe Chat',desc:'Чат, папки и реакции',price:'200 ₽/мес'},{id:'full',icon:'🎵',name:'Vibe+ (Чат + Музыка)',desc:'Чат + Музыка + ИИ',price:'250 ₽/мес'}];
 const TABS=['Все','Личные','Каналы'];
@@ -980,7 +1002,7 @@ function renderMsgHtml(m){
   if(m.is_burn&&m.is_viewed)return '<div class="burnGone">💨 Медиа сгорело</div>';
   if(m.sys)return '<div class="sysmsg">'+esc(m.content)+'</div>';
   if(m.msg_type==='duel'&&m.extra_data)return renderDuelHtml(m);
-  if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){const ex=m.extra_data;const inner='<span class="gi2">'+(ex.icon||'🎁')+'</span><b>'+esc(ex.title)+'</b><small>'+esc(ex.sub||'')+'</small>'+(ex.serial?'<small>'+esc(ex.serial)+'</small>':'')+(ex.greeting?'<small>«'+esc(ex.greeting)+'»</small>':'');if(ex.boxed&&!ex.box_opened)return '<button class="gift-box" data-giftbox="1"><span class="cube">📦</span><b>Нажми '+Math.max(0,5-(ex.box_taps||0))+' раз, чтобы распаковать!</b><small>'+esc(ex.greeting||'Тебя ждёт сюрприз')+'</small></button>';return '<div class="gcard giftc" data-giftid="'+esc(ex.giftId||'')+'" style="background:'+(ex.g||'linear-gradient(135deg,#7c3aed,#a855f7)')+'">'+inner+'</div>';}
+  if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){const ex=m.extra_data;const g=GIFTS.find(x=>x.id===ex.giftId)||{icon:ex.icon||'🎁',title:ex.title,image:ex.image||''};const inner=giftArtHtml(g,'gift-art-large')+'<b>'+esc(ex.title)+'</b><small>'+esc(ex.sub||'')+'</small>'+(ex.serial?'<small>'+esc(ex.serial)+'</small>':'')+(ex.greeting?'<small>«'+esc(ex.greeting)+'»</small>':'');if(ex.boxed&&!ex.box_opened)return '<button class="gift-box" data-giftbox="1"><span class="cube gift-art gift-box-art" data-fallback="📦"><img src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Wrapped%20gift/3D/wrapped_gift_3d.png" alt="Тайная коробка" loading="lazy" onerror="this.parentNode.classList.add('img-failed');this.remove()"></span><b>Нажми ' +Math.max(0,5-(ex.box_taps||0))+' раз, чтобы распаковать!</b><small>'+esc(ex.greeting||'Тебя ждёт сюрприз')+'</small></button>';return '<div class="gcard giftc" data-giftid="'+esc(ex.giftId||'')+'" data-rarity="'+(g.rarity==='Обычные'?'common':g.rarity==='Редкие'?'rare':'legendary')+'" style="background:'+(ex.g||'linear-gradient(135deg,#7c3aed,#a855f7)')+'">'+inner+'</div>'; }
   const url=m.media_url||'',t=m.msg_type||'';
   if(url&&t==='image')return m.is_burn?(m.is_viewed?'<div class="burnGone">💨 Медиа сгорело</div>':'<div class="secretMedia" data-burn-open="1"><span>🔥 Секретное фото (нажми для просмотра)</span></div>'):'<div class="imgbub"><img src="'+esc(url)+'"></div>';
   if(url&&t==='audio')return '<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span><button class="transcriptBtn" data-transcribe="1">А → Т</button></div><div class="transcriptText" style="display:'+(m.extra_data&&m.extra_data.transcript?'block':'none')+'">'+esc(m.extra_data&&m.extra_data.transcript||'')+'</div>';
@@ -1376,10 +1398,11 @@ async function sendGift(gid,opts={}){
     currentUser.balance=Number(currentUser.balance||0)-g.price;updateWalletBtn();renderMsgs();renderList();toast('Подарок отправлен! 💜');
   }catch(e){toast('Не удалось отправить: '+((e&&e.message)||'ошибка')); }
 }
+function giftArtHtml(g,extraClass=''){const src=g&&g.image?g.image:'';const fallback=g&&g.icon?g.icon:'🎁';return '<span class="gift-art '+extraClass+'" data-fallback="'+esc(fallback)+'"><img src="'+esc(src)+'" alt="'+esc(g&&g.title||'Подарок')+'" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'img-failed\');this.remove()"></span>'; }
 function renderGifts(){
   const host=$('#gifts');if(!host)return;
   host.innerHTML='<div class="gift-extra"><label><input type="checkbox" id="giftSecretBox"> Упаковать в тайную коробку</label><input id="giftGreeting" maxlength="120" placeholder="Короткое поздравление (необязательно)"></div>'+
-  ['Обычные','Редкие','Легендарные и Лимитированные'].map(cat=>'<section class="gift-category"><h4>'+cat+'</h4><div class="gift-catalog">'+GIFTS.filter(g=>g.rarity===cat).map(g=>'<button class="gift" data-g="'+g.id+'" style="background:'+g.g+'"><div class="gi">'+g.icon+'</div><b>'+g.title+'</b><small>'+(g.limit?'Лимит '+g.limit:g.sub)+'</small><div class="gp">'+g.price+' Vibes</div></button>').join('')+'</div></section>').join('');
+  ['Обычные','Редкие','Легендарные и Лимитированные'].map(cat=>'<section class="gift-category"><h4>'+cat+'</h4><div class="gift-catalog">'+GIFTS.filter(g=>g.rarity===cat).map(g=>'<button class="gift" data-g="'+g.id+'" data-rarity="'+(g.rarity==='Обычные'?'common':g.rarity==='Редкие'?'rare':'legendary')+'" style="background:'+g.g+'">'+giftArtHtml(g)+'<b>'+g.title+'</b><small>'+(g.limit?'Лимит '+g.limit:g.sub)+'</small><div class="gp">'+g.price+' Vibes</div></button>').join('')+'</div></section>').join('');
   $$('#gifts [data-g]').forEach(el=>el.onclick=()=>{const g=GIFTS.find(x=>x.id===el.dataset.g);if(!g)return;tone(g.notes);sendGift(g.id,{boxed:$('#giftSecretBox').checked,greeting:$('#giftGreeting').value});});
 }
 function renderTariffs(){$('#tariffs').innerHTML=tariffs.map(t=>'<div class="tariff'+(st.tariff===t.id?' on':'')+'" data-tf="'+t.id+'"><span class="tic">'+t.icon+'</span><div><b>'+t.name+'</b><small>'+t.desc+'</small></div><span class="tpr">'+t.price+'</span></div>').join('');$$('#tariffs [data-tf]').forEach(el=>el.onclick=()=>{st.tariff=el.dataset.tf;renderTariffs();});}
