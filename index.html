@@ -181,33 +181,13 @@ body{background:#050409;color:var(--txt);font-family:Manrope,system-ui,sans-seri
 .grab{width:38px;height:4px;background:#322a4d;border-radius:99px;margin:0 auto 16px}
 .sheetIn h3{font-size:17px;font-weight:800}
 .sheetIn p{font-size:12.5px;color:var(--mut);margin-top:3px}
-.gifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:16px}
+.gifts{display:flex;gap:10px;margin-top:16px}
 .gift{flex:1;border-radius:18px;padding:14px 8px;text-align:center;cursor:pointer;color:#fff}
 .gift:active{transform:scale(.94)}
 .gift .gi{font-size:26px}
 .gift b{display:block;font-size:12px;margin-top:6px}
 .gift small{font-size:10px;opacity:.82;display:block;margin-top:2px}
 .gift .gp{margin-top:9px;font-size:11px;font-weight:800;background:rgba(0,0,0,.3);border-radius:999px;padding:3px 0}
-
-.gift-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
-.gift-shop-item{position:relative;min-width:0;border:1px solid #ffffff22;border-radius:15px;padding:12px 8px;background:var(--card2);color:#fff;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .15s;}
-.gift-shop-item.selected{outline:2px solid #a78bfa;box-shadow:0 0 18px #8b5cf688}
-.gift-shop-item .gi{font-size:30px}.gift-shop-item b{display:block;font-size:12px;margin-top:5px}.gift-shop-item small{display:block;color:#c4b5fd;font-size:10px;margin-top:3px}.gift-shop-item .gp{margin-top:8px;font-size:11px;font-weight:900;background:#0005;border-radius:99px;padding:4px}
-.gift-order{margin-top:16px;padding:13px;border-radius:16px;background:var(--card2);border:1px solid #ffffff12}
-.gift-order h4{font-size:14px;margin:0 0 10px}.gift-mode{display:flex;gap:7px;margin:8px 0 12px}.gift-mode button{flex:1;border:1px solid #ffffff20;border-radius:11px;background:#171322;color:#b8aecb;padding:10px 7px;font-size:11px;font-weight:800}.gift-mode button.on{background:#6d28d9;color:white;border-color:#a78bfa}
-.gift-order input,.gift-order select,.gift-order textarea{box-sizing:border-box;width:100%;margin:5px 0 9px;padding:11px;border-radius:10px;border:1px solid #ffffff1c;background:#100d19;color:#fff;font:inherit;font-size:12px;outline:none}.gift-order textarea{min-height:66px;resize:vertical}.gift-check{display:flex;gap:8px;align-items:center;font-size:11px;color:#ddd6fe;margin:4px 0 10px}.gift-check input{width:auto;margin:0;accent-color:#8b5cf6}
-.pitem{position:relative;isolation:isolate;overflow:hidden;transition:transform .2s,filter .2s,box-shadow .2s}
-.pitem .gift-level-icon{display:block;position:relative;z-index:1;font-size:26px;line-height:1}
-.pitem.gift-lvl-2{box-shadow:0 0 10px #a855f7,0 0 22px #7c3aedaa,inset 0 0 13px #c084fc55!important}
-.pitem.gift-lvl-3{border:2px solid #facc15;box-shadow:0 0 10px #a855f7,0 0 22px #7c3aedaa,0 0 12px #fbbf24,inset 0 0 13px #c084fc55!important;animation:giftGoldBorder 1.35s ease-in-out infinite!important}
-.pitem.gift-lvl-4 .gift-level-icon,.pitem.gift-lvl-5 .gift-level-icon{animation:giftIconFloat 2s ease-in-out infinite!important}
-.pitem.gift-lvl-4{box-shadow:0 0 10px #a855f7,0 0 22px #7c3aedaa,0 0 12px #fbbf24,inset 0 0 13px #c084fc55!important}
-.pitem.gift-lvl-5{background:linear-gradient(125deg,#4c1d95 0%,#a855f7 20%,#f0abfc 38%,#f59e0b 62%,#fde047 78%,#7c3aed 100%)!important;background-size:250% 250%!important;border:2px solid #fde047;box-shadow:0 0 12px #a855f7,0 0 24px #7c3aed,0 0 16px #fbbf24,inset 0 0 16px #fef08a88!important;animation:giftGoldBorder 1.35s ease-in-out infinite,giftRoyalShimmer 5s ease-in-out infinite!important}
-.pitem .gift-max-crown{position:absolute;z-index:3;right:4px;top:4px;padding:3px 6px;border-radius:99px;background:linear-gradient(100deg,#fff7ad,#fbbf24,#f0abfc);color:#32104f;font-size:9px;font-weight:1000;box-shadow:0 0 12px #fde047;letter-spacing:.4px}
-.pitem .gift-level-actions{position:relative;z-index:2;margin-top:7px}.pitem .gift-level-actions button{width:100%;border:0;border-radius:8px;padding:6px 4px;background:#100b1dcc;color:#fff;font-size:9px;font-weight:800;cursor:pointer}
-@keyframes giftGoldBorder{0%,100%{border-color:#d97706;filter:brightness(1)}50%{border-color:#fff08a;filter:brightness(1.2)}}
-@keyframes giftIconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes giftRoyalShimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 .tariffs{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .tariff{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--card2);cursor:pointer;box-shadow:inset 0 0 0 1.5px transparent}
 .tariff.on{box-shadow:inset 0 0 0 1.5px var(--acc);background:#1e1736}
@@ -368,7 +348,6 @@ body{font-family:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe 
 .chat-more-pop{position:absolute;right:0;top:calc(100% + 9px);z-index:600;width:174px;padding:7px;border-radius:15px;background:rgba(25,25,32,.97);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 16px 42px #0009;display:flex;flex-direction:column;gap:3px;animation:menuIn .18s ease-out}
 .chat-more-pop .giftbtn{width:100%;text-align:left;padding:11px 10px;border-radius:9px;background:transparent;color:#e4e4e7;font-size:12px;font-weight:550}
 .chat-more-pop .giftbtn:active{background:#30303a}
-#giftBtn{font-size:0}#giftBtn::after{content:"Подарок";font-size:12px}
 #streakBtn{font-size:0}#streakBtn::after{content:"Стрик дня";font-size:12px}
 #bgBtn{font-size:0}#bgBtn::after{content:"Фон чата";font-size:12px}
 #hideChatBtn{font-size:0}#hideChatBtn::after{content:"Скрыть в папку";font-size:12px}
@@ -482,6 +461,61 @@ input,button{touch-action:manipulation}
 #withdrawSheet .sheetIn{padding-bottom:max(26px,env(safe-area-inset-bottom))}
 #withdrawSheet .newinp{box-sizing:border-box;min-width:0}
 
+
+/* Vibe gift shop, cases, stacked levels and expanded sticker packs */
+.shop-open-btn{width:100%;border:1px solid rgba(167,139,250,.32);background:linear-gradient(110deg,#25163d,#171722);color:#e9d5ff;font-weight:850;font-size:12px;padding:12px 13px;border-radius:13px;cursor:pointer;text-align:center}
+.profile-popover .shop-open-btn{width:100%;font-size:11px;padding:9px 8px}
+.shop-tabs{display:flex;gap:8px;margin:14px 0 12px}
+.shop-tab{flex:1;border:1px solid #ffffff12;border-radius:12px;background:#20202a;color:#a1a1aa;padding:10px 8px;font-size:12px;font-weight:850}
+.shop-tab.on{background:linear-gradient(120deg,#6d28d9,#9333ea);color:#fff;border-color:#c084fc;box-shadow:0 0 18px #9333ea55}
+.shop-gift-grid,.case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.shop-gift-card,.case-card{position:relative;min-width:0;border:1px solid #ffffff18;border-radius:16px;padding:12px 9px;color:#fff;text-align:center;cursor:pointer;overflow:hidden;background:#191923;box-shadow:inset 0 1px 0 #ffffff10}
+.shop-gift-card:active,.case-card:active{transform:scale(.97)}
+.shop-gift-card .shop-gift-icon{font-size:31px;display:block;margin-bottom:5px}
+.shop-gift-card b,.case-card b{display:block;font-size:11px;line-height:1.25}
+.shop-gift-card small,.case-card small{display:block;font-size:9.5px;opacity:.8;margin-top:4px;line-height:1.35}
+.shop-price{display:block;margin-top:8px;border-radius:999px;background:#0005;padding:5px;font-size:10px;font-weight:900}
+.rarity-tag{position:absolute;top:6px;left:6px;font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;background:#0006;padding:3px 5px;border-radius:999px}
+.shop-label{display:block;color:#a1a1aa;font-size:11px;font-weight:800;margin:12px 0 5px}
+.recipient-switch{display:flex;gap:7px;margin:12px 0}
+.recipient-switch button{flex:1;border:1px solid #ffffff18;background:#20202a;color:#aaa;border-radius:11px;padding:10px 7px;font-size:11px;font-weight:850}
+.recipient-switch button.on{background:#38205d;border-color:#a78bfa;color:#fff}
+.shop-check{display:flex;align-items:flex-start;gap:8px;color:#ddd;font-size:11px;margin-top:11px;line-height:1.4}
+.shop-check input{accent-color:#8b5cf6;margin-top:2px}
+.shop-preview{border-radius:16px;padding:14px;text-align:center;color:#fff;margin-top:12px;box-shadow:0 8px 24px #0005}
+.shop-preview .big{font-size:42px}
+.shop-preview b{display:block;font-size:14px;margin-top:4px}
+.shop-preview small{font-size:11px;opacity:.85}
+.case-card{padding:16px 10px;background:linear-gradient(145deg,#1e1b4b,#312e81 48%,#171722)}
+.case-card[data-case="neon"]{background:linear-gradient(145deg,#082f49,#4c1d95 65%,#172033)}
+.case-card[data-case="royal"]{background:linear-gradient(145deg,#713f12,#92400e 40%,#581c87)}
+.case-card .case-icon{font-size:42px;display:block;margin:4px 0 9px;filter:drop-shadow(0 0 12px #c084fc)}
+.case-action{margin-top:10px;width:100%;border:0;border-radius:10px;background:#fff;color:#21112f;font-size:11px;font-weight:900;padding:9px 5px}
+.case-gift-friend{width:100%;margin-top:12px;border:1px solid #a78bfa55;background:#24173b;color:#e9d5ff;border-radius:12px;padding:11px;font-weight:850;font-size:12px}
+.roulette-wrap{margin-top:15px;padding:12px 8px 14px;border-radius:16px;background:#101018;border:1px solid #ffffff12;overflow:hidden}
+.roulette-window{position:relative;height:112px;overflow:hidden;border-radius:12px;background:linear-gradient(90deg,#09070f,#211638,#09070f)}
+.roulette-window:before{content:"";position:absolute;z-index:3;left:50%;top:0;bottom:0;width:3px;background:#fde68a;box-shadow:0 0 14px #facc15;transform:translateX(-50%)}
+.roulette-track{display:flex;gap:7px;align-items:center;height:100%;width:max-content;transform:translateX(0);transition:transform 5.2s cubic-bezier(.08,.72,.08,1)}
+.roulette-item{width:86px;height:88px;flex:0 0 86px;border:1px solid #ffffff20;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:#242034}
+.roulette-item span{font-size:28px}.roulette-item small{font-size:8px;font-weight:800;text-align:center;padding:0 3px;margin-top:5px}
+.roulette-result{margin-top:11px;text-align:center;color:#fef3c7;font-size:12px;font-weight:900;min-height:18px}
+/* Stacked effects: each higher class retains every lower-level effect. */
+.pitem.gift-lvl-2{box-shadow:0 0 12px #a855f7,0 0 28px #7c3aedaa,inset 0 0 15px #c084fc55!important;border:1px solid #c084fc!important}
+.pitem.gift-lvl-3{box-shadow:0 0 12px #a855f7,0 0 28px #7c3aedaa,inset 0 0 15px #c084fc55,0 0 15px #facc15!important;border:2px solid #facc15!important;animation:giftGoldPulse 1.25s ease-in-out infinite!important}
+.pitem.gift-lvl-4{box-shadow:0 0 12px #a855f7,0 0 28px #7c3aedaa,inset 0 0 15px #c084fc55,0 0 15px #facc15!important;border:2px solid #facc15!important;animation:giftGoldPulse 1.25s ease-in-out infinite!important}
+.pitem.gift-lvl-5{background:linear-gradient(125deg,#4c1d95 0%,#a855f7 20%,#f0abfc 38%,#b45309 58%,#fde047 74%,#7c3aed 100%)!important;background-image:linear-gradient(125deg,#4c1d95 0%,#a855f7 20%,#f0abfc 38%,#b45309 58%,#fde047 74%,#7c3aed 100%)!important;background-size:260% 260%!important;box-shadow:0 0 12px #a855f7,0 0 28px #7c3aedaa,inset 0 0 15px #c084fc55,0 0 18px #facc15,0 0 35px #f59e0b!important;border:2px solid #fde047!important;animation:giftGoldPulse 1.25s ease-in-out infinite,giftRainbowShift 5s ease infinite!important}
+.pitem.gift-lvl-3 .gift-level-icon,.pitem.gift-lvl-4 .gift-level-icon,.pitem.gift-lvl-5 .gift-level-icon{display:inline-block}
+.pitem.gift-lvl-4 .gift-level-icon,.pitem.gift-lvl-5 .gift-level-icon{animation:giftFloat 2.2s ease-in-out infinite}
+.gift-max-crown{position:absolute;top:5px;right:5px;z-index:4;padding:4px 7px;border-radius:999px;background:linear-gradient(100deg,#fff7ad,#fbbf24,#f0abfc);color:#35104d;font-size:9px;font-weight:1000;box-shadow:0 0 14px #fde047;letter-spacing:.5px}
+@keyframes giftGoldPulse{0%,100%{filter:brightness(1);box-shadow:0 0 12px #a855f7,0 0 28px #7c3aedaa,inset 0 0 15px #c084fc55,0 0 12px #facc15}50%{filter:brightness(1.2);box-shadow:0 0 18px #c084fc,0 0 34px #7c3aed,inset 0 0 20px #c084fc88,0 0 24px #fde047}}
+@keyframes giftFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes giftRainbowShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.sticker-pack-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.sticker-pack-tabs .stab{font-size:10px;min-height:38px}
+.stickerbtn{font-size:44px;min-height:78px;background:linear-gradient(145deg,#242033,#171722);border:1px solid #ffffff10}
+.sticker-pack-info{margin-top:9px;padding:10px;border-radius:12px;background:#171722;color:#aaa;font-size:10px;line-height:1.4}
+.sticker-pack-info button{display:block;width:100%;margin-top:8px;border:0;border-radius:9px;padding:9px;background:linear-gradient(120deg,#7c3aed,#a855f7);color:#fff;font-weight:900;font-size:11px}
+
 </style>
 </head>
 <body>
@@ -509,7 +543,7 @@ input,button{touch-action:manipulation}
             <div class="profile-self" id="myAv" style="width:34px;height:34px;border-radius:11px;font-size:11px;flex-shrink:0;cursor:pointer">·</div>
             <button id="usernameBtn" class="uname">@ник</button>
             <button id="walletBtn" class="wbtn">💎 0</button>
-            <button id="giftShopMenuBtn" class="wbtn">🎁 Магазин подарков</button>
+            <button id="giftShopMenuBtn" class="shop-open-btn" type="button">🎁 Магазин и Кейсы</button>
             <button id="plusBtn" class="plus">Vibe+</button>
             <button id="hiddenFolderBtn" class="hiddenBtn">🔒 Скрытые</button>
             <button id="logoutBtn" class="logout">Выйти</button>
@@ -533,7 +567,6 @@ input,button{touch-action:manipulation}
       <details class="chat-more">
         <summary class="more-trigger" aria-label="Ещё"><span class="svg-icon icon-more"></span></summary>
         <div class="chat-more-pop">
-          <button class="giftbtn" id="giftBtn">Подарок</button>
           <button class="giftbtn" id="streakBtn" style="display:none">Стрик дня</button>
           <button class="giftbtn" id="bgBtn">Фон чата</button>
           <button class="giftbtn" id="hideChatBtn">Скрыть в папку</button>
@@ -570,8 +603,9 @@ input,button{touch-action:manipulation}
     </div>
     <input type="file" id="fileInput" accept="image/*" hidden>
   </div>
-  <div class="sheet" id="giftSheet"><div class="sheetIn"><div class="grab"></div><h3>Звуковые капсулы</h3><p>Коллекционные подарки за Vibes</p><div class="gifts" id="gifts"></div></div></div>
-  <div class="sheet" id="giftShopSheet"><div class="sheetIn"><div class="grab"></div><h3>🎁 Магазин подарков</h3><p>Выбери подарок и оформи покупку себе или другу.</p><div class="gift-shop-grid" id="giftShopCatalog"></div><div class="gift-order" id="giftOrder" style="display:none"><h4 id="giftOrderTitle">Оформление подарка</h4><div class="gift-mode"><button type="button" data-gift-mode="self" class="on">Себе в профиль</button><button type="button" data-gift-mode="friend">Другу</button></div><div id="giftFriendFields" style="display:none"><label class="hint">Выбери собеседника из чатов</label><select id="giftFriendSelect"><option value="">— Выбрать чат —</option></select><label class="hint">Или введи @username / Email</label><input id="giftFriendInput" placeholder="@username или email@example.com"></div><label class="gift-check" id="giftSecretWrap" style="display:none"><input type="checkbox" id="giftSecretBox"> Упаковать в тайную коробку</label><label class="hint" for="giftGreeting">Поздравление (необязательно)</label><textarea id="giftGreeting" maxlength="240" placeholder="Напиши тёплые слова..."></textarea><button class="actbtn" id="giftPurchaseBtn" type="button">Купить подарок</button></div></div></div>
+  <div class="sheet" id="giftShopSheet"><div class="sheetIn"><div class="grab"></div><h3>🎁 Магазин и Кейсы</h3><p>Подарки, коллекции и Vibe Cases</p><div class="shop-tabs" id="giftShopTabs"><button class="shop-tab on" data-shop-tab="gifts">Подарки</button><button class="shop-tab" data-shop-tab="cases">Vibe Cases</button></div><div id="giftShopContent"></div></div></div>
+  <div class="sheet" id="giftBuySheet"><div class="sheetIn"><div class="grab"></div><h3 id="giftBuyTitle">Оформление подарка</h3><div id="giftBuyPreview"></div><div class="recipient-switch"><button type="button" class="on" data-recipient-mode="self">Себе в профиль</button><button type="button" data-recipient-mode="friend">Другу</button></div><div id="giftFriendFields" style="display:none"><label class="shop-label" for="giftFriendSelect">Выбери чат</label><select class="newinp" id="giftFriendSelect"><option value="">Выбрать из чатов…</option></select><label class="shop-label" for="giftFriendInput">Или введи @username / Email</label><input class="newinp" id="giftFriendInput" placeholder="@username или email@example.com"><label class="shop-check"><input type="checkbox" id="giftSecretBox"><span>Упаковать в тайную коробку (5 тапов)</span></label></div><label class="shop-label" for="giftGreeting">Поздравление</label><textarea class="newinp" id="giftGreeting" rows="2" maxlength="180" placeholder="Напиши пару тёплых слов…"></textarea><button class="actbtn" id="giftBuyConfirm" style="margin-top:12px">Купить подарок</button></div></div>
+  <div class="sheet" id="giftDetailSheet"><div class="sheetIn"><div class="grab"></div><div id="giftDetailContent"></div></div></div>
   <div class="sheet" id="newSheet"><div class="sheetIn"><div class="grab"></div><h3>Новый чат</h3><p>Введи @username или Email друга</p><input class="newinp" id="newName" placeholder="@maksim или друг@mail.ru"><div class="rowBtns"><button class="c1" id="createChatBtn">Найти</button><button class="c2" id="createChanBtn">Канал</button></div></div></div>
   <div class="sheet" id="usernameSheet"><div class="sheetIn"><div class="grab"></div><h3 id="usernameTitle">Придумай свой @username</h3><p>Друзья смогут находить тебя по нику</p><input class="newinp" id="usernameInput" placeholder="maksim" maxlength="32"><div class="hint">3–32 символа: a-z, 0-9, _</div><button class="actbtn" id="saveUsernameBtn" style="margin-top:10px">Сохранить</button></div></div>
   <div class="sheet" id="vibeSheet"><div class="sheetIn"><div class="grab"></div><h3>Подписка Vibe+</h3><p>Выбери тариф</p><div class="tariffs" id="tariffs"></div><div class="benefits"><div>✨ Встроенный ИИ-помощник</div><div>🚫 Отключение рекламы</div><div>📂 Безлимитные папки</div><div>🎁 Эксклюзивные капсулы</div><div>🎨 Свой фон чата</div></div><button class="actbtn" id="actBtn">Активировать демо-подписку</button></div></div>
@@ -580,8 +614,8 @@ input,button{touch-action:manipulation}
     <div class="grab"></div>
     <h3>Кошелёк Vibes</h3>
     <div class="balances"><div class="bal"><span>Доступно</span><b id="balAvail">0</b><small>💎 Vibes</small></div><div class="bal"><span>Заработано</span><b id="balEarn">0</b><small>💎 Vibes</small></div></div>
+    <button id="giftShopWalletBtn" class="shop-open-btn" type="button" style="margin-top:10px">🎁 Магазин и Кейсы</button>
     <button id="withdrawOpenBtn" class="withdraw-open" type="button">₽ Вывести в рубли (1 Vibe = 1 ₽)</button>
-    <button id="giftShopWalletBtn" style="width:100%;margin:12px 0 0;background:linear-gradient(135deg,#6d28d9,#a855f7);border:0;color:#fff;font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer">🎁 Магазин подарков</button>
     <button id="marketBtn" style="width:100%;margin:12px 0 0;background:var(--card2);border:0;color:var(--acc2);font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:inset 0 0 0 1.5px #3b2d63">🏷️ Биржа ников</button>
     <p class="hint" style="margin-top:8px">Заявки на вывод доступны верифицированным авторам от 1 000 Vibes</p>
     <h3 style="margin-top:16px;font-size:15px">Пополнить</h3>
@@ -611,7 +645,7 @@ input,button{touch-action:manipulation}
   <div class="sheet" id="scheduleSheet"><div class="sheetIn"><div class="grab"></div><h3>🕒 Отложенная отправка</h3><p>Сообщение появится у собеседника в выбранное время.</p><input class="newinp" id="scheduleAt" type="datetime-local"><button class="actbtn" id="scheduleSendBtn" style="margin-top:10px">Запланировать</button></div></div>
   <div class="sheet" id="duelSheet"><div class="sheetIn"><div class="grab"></div><h3 id="duelSheetTitle">🎮 Дуэль на Vibes</h3><p id="duelSheetDesc">Выбери ставку и свой ход. Ставка блокируется до результата.</p><div id="duelBetWrap"><label class="hint" for="duelBet">Ставка</label><select class="newinp" id="duelBet"><option value="10">10 Vibes</option><option value="25">25 Vibes</option><option value="50">50 Vibes</option></select></div><label class="hint" style="display:block;margin:10px 0 6px">Твой ход</label><div class="duel-moves" id="duelMoves"><button type="button" data-move="rock">✊ Камень</button><button type="button" data-move="scissors">✌️ Ножницы</button><button type="button" data-move="paper">✋ Бумага</button></div><button class="actbtn" id="duelConfirmBtn" style="margin-top:12px">Отправить вызов</button></div></div>
   <div class="sheet" id="pollSheet"><div class="sheetIn"><div class="grab"></div><h3>Создать опрос</h3><input class="newinp" id="pollQ" placeholder="Вопрос..."><div id="pollOpts" style="display:flex;flex-direction:column;gap:6px"></div><button class="actbtn" id="addOptBtn" style="background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1.5px #3b2d63;margin-top:10px">+ Вариант</button><button class="actbtn" id="sendPollBtn" style="margin-top:10px">Опубликовать</button></div></div>
-  <div class="sheet" id="stickerSheet"><div class="sheetIn"><div class="grab"></div><h3>Стикеры</h3><div class="stabs" id="stTabs"><button class="stab on" data-stab="basic">Базовые</button><button class="stab" data-stab="exclusive">Vibe+</button></div><div class="sgrid" id="stickerGrid"></div></div></div>
+  <div class="sheet" id="stickerSheet"><div class="sheetIn"><div class="grab"></div><h3>Стикеры</h3><div class="stabs sticker-pack-tabs" id="stTabs"></div><div id="stickerPackInfo"></div><div class="sgrid" id="stickerGrid"></div></div></div>
   <div class="sheet" id="profileSheet"><div class="sheetIn"><div class="grab"></div><div id="profileContent"></div></div></div>
   <div class="sheet" id="streakSheet"><div class="sheetIn"><div class="grab"></div><div id="streakContent"></div></div></div>
   <div class="storyView" id="storyView"><div class="storyProg" id="storyProg"></div><div class="storyTop"><div class="av" id="storyAv"></div><b id="storyAuthor"></b><button class="storyClose" id="storyClose">✕</button></div><div class="storyMedia"><img id="storyImg"></div><div class="storyCap" id="storyCap"></div></div>
@@ -652,21 +686,32 @@ let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA
 const GRADS=['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#6366f1,#22d3ee)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#8b5cf6)','linear-gradient(135deg,#a855f7,#3b82f6)'];
 const BGS=[{name:'Неон',g:'linear-gradient(135deg,#1a103c,#2d1b69)'},{name:'Закат',g:'linear-gradient(135deg,#2e102f,#4c1d95)'},{name:'Сияние',g:'linear-gradient(135deg,#062c2b,#0f4c5c)'},{name:'Океан',g:'linear-gradient(135deg,#0b192c,#1e3a8a)'},{name:'Чёрный',g:'#09070f'}];
 const FRAMES=[{id:'neon',name:'Неоновый фиолет',price:50,cls:'f-neon',desc:'Фиолетовое свечение'},{id:'emerald',name:'Изумрудный импульс',price:100,cls:'f-emerald',desc:'Зелёно-бирюзовое кольцо'},{id:'gold',name:'Кибер-золото',price:250,cls:'f-gold',desc:'Золотой градиент'},{id:'flame',name:'Королевский пламень',price:500,cls:'f-flame',desc:'Двойное неоновое кольцо'}];
-const STICKERS_BASIC=['🔥','💜','🚀','🎧','😎','👏'];
-const STICKERS_EXCL=['👑','💎','🛸','🐉','🎸','⚡'];
+const STICKER_PACKS={
+ basic:{title:'Базовый вайб',access:'free',items:['🔥','💜','🚀','🎧','😎','👏','✨','😊','🤝','🙌','💯','🫶']},
+ cyber:{title:'Кибер-неон',access:'free',items:['🤖','👾','🛸','⚡','💠','🌌','🔮','🧬','🪩','💫','🟣','🌐']},
+ music:{title:'Музыка и Драйв',access:'paid',price:100,items:['🎵','🎶','🎤','🎧','🥁','🎹','🎸','🎚️','🎛️','🔊','🎼','🪘']},
+ elite:{title:'Элита Vibe+',access:'plus',items:['👑','💎','🐉','🏆','🦄','🪽','🌠','🪐','🧿','🦚','🔱','💜']}
+};
+const STICKERS_BASIC=STICKER_PACKS.basic.items;
+const STICKERS_EXCL=STICKER_PACKS.elite.items;
 const GIFTS=[
-{id:'bear',icon:'🧸',title:'Мишка',sub:'Тёплый привет',price:25,g:'linear-gradient(135deg,#92400e,#d97706)',notes:[392,493.88,587.33]},
-{id:'heart',icon:'💜',title:'Сердце',sub:'От всего сердца',price:50,g:'linear-gradient(135deg,#7c2d92,#db2777)',notes:[523.25,659.25,783.99]},
-{id:'coffee',icon:'☕',title:'Кофе',sub:'Бодрый подарок',price:50,g:'linear-gradient(135deg,#78350f,#b45309)',notes:[440,554.37,659.25]},
-{id:'flame',icon:'🔥',title:'Огонёк',sub:'Зажги настроение',price:75,g:'linear-gradient(135deg,#b91c1c,#f97316)',notes:[493.88,659.25,880]},
-{id:'beatbox',icon:'🥁',title:'Бит-бокс',sub:'Ударная капсула',price:100,g:'linear-gradient(135deg,#312e81,#7c3aed)',notes:[523.25,659.25,783.99,1046.5]},
-{id:'neon',icon:'🌊',title:'Неоновая волна',sub:'Волновая капсула',price:150,g:'linear-gradient(135deg,#0ea5e9,#8b5cf6)',notes:[440,554.37,659.25,880]},
-{id:'cyber_cat',icon:'🐱',title:'Кибер-кот',sub:'Питомец из будущего',price:200,g:'linear-gradient(135deg,#0f766e,#2563eb)',notes:[587.33,698.46,880,1046.5]},
-{id:'gold_vinyl',icon:'💿',title:'Золотой винил',sub:'Коллекционный звук',price:250,g:'linear-gradient(135deg,#92400e,#fbbf24)',notes:[392,523.25,659.25,987.77]},
-{id:'cosmic',icon:'🌌',title:'Космический басс',sub:'Редкая капсула',price:500,g:'linear-gradient(135deg,#7c3aed,#ec4899)',notes:[392,493.88,587.33,783.99,987.77]},
-{id:'creator_crown',icon:'👑',title:'Корона создателя',sub:'Знак легенды',price:750,g:'linear-gradient(135deg,#92400e,#facc15)',notes:[523.25,659.25,783.99,1046.5,1318.5]},
-{id:'diamond_mic',icon:'🎤',title:'Алмазный микрофон',sub:'Коллекционный микрофон',price:1000,g:'linear-gradient(135deg,#0e7490,#a78bfa)',notes:[659.25,783.99,987.77,1318.5]},
-{id:'cyber_dragon',icon:'🐉',title:'Кибер-дракон',sub:'Легендарный дракон',price:2500,g:'linear-gradient(135deg,#7f1d1d,#7c3aed,#f59e0b)',notes:[392,523.25,659.25,783.99,1046.5,1318.5]}
+{id:'bear',icon:'🧸',title:'Мишка',sub:'Тёплый привет',price:25,rarity:'common',g:'linear-gradient(135deg,#92400e,#f59e0b)',notes:[392,523.25,659.25]},
+{id:'heart',icon:'💗',title:'Сердце',sub:'От всего сердца',price:50,rarity:'common',g:'linear-gradient(135deg,#be123c,#fb7185)',notes:[440,554.37,659.25]},
+{id:'coffee',icon:'☕',title:'Кофе',sub:'Заряд бодрости',price:50,rarity:'common',g:'linear-gradient(135deg,#78350f,#d97706)',notes:[392,493.88,587.33]},
+{id:'flame',icon:'🔥',title:'Огонёк',sub:'Горячий вайб',price:75,rarity:'common',g:'linear-gradient(135deg,#c2410c,#f97316)',notes:[440,523.25,698.46]},
+{id:'beatbox',icon:'🥁',title:'Бит-бокс',sub:'Ударная капсула',price:100,rarity:'rare',g:'linear-gradient(135deg,#312e81,#7c3aed)',notes:[523.25,659.25,783.99,1046.5]},
+{id:'neon',icon:'🌊',title:'Неоновая волна',sub:'Волновая капсула',price:150,rarity:'rare',g:'linear-gradient(135deg,#0ea5e9,#8b5cf6)',notes:[440,554.37,659.25,880]},
+{id:'cyber_cat',icon:'🐈‍⬛',title:'Кибер-кот',sub:'Питомец из будущего',price:200,rarity:'rare',g:'linear-gradient(135deg,#4c1d95,#0891b2)',notes:[493.88,587.33,783.99,987.77]},
+{id:'gold_vinyl',icon:'💿',title:'Золотой винил',sub:'Ритм легенды',price:250,rarity:'rare',g:'linear-gradient(135deg,#854d0e,#eab308)',notes:[523.25,659.25,830.61,1046.5]},
+{id:'cosmic',icon:'🌌',title:'Космический басс',sub:'Глубокий космический звук',price:500,rarity:'legendary',g:'linear-gradient(135deg,#7c3aed,#ec4899)',notes:[392,493.88,587.33,783.99,987.77]},
+{id:'creator_crown',icon:'👑',title:'Корона создателя',sub:'Для тех, кто задаёт стиль',price:750,rarity:'legendary',g:'linear-gradient(135deg,#92400e,#facc15)',notes:[523.25,659.25,783.99,1046.5,1318.5]},
+{id:'diamond_mic',icon:'🎙️',title:'Алмазный микрофон',sub:'Лимитированная серия · 100 шт.',price:1000,rarity:'limited',supply:100,g:'linear-gradient(135deg,#0e7490,#67e8f9,#a78bfa)',notes:[659.25,783.99,987.77,1318.5]},
+{id:'cyber_dragon',icon:'🐲',title:'Кибер-дракон',sub:'Лимитированная серия · 50 шт.',price:2500,rarity:'limited',supply:50,g:'linear-gradient(135deg,#7f1d1d,#dc2626,#7c3aed)',notes:[392,587.33,783.99,1046.5,1567.98]}
+];
+const VIBE_CASES=[
+{id:'starter',title:'Стартовый кейс',price:75,desc:'70% обычные · 25% редкие · 5% легендарные',weights:{common:70,rare:25,legendary:5}},
+{id:'neon',title:'Неоновый кейс',price:250,desc:'75% редкие · 22% легендарные · 3% лимитированные',weights:{rare:75,legendary:22,limited:3}},
+{id:'royal',title:'Королевский дроп',price:800,desc:'Только легендарные и лимитированные',weights:{legendary:75,limited:25}}
 ];
 const tariffs=[{id:'chat',icon:'💬',name:'Только Vibe Chat',desc:'Чат, папки и реакции',price:'200 ₽/мес'},{id:'full',icon:'🎵',name:'Vibe+ (Чат + Музыка)',desc:'Чат + Музыка + ИИ',price:'250 ₽/мес'}];
 const TABS=['Все','Личные','Каналы'];
@@ -674,10 +719,10 @@ const st={tab:'Все',q:'',chat:null,sub:false,tariff:'full'};
 let currentUser=null,chan=null,chanStories=null,chanSelf=null,toastT=null,actx=null;
 let storiesCache=[],storyTimer=null,storyFileInput=null;
 let ownedStickers=new Set(),stickerTab='basic',pollOpts=['',''];
+let giftShopTab='gifts',pendingShopPurchase=null,selectedGiftDetail=null,rouletteBusy=false;
 let hiddenMode=false,burnEnabled=false,activeBurnTimers=new Map();
 let messagePollTimer=null,messagePollBusy=false,whisperPipelinePromise=null;
 let activeCall=null,incomingCall=null,callPollBusy=false,callClockTimer=null,callStartedAt=0;
-let selectedStoreGiftId=null,storeGiftMode='self';
 
 function now(){return new Date().toTimeString().slice(0,5);}
 function fmtTime(ts){try{const d=new Date(ts||Date.now());if(isNaN(d.getTime()))throw 0;return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return new Date().toTimeString().slice(0,5);}}
@@ -934,7 +979,7 @@ async function doLogout(){
   updateUsernameButton();updateWalletBtn();renderMyAv();renderStories();showAuth();
 }
 function renderTabs(){$('#tabs').innerHTML=TABS.map(t=>'<button class="tab'+(t===st.tab?' on':'')+'" data-t="'+t+'">'+t+'</button>').join('')+(hiddenMode?'<button class="tab on" data-hidden-mode="1">🔒 Скрытые</button>':'');}
-function preview(m){if(!m)return 'Нет сообщений';if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title)return m.extra_data.secret_box?'🎁 Тайная коробка':'🎁 '+m.extra_data.title;if(m.msg_type==='image')return '📷 Фото';if(m.msg_type==='audio')return '🎙 Голосовое';if(m.msg_type==='video')return '🎥 Кружок';if(m.msg_type==='poll')return '📊 Опрос';if(m.msg_type==='sticker')return m.content||'😊 Стикер';return m.content||'';}
+function preview(m){if(!m)return 'Нет сообщений';if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title)return '🎁 '+m.extra_data.title;if(m.msg_type==='gift_case')return '🎁 Подарочный кейс';if(m.msg_type==='image')return '📷 Фото';if(m.msg_type==='audio')return '🎙 Голосовое';if(m.msg_type==='video')return '🎥 Кружок';if(m.msg_type==='poll')return '📊 Опрос';if(m.msg_type==='sticker')return m.content||'😊 Стикер';return m.content||'';}
 function renderList(){
   const L=$('#list');L.innerHTML='';
   const q=st.q.toLowerCase();
@@ -984,7 +1029,8 @@ function renderMsgHtml(m){
   if(m.is_burn&&m.is_viewed)return '<div class="burnGone">💨 Медиа сгорело</div>';
   if(m.sys)return '<div class="sysmsg">'+esc(m.content)+'</div>';
   if(m.msg_type==='duel'&&m.extra_data)return renderDuelHtml(m);
-  if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){const ex=m.extra_data;if(ex.secret_box)return '<div class="gcard giftc secretGiftBox" data-giftid="'+esc(ex.giftId||'')+'" style="background:linear-gradient(135deg,#312e81,#7c3aed,#a855f7)"><span class="gi2">🎁</span><b>Тайная коробка</b><small>Нажми, чтобы открыть</small></div>';return '<div class="gcard giftc" data-giftid="'+esc(ex.giftId||'')+'" style="background:'+(ex.g||'linear-gradient(135deg,#7c3aed,#a855f7)')+'"><span class="gi2">'+(ex.icon||'🎁')+'</span><b>'+esc(ex.title)+'</b><small>'+esc(ex.greeting||ex.sub||'')+'</small></div>';}
+  if(m.msg_type==='gift_case'&&m.extra_data){const ex=m.extra_data;return '<div class="gcard giftc gift-case-msg" data-gift-case="1" style="background:linear-gradient(135deg,#312e81,#7c3aed,#a855f7)"><span class="gi2">'+(ex.opened?'🎉':'🎁')+'</span><b>'+(ex.opened?'Кейс открыт':esc(ex.caseTitle||'Vibe Case'))+'</b><small>'+(ex.opened?esc(ex.rewardTitle||'Подарок получен'):(m.me?'Ты отправил кейс · ждёт открытия':'Нераскрытый кейс · нажми, чтобы открыть'))+'</small></div>'; }
+  if(m.msg_type==='gift'&&m.extra_data&&m.extra_data.title){const ex=m.extra_data;const sealed=!!ex.secretBox&&!ex.opened;return '<div class="gcard giftc" data-giftid="'+esc(ex.giftId||'')+'" style="background:'+(ex.g||'linear-gradient(135deg,#7c3aed,#a855f7)')+'"><span class="gi2">'+(sealed?'🎁':(ex.icon||'🎁'))+'</span><b>'+(sealed?'Тайная коробка':esc(ex.title))+'</b><small>'+(sealed?'Нажми 5 раз · '+(ex.taps||0)+'/5':esc(ex.sub||''))+'</small>'+(ex.greeting?'<small>«'+esc(ex.greeting)+'»</small>':'')+'</div>';}
   const url=m.media_url||'',t=m.msg_type||'';
   if(url&&t==='image')return m.is_burn?(m.is_viewed?'<div class="burnGone">💨 Медиа сгорело</div>':'<div class="secretMedia" data-burn-open="1"><span>🔥 Секретное фото (нажми для просмотра)</span></div>'):'<div class="imgbub"><img src="'+esc(url)+'"></div>';
   if(url&&t==='audio')return '<div class="vbub"><div class="vprog"></div><button class="vplay">▶</button><div class="vwave">'+bars(14)+'</div><span class="vdur">0:00</span><button class="transcriptBtn" data-transcribe="1">А → Т</button></div><div class="transcriptText" style="display:'+(m.extra_data&&m.extra_data.transcript?'block':'none')+'">'+esc(m.extra_data&&m.extra_data.transcript||'')+'</div>';
@@ -1112,7 +1158,16 @@ function bindPoll(scope,m){
 function bindGift(scope,m){
   if(m.msg_type!=='gift')return;const el=scope.querySelector('.giftc');if(!el)return;
   const ex=m.extra_data||{};
-  el.addEventListener('click',async e=>{e.stopPropagation();if(ex.secret_box){const opened=Object.assign({},ex,{secret_box:false});const owner=String(m.receiver_email||'').toLowerCase();try{if(owner&&ex.giftInstanceId){const {data:prof,error:pe}=await sb.from('profiles').select('gifts').eq('email',owner).maybeSingle();if(pe)throw pe;if(prof){const arr=parseGifts(prof.gifts).slice(),item=arr.find(x=>x&&x.gift_instance_id===ex.giftInstanceId);if(item)item.secret_box=false;const {error:ue}=await sb.from('profiles').update({gifts:arr}).eq('email',owner);if(ue)throw ue;}}if(m._id&&sb){const {error}=await sb.from('messages').update({extra_data:opened,content:opened.title}).eq('id',m._id);if(error)throw error;}}catch(err){toast('Не удалось открыть коробку');return;}m.extra_data=opened;m.content=opened.title;renderMsgs();toast('🎉 '+(opened.title||'Подарок')+(opened.greeting?' · '+opened.greeting:''));return;}const g=GIFTS.find(x=>x.id===ex.giftId);if(g)tone(g.notes);});
+  el.addEventListener('click',async e=>{e.stopPropagation();
+    if(ex.secretBox&&!ex.opened){if(m.me){toast('Тайную коробку открывает получатель');return;}const taps=Math.min(5,(Number(ex.taps)||0)+1);tone([520+taps*55,720+taps*35]);const nx=Object.assign({},ex,{taps,opened:taps>=5});if(taps>=5){nx.opened=true;toast('🎉 Тайная коробка открыта! '+(ex.title||'Подарок'));}else toast('Тап '+taps+'/5 — открывай коробку!');
+      if(m._id&&sb){const {error}=await sb.from('messages').update({extra_data:nx}).eq('id',m._id);if(error){toast('Не удалось обновить коробку');return;}}m.extra_data=nx;renderMsgs();return;}
+    const g=GIFTS.find(x=>x.id===ex.giftId);if(g)tone(g.notes);
+  });
+}
+async function bindGiftCase(scope,m){
+  if(m.msg_type!=='gift_case')return;const el=scope.querySelector('[data-gift-case]');if(!el)return;
+  el.addEventListener('click',async e=>{e.stopPropagation();const ex=m.extra_data||{};if(ex.opened){toast('Этот кейс уже открыт');return;}if(!sb||!currentUser||m.me){toast('Открыть кейс может получатель');return;}if(!confirm('Открыть '+(ex.caseTitle||'кейс')+'?'))return;openGiftedCase(m);
+  });
 }
 function messageSignature(m){return JSON.stringify([m.content,m.msg_type,m.media_url,m.extra_data,m.is_burn,m.is_viewed,m.scheduled_at,!!(m.scheduled_at&&new Date(m.scheduled_at).getTime()>Date.now()),m.t2]);}
 function makeMessageNode(m){
@@ -1124,7 +1179,7 @@ function makeMessageNode(m){
   const scheduledLabel=pending?'<div class="scheduled-label">🕒 Отправится '+esc(fmtTime(m.scheduled_at))+'</div>':'';
   if(m.sys)d.innerHTML=renderMsgHtml(m);
   else d.innerHTML=renderMsgHtml(m)+scheduledLabel+'<div class="mt">'+esc(m.t2||'')+(m.me?' ✓✓':'')+'</div>';
-  bindMedia(d,m);bindPoll(d,m);bindGift(d,m);bindDuel(d,m);return d;
+  bindMedia(d,m);bindPoll(d,m);bindGift(d,m);bindGiftCase(d,m);bindDuel(d,m);return d;
 }
 function renderMsgs(){
   const box=$('#msgs'),c=st.chat;if(!c)return;box.innerHTML='';
@@ -1361,83 +1416,66 @@ async function sendSticker(e){
   if(c.isAI||c.isChannel||!c.email){c.msgs.push({me:1,content:e,msg_type:'sticker',t2:now()});renderMsgs();renderList();return;}
   try{const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:e,msg_type:'sticker',media_url:null,extra_data:null}]).select('*').single();if(error)return;if(data&&!c.msgs.some(x=>x._id===data.id))c.msgs.push(msgFromRow(data));renderMsgs();renderList();}catch(e2){}
 }
-async function sendGift(gid){
-  if(!currentUser)return;const g=GIFTS.find(x=>x.id===gid);if(!g)return;const c=st.chat;if(!c)return;
-  if(c.isAI||c.isChannel||!c.email){c.msgs.push({me:1,content:g.title,msg_type:'gift',extra_data:{giftId:g.id,icon:g.icon,title:g.title,sub:g.sub,price:g.price,g:g.g},t2:now()});renderMsgs();renderList();return;}
-  if(!sb){toast('Supabase не подключён');return;}
-  if((currentUser.balance||0)<g.price){toast('Нужно '+g.price+' Vibes');return;}
-  const newBal=(currentUser.balance||0)-g.price;
-  try{const {error}=await sb.from('profiles').update({balance_vibes:newBal}).eq('id',currentUser.id);if(error){toast(error.message);return;}currentUser.balance=newBal;updateWalletBtn();}catch(e){toast('Ошибка');return;}
-  try{const {data:rd}=await sb.from('profiles').select('gifts').eq('email',c.email).maybeSingle();let arr=parseGifts(rd&&rd.gifts).slice();const fnd=arr.find(x=>x&&x.id===gid&&!isGoldItem(x));if(fnd)fnd.count=(fnd.count||1)+1;else arr.push({id:gid,count:1});await sb.from('profiles').update({gifts:arr}).eq('email',c.email);}catch(e){}
-  const ex={giftId:g.id,icon:g.icon,title:g.title,sub:g.sub,price:g.price,g:g.g};
-  try{const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:c.email.toLowerCase(),content:g.title,msg_type:'gift',media_url:null,extra_data:ex}]).select('*').single();if(error){toast(error.message);return;}if(data&&!c.msgs.some(x=>x._id===data.id))c.msgs.push(msgFromRow(data));renderMsgs();renderList();toast('Подарок: '+g.title+' 💜');}catch(e){}
+function openGiftShop(tab='gifts'){
+  giftShopTab=tab;renderGiftShop();openSheet('giftShopSheet');
 }
-function renderGifts(){
-  $('#gifts').innerHTML=GIFTS.map((g,i)=>'<div class="gift" data-g="'+i+'" style="background:'+g.g+'"><div class="gi">'+g.icon+'</div><b>'+g.title+'</b><small>'+g.sub+'</small><div class="gp">'+g.price+' Vibes</div></div>').join('');
-  $$('#gifts [data-g]').forEach(el=>el.onclick=()=>{const g=GIFTS[+el.dataset.g];tone(g.notes);sendGift(g.id);closeSheet('giftSheet');});
-}
-
-function openGiftShop(){selectedStoreGiftId=null;storeGiftMode='self';const sel=$('#giftFriendSelect');if(sel)delete sel.dataset.ready;renderGiftShop();openSheet('giftShopSheet');}
 function renderGiftShop(){
-  const cat=$('#giftShopCatalog');if(!cat)return;
-  cat.innerHTML=GIFTS.map(g=>'<button type="button" class="gift-shop-item'+(selectedStoreGiftId===g.id?' selected':'')+'" data-store-gift="'+esc(g.id)+'" style="background:'+g.g+'"><span class="gi">'+g.icon+'</span><b>'+esc(g.title)+'</b><small>'+esc(g.sub)+'</small><div class="gp">'+g.price.toLocaleString('ru-RU')+' Vibes</div></button>').join('');
-  const order=$('#giftOrder');if(order)order.style.display=selectedStoreGiftId?'block':'none';
-  const chosen=GIFTS.find(g=>g.id===selectedStoreGiftId);if(chosen)$('#giftOrderTitle').textContent='Оформление: '+chosen.icon+' '+chosen.title+' · '+chosen.price+' Vibes';
-  $$('[data-gift-mode]').forEach(b=>b.classList.toggle('on',b.dataset.giftMode===storeGiftMode));
-  $('#giftFriendFields').style.display=storeGiftMode==='friend'?'block':'none';$('#giftSecretWrap').style.display=storeGiftMode==='friend'?'flex':'none';
-  if(storeGiftMode==='self'){$('#giftSecretBox').checked=false;}
-  const select=$('#giftFriendSelect');if(select&&!select.dataset.ready){const options=st.chats.filter(c=>c.email&&!c.isAI&&!c.isChannel&&c.email.toLowerCase()!==myEmail()).map(c=>'<option value="'+esc(c.email)+'">'+esc(c.username?'@'+c.username:(c.name||c.email))+'</option>').join('');select.innerHTML='<option value="">— Выбрать чат —</option>'+options;select.dataset.ready='1';}
+  const tabs=$('#giftShopTabs');if(tabs){tabs.querySelectorAll('[data-shop-tab]').forEach(b=>b.classList.toggle('on',b.dataset.shopTab===giftShopTab));}
+  const box=$('#giftShopContent');if(!box)return;
+  if(giftShopTab==='gifts'){
+    box.innerHTML='<div class="shop-gift-grid">'+GIFTS.map(g=>'<button type="button" class="shop-gift-card" data-shop-gift="'+g.id+'" style="background:'+g.g+'"><span class="rarity-tag">'+({common:'Обычный',rare:'Редкий',legendary:'Легендарный',limited:'Лимит'}[g.rarity])+'</span><span class="shop-gift-icon">'+g.icon+'</span><b>'+esc(g.title)+'</b><small>'+esc(g.sub)+'</small><span class="shop-price">'+g.price.toLocaleString('ru-RU')+' Vibes</span></button>').join('')+'</div>';
+    box.querySelectorAll('[data-shop-gift]').forEach(b=>b.onclick=()=>openGiftPurchase(b.dataset.shopGift));
+  }else{
+    box.innerHTML='<div class="case-grid">'+VIBE_CASES.map(c=>'<div class="case-card" data-case="'+c.id+'"><span class="case-icon">'+(c.id==='starter'?'🎁':c.id==='neon'?'🌌':'👑')+'</span><b>'+c.title+'</b><small>'+c.desc+'</small><span class="shop-price">'+c.price+' Vibes</span><button class="case-action" data-open-case="'+c.id+'">Открыть кейс</button><button class="case-gift-friend" data-gift-case="'+c.id+'">Подарить кейс другу</button></div>').join('')+'</div><div id="caseRouletteMount"></div>';
+    box.querySelectorAll('[data-open-case]').forEach(b=>b.onclick=()=>openVibeCase(b.dataset.openCase));
+    box.querySelectorAll('[data-gift-case]').forEach(b=>b.onclick=()=>openCaseGiftForm(b.dataset.giftCase));
+  }
 }
-async function resolveStoreFriend(){
-  const chosen=($('#giftFriendSelect').value||'').trim().toLowerCase(),raw=($('#giftFriendInput').value||'').trim();
-  let email=chosen;
-  if(raw){const term=raw.replace(/^@/,'').toLowerCase();if(term.includes('@'))email=term;else{const {data,error}=await sb.from('profiles').select('email,username').eq('username',term).maybeSingle();if(error)throw error;if(!data||!data.email)throw new Error('Пользователь с таким @username не найден');email=String(data.email).toLowerCase();}}
-  if(!email)throw new Error('Выбери друга или введи @username / Email');
-  if(email===myEmail())throw new Error('Для себя выбери «Себе в профиль»');
-  const {data,error}=await sb.from('profiles').select('email,username,gifts').eq('email',email).maybeSingle();if(error)throw error;if(!data)throw new Error('Профиль получателя не найден');
-  return data;
+function fillGiftFriendSelect(){const sel=$('#giftFriendSelect');if(!sel)return;sel.innerHTML='<option value="">Выбрать из чатов…</option>'+st.chats.filter(c=>c.email&&!c.isAI&&!c.isChannel&&c.email!==myEmail()).map(c=>'<option value="'+esc(c.email)+'">'+esc(c.name||c.email)+' · '+esc(c.email)+'</option>').join('');}
+function openGiftPurchase(gid){const g=GIFTS.find(x=>x.id===gid);if(!g)return;pendingShopPurchase={type:'gift',giftId:gid};$('#giftBuyTitle').textContent='Оформление подарка';$('#giftBuyPreview').innerHTML='<div class="shop-preview" style="background:'+g.g+'"><div class="big">'+g.icon+'</div><b>'+esc(g.title)+'</b><small>'+g.price+' Vibes · '+esc(g.sub)+'</small></div>';
+  $('#giftGreeting').value='';$('#giftFriendInput').value='';$('#giftFriendSelect').value='';$('#giftSecretBox').checked=false;$('#giftSecretBox').closest('label').style.display='flex';$('#giftFriendFields').style.display='none';$('.recipient-switch').style.display='flex';$$('#giftBuySheet [data-recipient-mode]').forEach(b=>b.classList.toggle('on',b.dataset.recipientMode==='self'));fillGiftFriendSelect();$('#giftBuyConfirm').textContent='Купить себе · '+g.price+' Vibes';openSheet('giftBuySheet');}
+function openCaseGiftForm(caseId){const c=VIBE_CASES.find(x=>x.id===caseId);if(!c)return;pendingShopPurchase={type:'case-gift',caseId};$('#giftBuyTitle').textContent='Подарить нераскрытый кейс';$('#giftBuyPreview').innerHTML='<div class="shop-preview" style="background:linear-gradient(135deg,#312e81,#7c3aed,#a855f7)"><div class="big">🎁</div><b>'+esc(c.title)+'</b><small>'+c.price+' Vibes · получатель откроет сам</small></div>';
+  $('#giftGreeting').value='';$('#giftFriendInput').value='';$('#giftFriendSelect').value='';$('#giftSecretBox').checked=false;$('#giftSecretBox').closest('label').style.display='none';$('#giftFriendFields').style.display='block';$('.recipient-switch').style.display='none';$('#giftBuyConfirm').textContent='Отправить кейс · '+c.price+' Vibes';$$('#giftBuySheet [data-recipient-mode]').forEach(b=>b.classList.toggle('on',b.dataset.recipientMode==='friend'));fillGiftFriendSelect();openSheet('giftBuySheet');}
+function setGiftRecipientMode(mode){const isFriend=mode==='friend';$$('#giftBuySheet [data-recipient-mode]').forEach(b=>b.classList.toggle('on',b.dataset.recipientMode===mode));$('#giftFriendFields').style.display=isFriend?'block':'none';if(pendingShopPurchase&&pendingShopPurchase.type==='gift'){const g=GIFTS.find(x=>x.id===pendingShopPurchase.giftId);$('#giftBuyConfirm').textContent=(isFriend?'Подарить другу':'Купить себе')+' · '+(g?g.price:0)+' Vibes';}}
+async function resolveGiftRecipient(){const raw=($('#giftFriendInput').value||'').trim();const selected=$('#giftFriendSelect').value;if(selected)return selected.toLowerCase();if(!raw)throw new Error('Выбери чат или введи @username / Email');if(!sb)throw new Error('Supabase не подключён');let q;if(raw.includes('@')&&raw.includes('.'))q=sb.from('profiles').select('email,username').eq('email',raw.toLowerCase()).maybeSingle();else q=sb.from('profiles').select('email,username').eq('username',raw.replace(/^@+/, '').toLowerCase()).maybeSingle();const {data,error}=await q;if(error)throw error;if(!data||!data.email)throw new Error('Пользователь не найден');if(data.email.toLowerCase()===myEmail())throw new Error('Нельзя отправить подарок самому себе этим способом');return data.email.toLowerCase();}
+async function debitVibes(amount){if(!sb||!currentUser)throw new Error('Нет подключения к кошельку');const {data:profile,error:readError}=await sb.from('profiles').select('balance_vibes').eq('id',currentUser.id).maybeSingle();if(readError)throw readError;const balance=Number(profile&&profile.balance_vibes)||0;if(balance<amount)throw new Error('Недостаточно Vibes');const {data,error}=await sb.from('profiles').update({balance_vibes:balance-amount}).eq('id',currentUser.id).eq('balance_vibes',balance).select('balance_vibes').maybeSingle();if(error)throw error;if(!data)throw new Error('Баланс изменился. Обнови кошелёк');currentUser.balance=Number(data.balance_vibes)||0;updateWalletBtn();if($('#walletSheet').classList.contains('show'))renderWallet();}
+async function grantGiftToProfile(email,gift,meta={}){
+  const {data,error}=await sb.from('profiles').select('gifts').eq('email',email.toLowerCase()).maybeSingle();if(error)throw error;if(!data)throw new Error('Профиль получателя не найден');let arr=parseGifts(data.gifts).slice();let serial=null;
+  if(gift.rarity==='limited'){
+    const {data:limited,error:le}=await sb.from('limited_gifts').select('total_supply,minted_count').eq('gift_id',gift.id).maybeSingle();if(le)throw new Error('Не удалось проверить лимит серии: '+le.message);if(!limited)throw new Error('Лимитированная серия не настроена в базе');const minted=Number(limited.minted_count)||0,total=Number(limited.total_supply)||gift.supply;if(minted>=total)throw new Error('Лимитированная серия закончилась');const next=minted+1;const {data:mintedRow,error:ue}=await sb.from('limited_gifts').update({minted_count:next}).eq('gift_id',gift.id).eq('minted_count',minted).select('gift_id').maybeSingle();if(ue)throw ue;if(!mintedRow)throw new Error('Серия уже обновлена другим пользователем. Попробуй ещё раз');serial='#'+next+' из '+total;
+  }
+  const item={id:gift.id,count:1,level:1,donor:meta.donor||myEmail(),greeting:meta.greeting||'',received_at:new Date().toISOString()};if(serial)item.serial=serial;if(meta.caseId)item.caseId=meta.caseId;if(meta.secretBox)item.secretBox=true;
+  const stackable=!serial&&!meta.secretBox;const existing=stackable?arr.find(x=>x&&x.id===gift.id&&!isGoldItem(x)&&!x.serial&&!x.secretBox&&(Number(x.level)||1)===1):null;if(existing)existing.count=(Number(existing.count)||1)+1;else arr.push(item);const {error:pe}=await sb.from('profiles').update({gifts:arr}).eq('email',email.toLowerCase());if(pe)throw pe;return item;
 }
-async function purchaseStoreGift(){
-  if(!currentUser||!sb){toast('Войди в аккаунт для покупки');return;}
-  const gift=GIFTS.find(g=>g.id===selectedStoreGiftId);if(!gift){toast('Сначала выбери подарок');return;}
-  const btn=$('#giftPurchaseBtn');if(btn.disabled)return;btn.disabled=true;const oldText=btn.textContent;btn.textContent='Покупка…';
-  const greeting=($('#giftGreeting').value||'').trim().slice(0,240),wrapped=storeGiftMode==='friend'&&$('#giftSecretBox').checked;
-  try{
-    const {data:me,error:meErr}=await sb.from('profiles').select('balance_vibes,gifts,username').eq('email',myEmail()).maybeSingle();if(meErr)throw meErr;if(!me)throw new Error('Не удалось загрузить твой профиль');
-    const balance=Number(me.balance_vibes??currentUser.balance??0);if(balance<gift.price)throw new Error('Недостаточно Vibes. Нужно '+gift.price);
-    const newBalance=balance-gift.price;
-    const giftInstanceId='gift-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);const item={id:gift.id,count:1,level:1,donor:me.username?'@'+me.username:myEmail(),greeting:greeting||null,secret_box:wrapped,gift_instance_id:giftInstanceId,created_at:new Date().toISOString()};
-    if(storeGiftMode==='self'){
-      const arr=parseGifts(me.gifts).slice();arr.push(item);
-      const {error}=await sb.from('profiles').update({balance_vibes:newBalance,gifts:arr}).eq('id',currentUser.id);if(error)throw error;
-      currentUser.balance=newBalance;updateWalletBtn();if($('#walletSheet').classList.contains('show'))renderWallet();
-      toast('Подарок добавлен в твою витрину! 🎁');closeSheet('giftShopSheet');await openProfile(myEmail());return;
-    }
-    const friend=await resolveStoreFriend();
-    const recipientGifts=parseGifts(friend.gifts).slice();recipientGifts.push(item);
-    const {error:debitErr}=await sb.from('profiles').update({balance_vibes:newBalance}).eq('id',currentUser.id);if(debitErr)throw debitErr;
-    currentUser.balance=newBalance;updateWalletBtn();
-    const {error:giftErr}=await sb.from('profiles').update({gifts:recipientGifts}).eq('email',friend.email);if(giftErr){await sb.from('profiles').update({balance_vibes:balance}).eq('id',currentUser.id);currentUser.balance=balance;updateWalletBtn();throw giftErr;}
-    const ex={giftId:gift.id,giftInstanceId,icon:gift.icon,title:gift.title,sub:gift.sub,price:gift.price,g:gift.g,secret_box:wrapped,greeting,fromStore:true};
-    const {data:msg,error:msgErr}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:String(friend.email).toLowerCase(),content:wrapped?'🎁 Тайная коробка':gift.title,msg_type:'gift',media_url:null,extra_data:ex}]).select('*').single();
-    if(msgErr){await sb.from('profiles').update({gifts:parseGifts(friend.gifts)}).eq('email',friend.email);await sb.from('profiles').update({balance_vibes:balance}).eq('id',currentUser.id);currentUser.balance=balance;updateWalletBtn();throw msgErr;}
-    const chat=st.chats.find(c=>c.email===String(friend.email).toLowerCase());if(chat&&msg&&!chat.msgs.some(x=>x._id===msg.id)){chat.msgs.push(msgFromRow(msg));if(st.chat&&st.chat.email===chat.email)renderMsgs();renderList();}
-    toast('Подарок отправлен '+(friend.username?'@'+friend.username:friend.email)+' 🎁');closeSheet('giftShopSheet');
-  }catch(e){toast('Не удалось купить: '+(e.message||'ошибка'));}
-  finally{btn.disabled=false;btn.textContent=oldText;}
+async function sendGiftToFriend(gift,recipient,secret,greeting){
+  const item=await grantGiftToProfile(recipient,gift,{donor:myEmail(),greeting,secretBox:secret});
+  let chat=st.chats.find(c=>c.email===recipient);if(!chat){chat={id:'c'+recipient,email:recipient,name:recipient,username:null,verified:false,plus:false,frame:null,msg_price:0,cat:'Личные',av:avFor(recipient),g:gradFor(recipient),msgs:[],unread:0};st.chats.push(chat);}
+  const ex={giftId:gift.id,icon:gift.icon,title:gift.title,sub:gift.sub,price:gift.price,g:gift.g,greeting,secretBox:!!secret,taps:0,serial:item.serial||null};try{const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:recipient,content:gift.title,msg_type:'gift',media_url:null,extra_data:ex}]).select('*').single();if(error)throw error;if(data)chat.msgs.push(msgFromRow(data));renderList();if(st.chat&&st.chat.email===recipient)renderMsgs();}catch(err){toast('Подарок добавлен в профиль, но уведомление не отправлено: '+(err.message||'ошибка'));}
 }
-async function upgradeProfileGift(email,index){
-  if(!sb||!currentUser||email.toLowerCase()!==myEmail())return;
-  try{
-    const {data,error}=await sb.from('profiles').select('gifts,balance_vibes').eq('email',myEmail()).maybeSingle();if(error)throw error;if(!data)throw new Error('Профиль не найден');
-    const arr=parseGifts(data.gifts).slice(),it=arr[index];if(!it||isGoldItem(it))throw new Error('Этот подарок нельзя улучшить');
-    const level=Math.max(1,Math.min(5,Number(it.level||it.lvl||1)));if(level>=5)throw new Error('У подарка уже максимальный уровень');
-    const balance=Number(data.balance_vibes||0);if(balance<50)throw new Error('Нужно 50 Vibes для улучшения');
-    it.level=level+1;delete it.lvl;
-    const {error:saveErr}=await sb.from('profiles').update({gifts:arr,balance_vibes:balance-50}).eq('id',currentUser.id);if(saveErr)throw saveErr;
-    currentUser.balance=balance-50;updateWalletBtn();toast('Подарок улучшен до Lvl '+it.level+'!');await openProfile(myEmail());
-  }catch(e){toast('Не удалось улучшить: '+(e.message||'ошибка'));}
+async function confirmGiftPurchase(){if(!pendingShopPurchase||!currentUser)return;const btn=$('#giftBuyConfirm');btn.disabled=true;const old=btn.textContent;btn.textContent='Обработка…';try{
+  const greeting=($('#giftGreeting').value||'').trim();const mode=$('#giftBuySheet [data-recipient-mode].on')?.dataset.recipientMode||'self';
+  if(pendingShopPurchase.type==='gift'){
+    const gift=GIFTS.find(x=>x.id===pendingShopPurchase.giftId);if(!gift)throw new Error('Подарок не найден');let recipient=null;if(mode==='friend')recipient=await resolveGiftRecipient();await debitVibes(gift.price);
+    try{if(mode==='self'){await grantGiftToProfile(myEmail(),gift,{donor:myEmail(),greeting});toast('🎁 '+gift.title+' добавлен в твой профиль');closeSheet('giftBuySheet');closeSheet('giftShopSheet');openProfile(myEmail());}else{await sendGiftToFriend(gift,recipient,$('#giftSecretBox').checked,greeting);toast('🎁 Подарок отправлен: '+gift.title);closeSheet('giftBuySheet');closeSheet('giftShopSheet');}}
+    catch(err){await sb.from('profiles').update({balance_vibes:(currentUser.balance||0)+gift.price}).eq('id',currentUser.id);currentUser.balance+=gift.price;updateWalletBtn();throw err;}
+  }else if(pendingShopPurchase.type==='case-gift'){
+    const c=VIBE_CASES.find(x=>x.id===pendingShopPurchase.caseId);if(!c)throw new Error('Кейс не найден');const recipient=await resolveGiftRecipient();await debitVibes(c.price);let chat=st.chats.find(x=>x.email===recipient);if(!chat){chat={id:'c'+recipient,email:recipient,name:recipient,cat:'Личные',msgs:[],unread:0,av:avFor(recipient),g:gradFor(recipient)};st.chats.push(chat);}const ex={caseId:c.id,caseTitle:c.title,price:c.price,opened:false,from:myEmail(),greeting};const {data,error}=await sb.from('messages').insert([{sender_email:myEmail(),receiver_email:recipient,content:'Подарочный кейс · '+c.title,msg_type:'gift_case',media_url:null,extra_data:ex}]).select('*').single();if(error){await sb.from('profiles').update({balance_vibes:(currentUser.balance||0)+c.price}).eq('id',currentUser.id);currentUser.balance+=c.price;updateWalletBtn();throw error;}if(data)chat.msgs.push(msgFromRow(data));renderList();if(st.chat&&st.chat.email===recipient)renderMsgs();toast('🎁 Кейс отправлен другу');closeSheet('giftBuySheet');closeSheet('giftShopSheet');
+  }
+  pendingShopPurchase=null;
+}catch(e){toast('Не удалось оформить: '+(e.message||'ошибка'));}finally{btn.disabled=false;btn.textContent=old;}}
+function weightedRarity(caseDef){const w=caseDef.weights;const entries=Object.entries(w),sum=entries.reduce((a,x)=>a+x[1],0);let n=Math.random()*sum;for(const [k,v] of entries){n-=v;if(n<0)return k;}return entries[entries.length-1][0];}
+function rollCasePrize(caseId){const c=VIBE_CASES.find(x=>x.id===caseId);if(!c)throw new Error('Неизвестный кейс');const rarity=weightedRarity(c);const pool=GIFTS.filter(g=>g.rarity===rarity);if(!pool.length)throw new Error('Нет подарков этой редкости');return pool[Math.floor(Math.random()*pool.length)];}
+function playRouletteTick(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;actx=actx||new C();if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),gain=actx.createGain();o.type='square';o.frequency.value=1250;gain.gain.setValueAtTime(.025,actx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.025);o.connect(gain);gain.connect(actx.destination);o.start();o.stop(actx.currentTime+.03);}catch(e){}}
+function renderCaseRoulette(mount,prize,onDone){
+  const pool=GIFTS.filter(g=>g.rarity===prize.rarity),cards=Array.from({length:25},(_,i)=>i===19?prize:rnd(pool.length?pool:GIFTS));
+  mount.innerHTML='<div class="roulette-wrap"><div style="font-size:11px;font-weight:900;margin:0 0 8px;color:#ddd">РУЛЕТКА VIBE CASES</div><div class="roulette-window"><div class="roulette-track" id="rouletteTrack">'+cards.map(g=>'<div class="roulette-item" style="background:'+g.g+'"><span>'+g.icon+'</span><small>'+esc(g.title)+'</small></div>').join('')+'</div></div><div class="roulette-result" id="rouletteResult">Удачи! Прокрутка началась…</div></div>';
+  const track=$('#rouletteTrack'),itemWidth=93,center=19,offset=center*itemWidth-(mount.querySelector('.roulette-window').clientWidth/2-itemWidth/2);requestAnimationFrame(()=>{track.style.transform='translateX(-'+offset+'px)';});let ticks=0;const timer=setInterval(()=>{playRouletteTick();ticks++;},160);setTimeout(()=>clearInterval(timer),5000);
+  setTimeout(async()=>{try{const item=await onDone();$('#rouletteResult').innerHTML='🎉 Выпало: '+esc(prize.title)+(item&&item.serial?' · '+esc(item.serial):'')+' · подарок добавлен в профиль';tone(prize.notes);}catch(e){$('#rouletteResult').textContent='Ошибка выдачи: '+(e.message||'попробуй ещё раз');}finally{rouletteBusy=false;}},5350);
 }
+async function openVibeCase(caseId){if(rouletteBusy||!currentUser)return;const c=VIBE_CASES.find(x=>x.id===caseId);if(!c)return;let prize;try{prize=rollCasePrize(caseId);await debitVibes(c.price);}catch(e){toast(e.message);return;}rouletteBusy=true;const mount=$('#caseRouletteMount');if(!mount){rouletteBusy=false;return;}renderCaseRoulette(mount,prize,async()=>{try{return await grantGiftToProfile(myEmail(),prize,{donor:'Vibe Cases',caseId});}catch(e){await sb.from('profiles').update({balance_vibes:(currentUser.balance||0)+c.price}).eq('id',currentUser.id);currentUser.balance+=c.price;updateWalletBtn();throw e;}});}
+async function openGiftedCase(m){if(rouletteBusy)return;const ex=m.extra_data||{},caseId=ex.caseId,c=VIBE_CASES.find(x=>x.id===caseId);if(!c){toast('Неизвестный тип кейса');return;}const prize=rollCasePrize(caseId);rouletteBusy=true;openGiftShop('cases');const mount=$('#caseRouletteMount');if(!mount){rouletteBusy=false;return;}renderCaseRoulette(mount,prize,async()=>{const item=await grantGiftToProfile(myEmail(),prize,{donor:ex.from||'Vibe Chat',greeting:ex.greeting||'',caseId});const nx=Object.assign({},ex,{opened:true,rewardId:prize.id,rewardTitle:prize.title,rewardIcon:prize.icon,rewardSerial:item.serial||null});const {error}=await sb.from('messages').update({extra_data:nx}).eq('id',m._id);if(error)throw error;m.extra_data=nx;renderMsgs();return item;});}
+async function sendGift(gid){const gift=GIFTS.find(x=>x.id===gid);if(!gift)return;openGiftPurchase(gid);}
+function renderGifts(){renderGiftShop();}
 function renderTariffs(){$('#tariffs').innerHTML=tariffs.map(t=>'<div class="tariff'+(st.tariff===t.id?' on':'')+'" data-tf="'+t.id+'"><span class="tic">'+t.icon+'</span><div><b>'+t.name+'</b><small>'+t.desc+'</small></div><span class="tpr">'+t.price+'</span></div>').join('');$$('#tariffs [data-tf]').forEach(el=>el.onclick=()=>{st.tariff=el.dataset.tf;renderTariffs();});}
 function renderBgs(){const cur=st.chat?getBg(st.chat.id):'';$('#bgs').innerHTML=BGS.map((b,i)=>'<div class="bgItem'+(cur===b.g?' on':'')+'" data-bg="'+i+'" style="background:'+b.g+'"><span>'+esc(b.name)+'</span></div>').join('');$$('#bgs [data-bg]').forEach(el=>el.onclick=()=>{const b=BGS[+el.dataset.bg];if(st.chat){setBg(st.chat.id,b.g);applyBg();}renderBgs();});}
 function withdrawStatusLabel(status){const map={pending:'На проверке · холд 14 дней',processing:'В обработке',approved:'Одобрена',paid:'Выплачена',completed:'Выплачена',rejected:'Отклонена',cancelled:'Отменена'};return map[String(status||'pending').toLowerCase()]||String(status||'На проверке');}
@@ -1505,23 +1543,23 @@ function renderPollOpts(){
   $$('#pollOpts [data-poll-in]').forEach(el=>{el.oninput=()=>{pollOpts[+el.dataset.pollIn]=el.value;};});
   $$('#pollOpts [data-poll-del]').forEach(el=>{el.onclick=()=>{if(pollOpts.length<=2)return;pollOpts.splice(+el.dataset.pollDel,1);renderPollOpts();};});
 }
+function stickerPackOwned(packId){return ownedStickers.has('pack:'+packId);}
+function stickerKey(packId,emoji){return packId+':'+emoji;}
+function stickerPackAccess(packId){const pack=STICKER_PACKS[packId],plus=st.sub||(currentUser&&currentUser.plus);if(pack.access==='free')return true;if(pack.access==='plus')return !!plus;return !!plus||stickerPackOwned(packId);}
 function renderStickerPanel(){
-  const list=stickerTab==='basic'?STICKERS_BASIC:STICKERS_EXCL;
-  $('#stickerGrid').innerHTML=list.map(s=>{const isExcl=STICKERS_EXCL.includes(s),owned=ownedStickers.has(s);const canUse=!isExcl||st.sub||(currentUser&&currentUser.plus)||owned;return '<button class="stickerbtn'+(canUse?'':' locked')+'" data-st="'+s+'">'+s+'</button>';}).join('');
-  $$('#stickerGrid [data-st]').forEach(el=>el.onclick=()=>handleStickerClick(el.dataset.st));
-  $$('#stTabs [data-stab]').forEach(el=>{el.classList.toggle('on',el.dataset.stab===stickerTab);el.onclick=()=>{stickerTab=el.dataset.stab;renderStickerPanel();};});
+  const tabs=$('#stTabs');tabs.innerHTML=Object.entries(STICKER_PACKS).map(([id,p])=>'<button class="stab'+(stickerTab===id?' on':'')+'" data-stab="'+id+'">'+esc(p.title)+'</button>').join('');
+  tabs.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{stickerTab=b.dataset.stab;renderStickerPanel();});
+  const pack=STICKER_PACKS[stickerTab],access=stickerPackAccess(stickerTab),info=$('#stickerPackInfo');
+  if(stickerTab==='music'&&!access)info.innerHTML='<div class="sticker-pack-info">Набор из 12 стикеров. Открой его один раз за 100 Vibes или пользуйся бесплатно с Vibe+.<button id="unlockStickerPackBtn">Открыть набор · 100 Vibes</button></div>';
+  else if(stickerTab==='elite'&&!access)info.innerHTML='<div class="sticker-pack-info">Эксклюзивный набор из 12 редких стикеров. Доступен подписчикам Vibe+.</div>';
+  else info.innerHTML='<div class="sticker-pack-info">'+esc(pack.title)+' · 12 стикеров · '+(pack.access==='free'?'Бесплатно':stickerTab==='music'?'Открыт':'Vibe+')+'</div>';
+  $('#stickerGrid').innerHTML=pack.items.map((emoji,i)=>'<button class="stickerbtn'+(access?'':' locked')+'" data-st="'+esc(emoji)+'" data-pack="'+stickerTab+'" title="'+esc(pack.title)+'">'+emoji+'</button>').join('');
+  $$('#stickerGrid [data-st]').forEach(el=>el.onclick=()=>handleStickerClick(el.dataset.st,el.dataset.pack));
+  const unlock=$('#unlockStickerPackBtn');if(unlock)unlock.onclick=unlockMusicPack;
 }
-async function unlockSticker(e){
-  if(!sb||!currentUser)return;
-  if((currentUser.balance||0)<50){toast('Нужно 50 Vibes');return;}
-  if(!confirm('Открыть '+e+' навсегда за 50 Vibes?'))return;
-  const nb=(currentUser.balance||0)-50,list=[...ownedStickers,e];
-  try{await sb.from('profiles').update({balance_vibes:nb}).eq('id',currentUser.id);}catch(er){}
-  try{await sb.from('profiles').update({owned_stickers:list}).eq('id',currentUser.id);}catch(er){}
-  try{localStorage.setItem('vibe_stickers_'+currentUser.email,JSON.stringify(list));}catch(er){}
-  currentUser.balance=nb;ownedStickers=new Set(list);updateWalletBtn();renderStickerPanel();toast('Стикер '+e+' открыт!');
-}
-function handleStickerClick(s){const isExcl=STICKERS_EXCL.includes(s),owned=ownedStickers.has(s);const canUse=!isExcl||st.sub||(currentUser&&currentUser.plus)||owned;if(!canUse){unlockSticker(s);return;}sendSticker(s);closeSheet('stickerSheet');}
+async function unlockMusicPack(){if(!sb||!currentUser)return;const price=100;if(stickerPackOwned('music'))return;if(!confirm('Открыть весь набор «Музыка и Драйв» за 100 Vibes?'))return;try{await debitVibes(price);const list=[...ownedStickers,'pack:music'];const {error}=await sb.from('profiles').update({owned_stickers:list}).eq('id',currentUser.id);if(error)throw error;ownedStickers=new Set(list);try{localStorage.setItem('vibe_stickers_'+currentUser.email,JSON.stringify(list));}catch(e){}renderStickerPanel();toast('🎵 Набор «Музыка и Драйв» открыт!');}catch(e){toast('Не удалось открыть набор: '+e.message);}}
+async function unlockSticker(e){toast('Этот набор открывается целиком');}
+function handleStickerClick(s,packId=stickerTab){if(!stickerPackAccess(packId)){if(packId==='music'){unlockMusicPack();return;}toast('Доступно только с подпиской Vibe+');return;}sendSticker(s);closeSheet('stickerSheet');}
 
 async function saveMsgPrice(){
   if(!sb||!currentUser)return;
@@ -1617,9 +1655,8 @@ function renderProfileUI(p){
   const gifts=parseGifts(p.gifts);
   const dn=p.username?'@'+p.username:(email||'').split('@')[0];
   const avCls='av'+(p.active_frame?' '+frameClass(p.active_frame):'');
-  const mergeCounts={};
-  gifts.forEach(it=>{if(it&&it.id&&!isGoldItem(it)&&!it.secret_box){const id=String(it.id);mergeCounts[id]=(mergeCounts[id]||0)+(Number(it.count)||1);}});
-  const mergeGroups=Object.keys(mergeCounts).filter(id=>mergeCounts[id]>=3);
+  const mergeGroups=[];
+  gifts.forEach((it,idx)=>{if(it&&it.id&&!isGoldItem(it)&&(it.count||1)>=3)mergeGroups.push(idx);});
   let h='<div style="display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:14px">';
   h+='<div class="'+avCls+'" style="width:72px;height:72px;border-radius:22px;font-size:22px;background:'+gradFor(p.username||email)+'">'+esc(avFor(email,p.username))+'</div>';
   h+='<b style="font-size:17px;font-weight:800">'+esc(dn)+'</b>';
@@ -1628,21 +1665,23 @@ function renderProfileUI(p){
   if(isMe)h+='<button id="editUsernameBtn" style="margin-top:8px;background:var(--card2);border:0;color:var(--acc2);font-size:11px;font-weight:700;padding:8px 14px;border-radius:11px;cursor:pointer">✏️ Изменить @username</button>';
   h+='</div>';
   h+='<h3 style="font-size:15px;font-weight:800;margin-top:6px">🎁 Витрина подарков</h3>';
-  if(isMe&&mergeGroups.length>0){mergeGroups.forEach(id=>{const base=GIFTS.find(x=>x.id===id);h+='<button data-mergeid="'+esc(id)+'" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);border:0;color:#fff;font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:0 6px 20px rgba(251,191,36,.5);animation:goldpulse 2s infinite">✨ Объединить '+(base?esc(base.title):esc(id))+' ×3 в Золотой значок</button>';});}
+  if(isMe&&mergeGroups.length>0){mergeGroups.forEach(idx=>{const it=gifts[idx],base=GIFTS.find(x=>x.id===it.id);h+='<button data-mergeidx="'+idx+'" style="width:100%;margin-top:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);border:0;color:#fff;font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:0 6px 20px rgba(251,191,36,.5);animation:goldpulse 2s infinite">✨ Объединить '+(base?esc(base.title):esc(it.id))+' ×3 в Золотой значок</button>';});}
   if(!gifts.length){h+='<p style="font-size:12.5px;color:var(--mut);margin-top:6px">Пока нет подарков</p>';}
-  else{h+='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">';gifts.forEach((it,idx)=>{if(!it||!it.id)return;const isGold=isGoldItem(it),hiddenBox=!!it.secret_box,bid=baseGiftId(it),base=GIFTS.find(x=>x.id===bid);const icon=hiddenBox?'🎁':(isGold?'👑':(base?base.icon:'🎁')),title=hiddenBox?'Тайная коробка':(isGold?'Золотой '+(base?base.title:'подарок'):(base?base.title:it.id));const g=hiddenBox?'linear-gradient(135deg,#312e81,#7c3aed,#a855f7)':(isGold?'linear-gradient(135deg,#fbbf24,#f59e0b)':(base?base.g:'linear-gradient(135deg,#7c3aed,#a855f7)'));const cnt=it.count||1,level=(isGold||hiddenBox)?1:Math.max(1,Math.min(5,Number(it.level||it.lvl||1)));const lvlClasses=(isGold||hiddenBox)?'':Array.from({length:Math.max(0,level-1)},(_,i)=>'gift-lvl-'+(i+2)).join(' ');h+='<div class="pitem '+lvlClasses+(isGold?' goldbadge':'')+'" data-pgift="'+esc(hiddenBox?'secret-box':bid)+'" data-isgold="'+(isGold?'1':'0')+'" data-secret-box="'+(hiddenBox?'1':'0')+'" style="background:'+g+';border-radius:14px;padding:10px 6px;text-align:center;color:#fff;cursor:pointer">'+(level===5&&!isGold&&!hiddenBox?'<span class="gift-max-crown">👑 MAX</span>':'')+'<span class="gift-level-icon">'+icon+'</span><div style="font-size:10px;font-weight:800;margin-top:5px;line-height:1.2">'+esc(title)+'</div><div style="font-size:10px;opacity:.9;margin-top:3px">'+(hiddenBox?'Открой в чате':('Lvl '+level+(level===5?' · MAX':'')+' · ×'+cnt))+'</div>'+(isMe&&!isGold&&!hiddenBox?(level<5?'<div class="gift-level-actions"><button type="button" data-gift-upgrade="'+idx+'">⬆ Улучшить · 50 Vibes</button></div>':'<div class="gift-level-actions"><button type="button" disabled>👑 MAX</button></div>'):'')+'</div>';});h+='</div>';}
+  else{h+='<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px">';gifts.forEach((it,idx)=>{if(!it||!it.id)return;const isGold=isGoldItem(it),bid=baseGiftId(it),base=GIFTS.find(x=>x.id===bid);const icon=isGold?'👑':(base?base.icon:'🎁'),title=isGold?'Золотой '+(base?base.title:'подарок'):(base?base.title:it.id);const g=isGold?'linear-gradient(135deg,#fbbf24,#f59e0b)':(base?base.g:'linear-gradient(135deg,#7c3aed,#a855f7)');const cnt=it.count||1,level=Math.max(1,Math.min(5,Number(it.level)||1));h+='<div class="pitem gift-lvl-'+level+(isGold?' goldbadge':'')+'" data-pgift="'+esc(bid)+'" data-pgift-idx="'+idx+'" data-isgold="'+(isGold?'1':'0')+'" style="background:'+g+';border-radius:14px;padding:10px 6px;text-align:center;color:#fff;cursor:pointer">'+(level===5?'<span class="gift-max-crown">👑 MAX</span>':'')+'<div class="gift-level-icon" style="font-size:26px;line-height:1">'+icon+'</div><div style="font-size:10px;font-weight:800;margin-top:4px;line-height:1.2">'+esc(title)+'</div><div style="font-size:9px;opacity:.9;margin-top:2px">Lvl '+level+(level===5?' · MAX':'')+' · ×'+cnt+'</div>'+(it.serial?'<div style="font-size:8px;margin-top:3px">'+esc(it.serial)+'</div>':'')+'</div>';});h+='</div>';}
   if(isMe){const curPrice=+(p.msg_price||0);h+='<h3 style="font-size:15px;font-weight:800;margin-top:18px">💎 Платные входящие</h3>';h+='<p style="font-size:11.5px;color:var(--mut);margin-top:4px">Защита от спама. 0 = бесплатно. Комиссия 20%.</p>';h+='<div style="display:flex;gap:8px;margin-top:10px;align-items:center"><input class="newinp" id="msgPriceInput" type="number" min="0" max="100000" value="'+curPrice+'" placeholder="0" style="margin:0;flex:1"><button id="msgPriceSaveBtn" class="actbtn" style="width:auto;padding:14px 18px;margin:0">Сохранить</button></div>';h+='<div style="font-size:10.5px;color:var(--mut);margin-top:6px">Ты получаешь 80% от цены на earned_vibes</div>';}
   $('#profileContent').innerHTML=h;
-  $$('#profileContent [data-pgift]').forEach(el=>el.addEventListener('click',e=>{if(e.target.closest('[data-mergeidx]'))return;const isGold=el.dataset.isgold==='1',bid=el.dataset.pgift;if(el.dataset.secretBox==='1')return;if(isGold){tone([523.25,659.25,783.99,1046.5,1318.5]);return;}const base=GIFTS.find(x=>x.id===bid);if(base)tone(base.notes);}));
-  $$('#profileContent [data-gift-upgrade]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();upgradeProfileGift(email,+el.dataset.giftUpgrade);}));
-  $$('#profileContent [data-mergeid]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();mergeGifts(email,el.dataset.mergeid);}));
+  $$('#profileContent [data-pgift]').forEach(el=>el.addEventListener('click',e=>{const idx=Number(el.dataset.pgiftIdx);const item=gifts[idx];if(!item)return;openGiftDetail(email,item,idx,isMe);}));
+  $$('#profileContent [data-mergeidx]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();mergeGifts(email,gifts[+el.dataset.mergeidx].id);}));
   const eub=$('#editUsernameBtn');if(eub)eub.onclick=()=>{closeSheet('profileSheet');openUsernameSheet();};
   const mpsb=$('#msgPriceSaveBtn');if(mpsb)mpsb.onclick=saveMsgPrice;
 }
+function openGiftDetail(email,item,index,isMe){selectedGiftDetail={email,item,index,isMe};const base=GIFTS.find(x=>x.id===baseGiftId(item)),level=Math.max(1,Math.min(5,Number(item.level)||1)),gold=isGoldItem(item);const icon=gold?'👑':(base?base.icon:'🎁'),title=gold?'Золотой '+(base?base.title:'подарок'):(base?base.title:item.id);const bg=base?base.g:'linear-gradient(135deg,#7c3aed,#a855f7)';$('#giftDetailContent').innerHTML='<h3>🎁 Подарок в коллекции</h3><div class="shop-preview pitem gift-lvl-'+level+'" style="background:'+(level===5?'linear-gradient(125deg,#4c1d95,#a855f7,#f0abfc,#b45309,#fde047,#7c3aed)':bg)+';position:relative">'+(level===5?'<span class="gift-max-crown">👑 MAX</span>':'')+'<div class="big gift-level-icon">'+icon+'</div><b>'+esc(title)+'</b><small>Уровень '+level+(level===5?' · MAX':'')+'</small>'+(item.serial?'<small>'+esc(item.serial)+'</small>':'')+'</div>'+(item.greeting?'<p style="text-align:center;margin-top:10px">«'+esc(item.greeting)+'»</p>':'')+(isMe&&!gold?(level<5?'<button class="actbtn" id="upgradeGiftBtn" style="margin-top:12px">⬆ Улучшить до Lvl '+(level+1)+' · 50 Vibes</button>':'<button class="actbtn" disabled style="margin-top:12px;opacity:.7">👑 Максимальный уровень</button>'):'')+'<button class="shop-open-btn" id="giftDetailClose" style="margin-top:8px">Закрыть</button>';
+  $('#giftDetailClose').onclick=()=>closeSheet('giftDetailSheet');const up=$('#upgradeGiftBtn');if(up)up.onclick=upgradeSelectedGift;openSheet('giftDetailSheet');}
+async function upgradeSelectedGift(){const ctx=selectedGiftDetail;if(!ctx||!ctx.isMe||!sb||!currentUser)return;const level=Math.max(1,Math.min(5,Number(ctx.item.level)||1));if(level>=5){toast('Подарок уже MAX');return;}let debited=false;try{await debitVibes(50);debited=true;const {data,error}=await sb.from('profiles').select('gifts').eq('email',ctx.email).maybeSingle();if(error)throw error;if(!data)throw new Error('Профиль не найден');const arr=parseGifts(data.gifts).slice(),it=arr[ctx.index];if(!it||it.id!==ctx.item.id)throw new Error('Подарок изменился, обнови профиль');const actual=Math.max(1,Number(it.level)||1);if(actual>=5)throw new Error('Уже достигнут MAX');it.level=actual+1;const {error:ue}=await sb.from('profiles').update({gifts:arr}).eq('email',ctx.email);if(ue)throw ue;ctx.item=it;toast('✨ Теперь Lvl '+it.level+'!');closeSheet('giftDetailSheet');openProfile(ctx.email);}catch(e){if(debited){await sb.from('profiles').update({balance_vibes:(currentUser.balance||0)+50}).eq('id',currentUser.id);currentUser.balance+=50;updateWalletBtn();}toast('Не удалось улучшить: '+e.message);}}
 async function mergeGifts(email,baseId){
   if(!sb)return;const base=GIFTS.find(x=>x.id===baseId);
   if(!confirm('Объединить 3 «'+(base?base.title:baseId)+'» в Золотой значок?'))return;
-  try{const {data,error}=await sb.from('profiles').select('gifts').eq('email',email).maybeSingle();if(error||!data){toast('Ошибка загрузки');return;}let arr=parseGifts(data.gifts).slice(),left=3;for(let i=0;i<arr.length&&left>0;i++){const it=arr[i];if(!it||it.id!==baseId||isGoldItem(it)||it.secret_box)continue;const have=Math.max(1,Number(it.count)||1),take=Math.min(have,left);it.count=have-take;left-=take;}if(left>0){toast('Недостаточно подарков');return;}arr=arr.filter(it=>it&&((Number(it.count)||1)>0));const gi=arr.findIndex(x=>x&&x.id===baseId&&isGoldItem(x));if(gi>=0)arr[gi].count=(arr[gi].count||1)+1;else arr.push({id:baseId,isGold:true,count:1});const {error:e2}=await sb.from('profiles').update({gifts:arr}).eq('email',email);if(e2){toast('Ошибка: '+e2.message);return;}tone([523.25,659.25,783.99,1046.5,1318.5]);toast('✨ Золотой значок получен!');openProfile(email);}catch(e){toast('Ошибка');}
+  try{const {data,error}=await sb.from('profiles').select('gifts').eq('email',email).maybeSingle();if(error||!data){toast('Ошибка загрузки');return;}let arr=parseGifts(data.gifts).slice();const idx=arr.findIndex(x=>x&&x.id===baseId&&!isGoldItem(x));if(idx<0||(arr[idx].count||1)<3){toast('Недостаточно подарков');return;}arr[idx].count-=3;if(arr[idx].count<=0)arr.splice(idx,1);const gi=arr.findIndex(x=>x&&x.id===baseId&&isGoldItem(x));if(gi>=0)arr[gi].count=(arr[gi].count||1)+1;else arr.push({id:baseId,isGold:true,count:1});const {error:e2}=await sb.from('profiles').update({gifts:arr}).eq('email',email);if(e2){toast('Ошибка: '+e2.message);return;}tone([523.25,659.25,783.99,1046.5,1318.5]);toast('✨ Золотой значок получен!');openProfile(email);}catch(e){toast('Ошибка');}
 }
 function compressImg(file,cb){const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const mw=800;let w=img.width,h=img.height;if(w>mw){h=Math.round(h*mw/w);w=mw;}const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);cb(cv.toDataURL('image/jpeg',0.72));};img.onerror=()=>cb(null);img.src=rd.result;};rd.onerror=()=>cb(null);rd.readAsDataURL(file);}
 function openSheet(id){
@@ -1730,11 +1769,11 @@ $('#saveUsernameBtn').addEventListener('click',saveUsername);
 $('#usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter')saveUsername();});
 $('#plusBtn').addEventListener('click',()=>{renderTariffs();openSheet('vibeSheet');});
 $('#walletBtn').addEventListener('click',()=>{renderWallet();openSheet('walletSheet');});
-$('#giftShopMenuBtn').addEventListener('click',openGiftShop);
-$('#giftShopWalletBtn').addEventListener('click',openGiftShop);
-$('#giftShopCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-store-gift]');if(!b)return;selectedStoreGiftId=b.dataset.storeGift;const g=GIFTS.find(x=>x.id===selectedStoreGiftId);if(g)tone(g.notes);renderGiftShop();});
-$('#giftOrder').addEventListener('click',e=>{const b=e.target.closest('[data-gift-mode]');if(!b)return;storeGiftMode=b.dataset.giftMode;renderGiftShop();});
-$('#giftPurchaseBtn').addEventListener('click',purchaseStoreGift);
+$('#giftShopMenuBtn').addEventListener('click',()=>openGiftShop('gifts'));
+$('#giftShopWalletBtn').addEventListener('click',()=>openGiftShop('gifts'));
+$('#giftShopTabs').addEventListener('click',e=>{const b=e.target.closest('[data-shop-tab]');if(!b)return;giftShopTab=b.dataset.shopTab;renderGiftShop();});
+$$('#giftBuySheet [data-recipient-mode]').forEach(b=>b.addEventListener('click',()=>setGiftRecipientMode(b.dataset.recipientMode)));
+$('#giftBuyConfirm').addEventListener('click',confirmGiftPurchase);
 $('#withdrawOpenBtn').addEventListener('click',openWithdrawSheet);
 $('#withdrawSubmitBtn').addEventListener('click',submitWithdrawal);
 $('#withdrawMethod').addEventListener('change',e=>{$('#withdrawDetails').placeholder=e.target.value==='sbp'?'Номер телефона для СБП':'Номер банковской карты';$('#withdrawDetails').inputMode=e.target.value==='sbp'?'tel':'numeric';});
@@ -1766,7 +1805,6 @@ $('#duelMoves').addEventListener('click',e=>{const b=e.target.closest('[data-mov
 $('#msgInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
 $('#msgInput').addEventListener('input',syncInput);
 $('#aiBtn').addEventListener('click',()=>{if(!st.chat||!currentUser)return;if(st.chat.isAI){st.chat.msgs.push({me:1,content:'✨ Спросить ИИ',msg_type:'text',t2:now()});renderMsgs();setTimeout(()=>{st.chat.msgs.push({me:0,ai:true,content:aiReply(''),msg_type:'text',t2:now()});renderMsgs();renderList();},700);}else toast('ИИ только в системном чате');});
-$('#giftBtn').addEventListener('click',()=>{renderGifts();openSheet('giftSheet');});
 $('#bgBtn').addEventListener('click',()=>{renderBgs();openSheet('bgSheet');});
 $('#streakBtn').addEventListener('click',openStreakSheet);
 $('#pollBtn').addEventListener('click',()=>{if(!st.chat)return;pollOpts=['',''];$('#pollQ').value='';renderPollOpts();openSheet('pollSheet');});
