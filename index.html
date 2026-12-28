@@ -476,6 +476,32 @@ input,button{touch-action:manipulation}
 #withdrawSheet .sheetIn{padding-bottom:max(26px,env(safe-area-inset-bottom))}
 #withdrawSheet .newinp{box-sizing:border-box;min-width:0}
 
+
+/* One-view toggle lives in the composer, not in the attachment popup. */
+.burn-switch{display:flex;align-items:center;gap:5px;flex:0 0 auto;padding:0 5px;color:#9ca3af;font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none}
+.burn-switch input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.burn-switch .burn-track{width:34px;height:20px;border-radius:20px;background:#34343d;border:1px solid #555560;position:relative;transition:.2s;flex:0 0 auto}
+.burn-switch .burn-track:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#c4c4cc;transition:.2s;box-shadow:0 1px 3px #0008}
+.burn-switch input:checked+.burn-track{background:#f97316;border-color:#fb923c;box-shadow:0 0 12px #f9731666}
+.burn-switch input:checked+.burn-track:after{transform:translateX(14px);background:#fff}
+.burn-switch input:checked~.burn-fire{color:#fb923c;text-shadow:0 0 10px #f97316}
+.burn-fire{font-size:14px;transition:.2s}
+/* Full-screen video-circle recording stage. */
+#recbar.recbar.video{position:fixed;inset:0;width:100vw;height:100dvh;box-sizing:border-box;z-index:200;background:rgba(0,0,0,.8);border:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px calc(24px + env(safe-area-inset-bottom));flex-wrap:nowrap}
+#recbar.recbar.video.show{display:flex}
+#recbar.recbar.video .vprevwrap{order:0;flex:0 0 260px;width:260px;height:260px;margin:0}
+#recbar.recbar.video .vprev{width:260px;height:260px;flex:0 0 260px;border-radius:50%;border:4px solid transparent;background:linear-gradient(#09070f,#09070f) padding-box,conic-gradient(from 0deg,#a78bfa,#ec4899,#22d3ee,#f97316,#a78bfa) border-box;box-shadow:0 0 0 2px #a78bfa55,0 0 34px #7c3aed88;animation:recNeon 2s linear infinite}
+#recbar.recbar.video .vprev video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);border-radius:50%}
+#recbar.recbar.video .rtime{order:1;font-size:16px}
+#recbar.recbar.video .rdot{order:1}
+#recbar.recbar.video .rwave{display:none}
+#recbar.recbar.video .rbtn{order:2;min-width:132px;height:46px;font-size:14px}
+#recbar.recbar.video .rbtn.ghost{background:#27272a;color:#fff}
+#recbar.recbar.video .rbtn.send{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+#aiSheet .sheetIn,#channelSheet .sheetIn{border-radius:24px 24px 0 0}
+#aiAnswer{white-space:pre-wrap;line-height:1.5;background:#1b1b25;border:1px solid #343044;border-radius:14px;padding:12px;margin-top:10px;max-height:38vh;overflow:auto;font-size:13px;color:#eee;display:none}
+@media(max-width:380px){#recbar.recbar.video .vprevwrap,#recbar.recbar.video .vprev{width:260px;height:260px;flex-basis:260px}}
+
 </style>
 </head>
 <body>
@@ -495,7 +521,7 @@ input,button{touch-action:manipulation}
     <div class="hdr">
       <div class="brand">Vibe</div>
       <div class="hdrBtns">
-        <button class="home-new" id="newBtnHeader" type="button" onclick="document.getElementById('newBtn').click()">+ Новый чат</button>
+        <button class="home-new" id="newBtnHeader" type="button" onclick="document.getElementById('newBtn').click()">+ Новый чат</button><button class="home-new" id="createChannelHeader" type="button">📣 Создать канал</button>
         <details class="profile-menu">
           <summary class="profile-trigger" aria-label="Меню профиля"><span class="profile-glyph">V</span></summary>
           <div class="profile-popover">
@@ -546,9 +572,9 @@ input,button{touch-action:manipulation}
           <button class="ibtn" id="duelBtn">🎮 Дуэль на Vibes</button>
           <button class="ibtn" id="stickerBtn">Стикеры</button>
           <button class="ibtn ai" id="aiBtn">ИИ-помощник</button>
-          <div class="burnbar"><label><input type="checkbox" id="burnToggle"> На 1 просмотр</label></div>
         </div>
       </details>
+      <label class="burn-switch" for="burnToggle" title="Медиа на один просмотр"><input type="checkbox" id="burnToggle"><span class="burn-track"></span><span class="burn-fire">🔥</span></label>
       <input id="msgInput" placeholder="Сообщение...">
       <button class="ibtn" id="mic" aria-label="Записать голосовое"><span class="svg-icon icon-mic"></span></button>
       <button class="ibtn send" id="sendBtn" aria-label="Отправить"><span class="svg-icon icon-send"></span></button>
@@ -564,7 +590,9 @@ input,button{touch-action:manipulation}
     <input type="file" id="fileInput" accept="image/*" hidden>
   </div>
   <div class="sheet" id="giftSheet"><div class="sheetIn"><div class="grab"></div><h3>Звуковые капсулы</h3><p>Коллекционные подарки за Vibes</p><div class="gifts" id="gifts"></div></div></div>
-  <div class="sheet" id="newSheet"><div class="sheetIn"><div class="grab"></div><h3>Новый чат</h3><p>Введи @username или Email друга</p><input class="newinp" id="newName" placeholder="@maksim или друг@mail.ru"><div class="rowBtns"><button class="c1" id="createChatBtn">Найти</button><button class="c2" id="createChanBtn">Канал</button></div></div></div>
+  <div class="sheet" id="newSheet"><div class="sheetIn"><div class="grab"></div><h3>Новый чат</h3><p>Найди пользователя по @username</p><input class="newinp" id="newName" placeholder="@maksim"><div class="rowBtns"><button class="c1" id="createChatBtn">Найти</button></div></div></div>
+  <div class="sheet" id="channelSheet"><div class="sheetIn"><div class="grab"></div><h3>📣 Создать канал</h3><p>Придумай название своего канала</p><input class="newinp" id="channelName" placeholder="Название канала" maxlength="48"><button class="actbtn" id="createChannelBtn" style="margin-top:10px">Создать канал</button></div></div>
+  <div class="sheet" id="aiSheet"><div class="sheetIn"><div class="grab"></div><h3>✨ Vibe AI Помощник</h3><p>Задай вопрос — помощник подготовит ответ.</p><textarea class="newinp" id="aiPrompt" rows="3" placeholder="Напиши свой вопрос..." style="width:100%;resize:vertical;padding:12px"></textarea><button class="actbtn" id="aiAskBtn" style="margin-top:10px">Спросить</button><div id="aiAnswer"></div><button class="actbtn" id="aiInsertBtn" style="margin-top:10px;display:none;background:#27272a;color:#ddd" type="button">Вставить в сообщение</button></div></div>
   <div class="sheet" id="usernameSheet"><div class="sheetIn"><div class="grab"></div><h3 id="usernameTitle">Придумай свой @username</h3><p>Друзья смогут находить тебя по нику</p><input class="newinp" id="usernameInput" placeholder="maksim" maxlength="32"><div class="hint">3–32 символа: a-z, 0-9, _</div><button class="actbtn" id="saveUsernameBtn" style="margin-top:10px">Сохранить</button></div></div>
   <div class="sheet" id="vibeSheet"><div class="sheetIn"><div class="grab"></div><h3>Подписка Vibe+</h3><p>Выбери тариф</p><div class="tariffs" id="tariffs"></div><div class="benefits"><div>✨ Встроенный ИИ-помощник</div><div>🚫 Отключение рекламы</div><div>📂 Безлимитные папки</div><div>🎁 Эксклюзивные капсулы</div><div>🎨 Свой фон чата</div></div><button class="actbtn" id="actBtn">Активировать демо-подписку</button></div></div>
   <div class="sheet" id="bgSheet"><div class="sheetIn"><div class="grab"></div><h3>Фон чата</h3><div class="bgs" id="bgs"></div><button class="actbtn" id="bgGalleryBtn" style="margin-top:14px">🖼️ Своё фото из галереи</button><button class="actbtn" id="bgResetBtn" style="margin-top:8px;background:var(--card2);color:var(--mut);box-shadow:inset 0 0 0 1.5px #3b2d63">Сбросить фон</button></div></div>
@@ -1641,10 +1669,10 @@ async function saveUsername(){
 async function findFriend(){
   if(!currentUser)return;
   const raw=($('#newName').value||'').trim().toLowerCase();
-  if(!raw){toast('Введи @username или Email');return;}
+  if(!raw){toast('Введи @username');return;}
   if(!sb){toast('Supabase не подключён');return;}
-  const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw);let found=null;
-  try{if(isEmail){const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame,msg_price').eq('email',raw).maybeSingle();found=data;}else{const u=raw.replace(/^@+/,'');if(!u){toast('Введи @username или Email');return;}const {data}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame,msg_price').eq('username',u).maybeSingle();found=data;}}catch(e){toast('Ошибка поиска');return;}
+  const u=raw.replace(/^@+/,'');if(!/^[a-z0-9_]{3,32}$/.test(u)){toast('Ищи по @username: 3–32 символа');return;}let found=null;
+  try{const {data,error}=await sb.from('profiles').select('email,username,is_verified,is_plus,active_frame,msg_price').ilike('username',u).maybeSingle();if(error)throw error;found=data;}catch(e){toast('Ошибка поиска');return;}
   if(!found||!found.email){toast('Пользователь не найден');return;}
   const te=(found.email||'').toLowerCase();
   if(te===myEmail()){toast('Нельзя создать чат с собой');return;}
@@ -1653,7 +1681,7 @@ async function findFriend(){
   else{if(found.username&&!chat.username){chat.username=found.username;chat.name='@'+found.username;chat.av=avFor(te,found.username);chat.g=gradFor(found.username);}chat.verified=!!found.is_verified;chat.plus=!!found.is_plus;chat.frame=found.active_frame||null;chat.msg_price=+(found.msg_price||0);}
   closeSheet('newSheet');renderList();openChat(chat);toast('Чат открыт');
 }
-function createChannel(){const name=($('#newName').value||'').trim();if(!name){toast('Введи название');return;}const chat={id:'ch'+Date.now(),name,isChannel:true,cat:'Каналы',av:name.slice(0,2).toUpperCase(),g:rnd(GRADS),msgs:[{me:0,content:'Канал создан',msg_type:'text',t2:now()}]};st.chats.push(chat);closeSheet('newSheet');renderList();openChat(chat);toast('Канал создан 📣');}
+function createChannel(){const name=($('#channelName').value||'').trim();if(!name){toast('Введи название канала');return;}const chat={id:'ch'+Date.now(),name,isChannel:true,cat:'Каналы',av:name.slice(0,2).toUpperCase(),g:rnd(GRADS),msgs:[{me:0,content:'Канал создан',msg_type:'text',t2:now()}]};st.chats.push(chat);closeSheet('channelSheet');$('#channelName').value='';renderList();openChat(chat);toast('Канал создан 📣');}
 function mimeFor(v){const T=v?['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm','video/mp4']:['audio/webm;codecs=opus','audio/webm','audio/mp4'];for(const t of T){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(t))return t;}catch(e){}}return '';}
 const rec={active:false,mode:'voice',recorder:null,chunks:[],start:0,timer:null,stream:null};
 async function startRec(mode){
@@ -1698,14 +1726,14 @@ $$('#walletSheet [data-amt]').forEach(b=>b.onclick=async()=>{if(!currentUser||!s
 $('#actBtn').addEventListener('click',async()=>{st.sub=true;if(currentUser)currentUser.plus=true;try{if(sb&&currentUser)await sb.from('profiles').update({is_plus:true}).eq('id',currentUser.id);}catch(e){};$('#plusBtn').textContent='Vibe+ ✓';closeSheet('vibeSheet');toast('Демо-подписка активирована');updateUsernameButton();renderList();});
 $('#newBtn').addEventListener('click',openNewChat);
 $('#createChatBtn').addEventListener('click',findFriend);
-$('#createChanBtn').addEventListener('click',createChannel);
+$('#createChannelHeader').addEventListener('click',()=>{ $('#channelName').value=''; openSheet('channelSheet'); setTimeout(()=>$('#channelName').focus(),220); });
+$('#createChannelBtn').addEventListener('click',createChannel);
+$('#channelName').addEventListener('keydown',e=>{if(e.key==='Enter')createChannel();});
 $('#newName').addEventListener('keydown',e=>{if(e.key==='Enter')findFriend();});
 $('#search').addEventListener('input',e=>{st.q=e.target.value;renderList();});
 $('#tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;if(t.dataset.hiddenMode){hiddenMode=false;renderTabs();renderList();return;}hiddenMode=false;st.tab=t.dataset.t;renderTabs();renderList();});
 $('#hiddenFolderBtn').addEventListener('click',openHiddenFolder);
 $('#hideChatBtn').addEventListener('click',toggleHiddenChat);
-$('#burnToggle').addEventListener('click',e=>e.stopPropagation());
-$('.attach-pop .burnbar').addEventListener('click',e=>e.stopPropagation());
 $('#burnToggle').addEventListener('change',e=>{burnEnabled=!!e.target.checked;if(burnEnabled&&currentUser&&currentUser.plus!==true&&currentUser.free_burn_date===localDateStr()){burnEnabled=false;e.target.checked=false;renderTariffs();openSheet('vibeSheet');}});
 $('#back').addEventListener('click',()=>{stopRec(false);$('#chatView').classList.remove('open');renderList();});
 $('#audioCallBtn').addEventListener('click',()=>startCall('audio'));
@@ -1722,7 +1750,10 @@ $('#duelConfirmBtn').addEventListener('click',confirmDuel);
 $('#duelMoves').addEventListener('click',e=>{const b=e.target.closest('[data-move]');if(!b)return;duelSelectedMove=b.dataset.move;$$('#duelMoves [data-move]').forEach(x=>x.classList.toggle('selected',x===b));});
 $('#msgInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
 $('#msgInput').addEventListener('input',syncInput);
-$('#aiBtn').addEventListener('click',()=>{if(!st.chat||!currentUser)return;if(st.chat.isAI){st.chat.msgs.push({me:1,content:'✨ Спросить ИИ',msg_type:'text',t2:now()});renderMsgs();setTimeout(()=>{st.chat.msgs.push({me:0,ai:true,content:aiReply(''),msg_type:'text',t2:now()});renderMsgs();renderList();},700);}else toast('ИИ только в системном чате');});
+$('#aiBtn').addEventListener('click',()=>{if(!st.chat||!currentUser)return;$('#aiPrompt').value='';$('#aiAnswer').style.display='none';$('#aiAnswer').textContent='';$('#aiInsertBtn').style.display='none';$('#aiAskBtn').disabled=false;$('#aiAskBtn').textContent='Спросить';openSheet('aiSheet');setTimeout(()=>$('#aiPrompt').focus(),220);});
+let vibeAiAnswer='';
+$('#aiAskBtn').addEventListener('click',async()=>{const prompt=($('#aiPrompt').value||'').trim();if(!prompt){toast('Напиши вопрос');return;}const btn=$('#aiAskBtn');btn.disabled=true;btn.textContent='Думаю…';$('#aiAnswer').style.display='block';$('#aiAnswer').textContent='⏳ Vibe AI готовит ответ…';$('#aiInsertBtn').style.display='none';try{const response=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt));if(!response.ok)throw new Error('HTTP '+response.status);const answer=(await response.text()).trim();if(!answer)throw new Error('Пустой ответ');vibeAiAnswer=answer;$('#aiAnswer').textContent=answer;$('#aiInsertBtn').style.display='block';}catch(err){$('#aiAnswer').textContent='Не удалось получить ответ. Попробуй ещё раз.';toast('Ошибка Vibe AI');}finally{btn.disabled=false;btn.textContent='Спросить';}});
+$('#aiInsertBtn').addEventListener('click',()=>{if(!vibeAiAnswer||!st.chat)return;$('#msgInput').value=vibeAiAnswer;syncInput();closeSheet('aiSheet');$('#msgInput').focus();toast('Ответ вставлен в сообщение');});
 $('#giftBtn').addEventListener('click',()=>{renderGifts();openSheet('giftSheet');});
 $('#bgBtn').addEventListener('click',()=>{renderBgs();openSheet('bgSheet');});
 $('#streakBtn').addEventListener('click',openStreakSheet);
