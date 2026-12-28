@@ -454,7 +454,7 @@ input,button{touch-action:manipulation}
 .profile-trigger:focus,.profile-trigger:focus-visible{outline:none!important;box-shadow:none!important}
 .transactions-history{display:flex;flex-direction:column;gap:7px;margin-top:8px}.tx-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 11px;border-radius:12px;background:#1b1b25;border:1px solid #302a3d;font-size:12px}.tx-row small{display:block;color:var(--mut);margin-top:3px}.tx-row b{white-space:nowrap}.tx-row .plus{color:#86efac}.tx-row .minus{color:#fca5a5}
 #voiceModeBtn{touch-action:none;user-select:none;-webkit-user-select:none}#voiceModeBtn.record-mode{background:rgba(124,58,237,.22);box-shadow:0 0 0 1px #7c3aed}
-.profile-trigger img,.profile-self img{width:42px!important;height:42px!important;min-width:42px!important;display:block;object-fit:cover;border-radius:50%!important}
+.profile-trigger img,.profile-trigger .profile-glyph img,.profile-self img{width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;display:block;object-fit:cover;border-radius:50%!important;padding:0!important;overflow:hidden}
 .profile-self{width:48px!important;height:48px!important;border-radius:14px!important;overflow:hidden}
 .gift .gi,.gift-orb{width:72px;height:72px;font-size:0;padding:4px;box-sizing:border-box}
 .gift .gi svg,.gift-orb svg{width:64px;height:64px;display:block;filter:drop-shadow(0 4px 5px #0008)}
@@ -643,10 +643,10 @@ input,button{touch-action:manipulation}
     <div class="grab"></div>
     <h3>Кошелёк Vibes</h3>
     <div class="balances" style="grid-template-columns:1fr"><div class="bal"><span>Единый баланс</span><b id="balAvail">0</b><small>💎 Vibes</small></div></div>
-    <button id="withdrawOpenBtn" class="withdraw-open" type="button" style="display:none!important">₽ Вывести в рубли</button>
+    <button id="withdrawOpenBtn" class="withdraw-open" type="button">₽ Вывести Vibes в рубли</button>
     <button id="walletGiftShopBtn" style="width:100%;margin:12px 0 0;background:rgba(124,58,237,.16);border:0;color:#c4b5fd;font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:inset 0 0 0 1.5px #5b3b8c">🎁 Магазин и Кейсы</button>
     <button id="marketBtn" style="width:100%;margin:12px 0 0;background:var(--card2);border:0;color:var(--acc2);font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:inset 0 0 0 1.5px #3b2d63">🏷️ Биржа ников</button>
-    <p class="hint" style="margin-top:8px">Заявки на вывод доступны верифицированным авторам от 1 000 Vibes</p>
+    <p class="hint" style="margin-top:8px">Выводится только подтверждённый withdrawable-баланс. Минимум 1 000 Vibes.</p>
     <h3 style="margin-top:16px;font-size:15px">Пополнить</h3>
     <div class="topups"><button data-amt="50">+50 Vibes 💎<small>99 ₽</small></button><button data-amt="150">+150 Vibes 💎<small>269 ₽</small></button><button data-amt="500">+500 Vibes 💎<small>849 ₽</small></button><button data-amt="1500">+1500 Vibes 💎<small>2 390 ₽</small></button></div>
     <h3 style="margin-top:16px;font-size:15px">История операций</h3><div id="transactionsHistory" class="transactions-history"><p class="hint">Операций пока нет</p></div>
@@ -655,17 +655,17 @@ input,button{touch-action:manipulation}
   </div></div>
   <div class="sheet" id="withdrawSheet"><div class="sheetIn">
     <div class="grab"></div><h3>₽ Вывод Vibes в рубли</h3>
-    <p>Курс конвертации: <b style="color:var(--gold)">1 Vibe = 1 ₽</b></p>
-    <div class="withdraw-rules">Минимальная заявка — <b>1 000 Vibes</b>. После отправки действует защитный холд <b>14 дней</b>. Вывод доступен верифицированным авторам (is_verified = true), достигшим 18 лет или имеющим статус самозанятого. Указывай реквизиты, оформленные на себя.</div>
+    <p>Курс конвертации: <b style="color:var(--gold)">1 Vibe = 0,60 ₽</b></p>
+    <div class="withdraw-rules">Минимальная заявка — <b>1 000 Vibes</b>. Защитный холд — <b>14 дней</b>. Вывод доступен только при <b>is_verified = true</b> и подтверждении 18+ либо статуса самозанятого. К выплате — <b>1 Vibe = 0,60 ₽</b>. После проверки заявки перевод выполняется в течение <b>1–5 рабочих дней</b>. Указывай реквизиты, оформленные на себя.</div>
     <div id="withdrawEligibility"></div>
     <div id="withdrawForm" style="display:none">
-      <label class="hint" for="withdrawAmount" style="display:block;text-align:left;margin:10px 0 5px">Сумма вывода, Vibes (1:1 к рублю)</label>
+      <label class="hint" for="withdrawAmount" style="display:block;text-align:left;margin:10px 0 5px">Сумма вывода, Vibes (1 Vibe = 0,60 ₽)</label>
       <input class="newinp" id="withdrawAmount" type="number" min="1000" step="1" inputmode="numeric" placeholder="Например, 1000" style="margin:0 0 10px">
       <label class="hint" for="withdrawMethod" style="display:block;text-align:left;margin:4px 0 5px">Способ выплаты</label>
       <select class="newinp" id="withdrawMethod" style="margin:0 0 10px"><option value="sbp">СБП — номер телефона</option><option value="card">Банковская карта</option></select>
       <input class="newinp" id="withdrawDetails" type="text" autocomplete="off" placeholder="Номер телефона для СБП" style="margin:0 0 8px">
       <label class="withdraw-check"><input type="checkbox" id="withdrawAdult"> <span>Подтверждаю, что мне исполнилось 18 лет или я зарегистрирован(а) как самозанятый(ая).</span></label>
-      <label class="withdraw-check"><input type="checkbox" id="withdrawAgree"> <span>Согласен(на) с условиями вывода, курсом 1 Vibe = 1 ₽ и защитным холдом 14 дней. Подтверждаю корректность реквизитов.</span></label>
+      <label class="withdraw-check"><input type="checkbox" id="withdrawAgree"> <span>Согласен(на) с условиями вывода, курсом 1 Vibe = 0,60 ₽ и защитным холдом 14 дней. Подтверждаю корректность реквизитов.</span></label>
       <button class="actbtn" id="withdrawSubmitBtn" type="button" style="margin-top:6px">Отправить заявку</button>
     </div>
     <h3 style="font-size:15px;margin-top:20px">История заявок</h3>
@@ -913,10 +913,10 @@ async function sendMedia(blob,msgType,label,ext,transcript=""){
 async function doLogin(){authErr('');if(!sb){authErr('Supabase не подключён');return;}const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';if(!email){authErr('Введи Email');return;}if(!pass){authErr('Введи пароль');return;}try{const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error){authErr(error.message);return;}if(data&&data.user)await onAuth(data.user);}catch(e){authErr((e&&e.message)||'Ошибка входа');}}
 async function doSignup(){authErr('');if(!sb){authErr('Supabase не подключён');return;}const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';if(!email){authErr('Введи Email');return;}if(pass.length<6){authErr('Пароль минимум 6 символов');return;}try{const {data,error}=await sb.auth.signUp({email,password:pass});if(error){authErr(error.message);return;}if(data&&data.session&&data.user){await onAuth(data.user);}else if(data&&data.user){authErr('Аккаунт создан. Подтверди Email и войди.');}else{authErr('Не удалось создать');}}catch(e){authErr((e&&e.message)||'Ошибка');}}
 async function onAuth(user){
-  currentUser=Object.assign({},user,{email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false,balance:0,earned:0,owned:[],active_frame:null,avatar_url:null,msg_price:0});
+  currentUser=Object.assign({},user,{email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false,balance:0,earned:0,withdrawable:0,owned:[],active_frame:null,avatar_url:null,msg_price:0});
   ownedStickers=new Set();
   try{await sb.from('profiles').upsert({id:user.id,email:currentUser.email});}catch(e){}
-  try{const {data}=await sb.from('profiles').select('username,avatar_url,is_verified,is_plus,balance_vibes,earned_vibes,active_frame,owned_frames,msg_price,secret_pin,hidden_chats,free_burn_date').eq('email',currentUser.email).maybeSingle();if(data){if(data.username)currentUser.username=String(data.username).toLowerCase();currentUser.avatar_url=data.avatar_url||null;if(data.is_plus){st.sub=true;currentUser.plus=true;}currentUser.verified=!!data.is_verified;currentUser.balance=+(data.balance_vibes||0);currentUser.earned=+(data.earned_vibes||0);currentUser.owned=Array.isArray(data.owned_frames)?data.owned_frames:[];currentUser.active_frame=data.active_frame||null;currentUser.msg_price=+(data.msg_price||0);currentUser.secret_pin=data.secret_pin||null;currentUser.hiddenChats=Array.isArray(data.hidden_chats)?data.hidden_chats:[];currentUser.free_burn_date=data.free_burn_date||null;}}catch(e){}
+  try{const {data}=await sb.from('profiles').select('username,avatar_url,is_verified,is_plus,balance_vibes,earned_vibes,withdrawable_vibes,active_frame,owned_frames,msg_price,secret_pin,hidden_chats,free_burn_date').eq('email',currentUser.email).maybeSingle();if(data){if(data.username)currentUser.username=String(data.username).toLowerCase();currentUser.avatar_url=data.avatar_url||null;if(data.is_plus){st.sub=true;currentUser.plus=true;}currentUser.verified=!!data.is_verified;currentUser.balance=+(data.balance_vibes||0);currentUser.earned=+(data.earned_vibes||0);currentUser.withdrawable=Math.max(0,Number(data.withdrawable_vibes)||0);currentUser.owned=Array.isArray(data.owned_frames)?data.owned_frames:[];currentUser.active_frame=data.active_frame||null;currentUser.msg_price=+(data.msg_price||0);currentUser.secret_pin=data.secret_pin||null;currentUser.hiddenChats=Array.isArray(data.hidden_chats)?data.hidden_chats:[];currentUser.free_burn_date=data.free_burn_date||null;}}catch(e){}
   try{const ls=JSON.parse(localStorage.getItem('vibe_stickers_'+currentUser.email)||'[]');if(Array.isArray(ls))ls.forEach(x=>ownedStickers.add(x));}catch(e){}
   try{const {data:sd}=await sb.from('profiles').select('owned_stickers').eq('email',currentUser.email).maybeSingle();if(sd&&Array.isArray(sd.owned_stickers))sd.owned_stickers.forEach(x=>ownedStickers.add(x));}catch(e){}
   initState();await loadChats();await loadStreaksForChats();subscribeRealtime();startMessagePolling();subscribeStories();subscribeSelfProfile();await loadStories();
@@ -936,7 +936,7 @@ function subscribeSelfProfile(){
           if(lost){toast('⚠️ Ваш @ник продан! Придумайте новый');setTimeout(()=>openUsernameSheet(),500);}
         }
         if(p.balance_vibes!==undefined)currentUser.balance=+p.balance_vibes;
-        if(p.earned_vibes!==undefined)currentUser.earned=+p.earned_vibes;
+        if(p.earned_vibes!==undefined)currentUser.earned=+p.earned_vibes;if(p.withdrawable_vibes!==undefined)currentUser.withdrawable=Math.max(0,Number(p.withdrawable_vibes)||0);
         if(p.avatar_url!==undefined)currentUser.avatar_url=p.avatar_url||null;
         if(p.active_frame!==undefined)currentUser.active_frame=p.active_frame||null;
         renderMyAv();renderList();if(st.chat&&st.chat.email===currentUser.email)setAv($('#chAv'),{av:avFor(currentUser.email,currentUser.username),avatar_url:currentUser.avatar_url,g:gradFor(currentUser.username||currentUser.email),frame:currentUser.active_frame});
@@ -1549,16 +1549,16 @@ async function loadWithdrawHistory(){
 }
 function openWithdrawSheet(){
   if(!currentUser)return;
-  const earned=Math.max(0,Math.floor(Number(currentUser.earned)||0)),verified=currentUser.verified===true,missing=Math.max(0,1000-earned);
+  const earned=Math.max(0,Math.floor(Number(currentUser.withdrawable)||0)),verified=currentUser.verified===true,missing=Math.max(0,1000-earned);
   const elig=$('#withdrawEligibility'),form=$('#withdrawForm');
   $('#withdrawAmount').value='';$('#withdrawDetails').value='';$('#withdrawAdult').checked=false;$('#withdrawAgree').checked=false;
-  if(verified&&earned>=1000){elig.innerHTML='<div class="withdraw-status ok">✓ Условия по балансу и верификации выполнены. Доступно для вывода: <b>'+earned.toLocaleString('ru-RU')+' Vibes</b>.</div>';form.style.display='block';$('#withdrawAmount').max=String(earned);}
-  else{let h='';if(!verified)h+='<div class="withdraw-status">⚠️ Вывод доступен только верифицированным авторам. Сейчас статус is_verified не подтверждён.</div>';if(earned<1000)h+='<div class="withdraw-status">💎 На балансе заработано <b>'+earned.toLocaleString('ru-RU')+' Vibes</b>. До минимального порога осталось накопить <b>'+missing.toLocaleString('ru-RU')+' Vibes</b>.</div>';h+='<label class="withdraw-check"><input type="checkbox" id="withdrawAgreeBlocked"> <span>Я ознакомился(ась) с условиями: курс 1 Vibe = 1 ₽, минимум 1 000 Vibes, холд 14 дней, требование 18+ или самозанятости.</span></label>';elig.innerHTML=h;form.style.display='none';}
+  if(verified&&earned>=1000){elig.innerHTML='<div class="withdraw-status ok">✓ Доступный к выводу подтверждённый баланс: <b>'+earned.toLocaleString('ru-RU')+' Vibes</b> · <b>'+(earned*0.6).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽</b>.</div>';form.style.display='block';$('#withdrawAmount').max=String(earned);}
+  else{let h='';if(!verified)h+='<div class="withdraw-status">⚠️ Вывод доступен только верифицированным авторам. Сейчас статус is_verified не подтверждён.</div>';if(earned<1000)h+='<div class="withdraw-status">💎 Доступно к выводу <b>'+earned.toLocaleString('ru-RU')+' Vibes</b>. До минимального порога осталось накопить <b>'+missing.toLocaleString('ru-RU')+' Vibes</b>.</div>';h+='<label class="withdraw-check"><input type="checkbox" id="withdrawAgreeBlocked"> <span>Я ознакомился(ась) с условиями: курс 0,60 ₽ за Vibe, минимум 1 000 Vibes, холд 14 дней, требование 18+ или самозанятости, курс 0,60 ₽ за Vibe.</span></label>';elig.innerHTML=h;form.style.display='none';}
   openSheet('withdrawSheet');loadWithdrawHistory();
 }
 async function submitWithdrawal(){
   if(!sb||!currentUser)return;
-  const earned=Math.max(0,Math.floor(Number(currentUser.earned)||0));
+  const earned=Math.max(0,Math.floor(Number(currentUser.withdrawable)||0));
   if(currentUser.verified!==true){toast('Нужна подтверждённая верификация автора');return;}
   if(earned<1000){toast('До минимального порога не хватает '+(1000-earned)+' Vibes');return;}
   const amount=Number($('#withdrawAmount').value),method=$('#withdrawMethod').value,details=$('#withdrawDetails').value.trim();
@@ -1574,8 +1574,8 @@ async function submitWithdrawal(){
     const {data,error}=await sb.rpc('vibe_request_withdrawal',{p_amount_vibes:amount,p_card_details:cardDetails,p_agree:true,p_adult_or_self_employed:true});
     if(error)throw error;
     const payload=Array.isArray(data)?data[0]:data;if(payload&&payload.error)throw new Error(payload.error);
-    const {data:profile}=await sb.from('profiles').select('earned_vibes').eq('id',currentUser.id).maybeSingle();if(profile){currentUser.earned=Number(profile.earned_vibes)||0;}else{currentUser.earned=Math.max(0,earned-amount);}
-    renderWallet();const newEarn=currentUser.earned||0;$('#withdrawEligibility').innerHTML='<div class="withdraw-status ok">✓ Заявка отправлена. Сумма '+amount.toLocaleString('ru-RU')+' ₽ поставлена на обработку с защитным холдом 14 дней.</div>';
+    const {data:profile,error:profileError}=await sb.from('profiles').select('withdrawable_vibes').eq('id',currentUser.id).maybeSingle();if(profileError)throw profileError;if(profile)currentUser.withdrawable=Math.max(0,Number(profile.withdrawable_vibes)||0);
+    renderWallet();$('#withdrawEligibility').innerHTML='<div class="withdraw-status ok">✓ Заявка отправлена на проверку. Сумма '+amount.toLocaleString('ru-RU')+' Vibes ('+(amount*0.6).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽). Защитный холд — 14 дней; после проверки выплата занимает 1–5 рабочих дней.</div>'; 
     $('#withdrawForm').style.display='none';await loadWithdrawHistory();toast('Заявка на вывод отправлена');
   }catch(e){toast('Не удалось отправить заявку: '+(e.message||'ошибка'));}
   finally{btn.disabled=false;btn.textContent='Отправить заявку';}
@@ -1634,7 +1634,7 @@ function auctionRemaining(ends){const ms=new Date(ends).getTime()-Date.now();if(
 async function settleExpiredAuctions(lots){for(const l of (lots||[])){if(l.is_auction&&l.ends_at&&new Date(l.ends_at).getTime()<=Date.now()){try{await sb.rpc('vibe_settle_username_auction',{p_lot_id:String(l.id),p_force:false});}catch(e){}}}}
 async function loadMarket(){
   if(!sb||!currentUser)return;const box=$('#marketContent');box.innerHTML='<div style="text-align:center;padding:30px 20px;color:var(--mut);font-size:13px">Загрузка...</div>';let lots=[];
-  try{const {data,error}=await sb.from('usernames_market').select('*').eq('is_sold',false).order('price',{ascending:true});if(error)throw error;lots=data||[];await settleExpiredAuctions(lots);const {data:fresh}=await sb.from('usernames_market').select('*').eq('is_sold',false).order('price',{ascending:true});lots=fresh||[];const {data:meProfile}=await sb.from('profiles').select('username,balance_vibes,earned_vibes').eq('id',currentUser.id).maybeSingle();if(meProfile){currentUser.username=meProfile.username||null;currentUser.balance=+(meProfile.balance_vibes||0);currentUser.earned=+(meProfile.earned_vibes||0);updateWalletBtn();updateUsernameButton();renderMyAv();}}catch(e){console.warn('Market load:',e);}
+  try{const {data,error}=await sb.from('usernames_market').select('*').eq('is_sold',false).order('price',{ascending:true});if(error)throw error;lots=data||[];await settleExpiredAuctions(lots);const {data:fresh}=await sb.from('usernames_market').select('*').eq('is_sold',false).order('price',{ascending:true});lots=fresh||[];const {data:meProfile}=await sb.from('profiles').select('username,balance_vibes,earned_vibes,withdrawable_vibes').eq('id',currentUser.id).maybeSingle();if(meProfile){currentUser.username=meProfile.username||null;currentUser.balance=+(meProfile.balance_vibes||0);currentUser.earned=+(meProfile.earned_vibes||0);currentUser.withdrawable=Math.max(0,Number(meProfile.withdrawable_vibes)||0);updateWalletBtn();updateUsernameButton();renderMyAv();}}catch(e){console.warn('Market load:',e);}
   let h='<h3>🏷️ Биржа @ников</h3><p>Покупайте и продавайте редкие ники</p><div style="margin-top:14px;padding:14px;background:var(--card2);border-radius:14px"><b style="font-size:13px">Выставить свой @ник</b>';
   if(currentUser.username){const myLot=lots.find(l=>l.username===currentUser.username&&(l.seller_email||'').toLowerCase()===myEmail());if(myLot){h+='<div style="margin-top:10px;font-size:12px;color:var(--mut)">@'+esc(currentUser.username)+' уже выставлен за '+myLot.price+' Vibes</div>';if(!(myLot.is_auction&&myLot.highest_bidder))h+='<button data-cancel="'+esc(myLot.id)+'" class="mkbtn cancel" style="width:100%;margin-top:10px;padding:11px">Снять с продажи</button>';if(myLot.is_auction&&myLot.highest_bidder)h+='<button data-finish-auction="'+esc(myLot.id)+'" class="mkbtn bid" style="width:100%;margin-top:7px;padding:11px">Завершить аукцион</button>';}else{
     h+='<div style="margin-top:10px;font-size:13px;font-weight:700">@'+esc(currentUser.username)+'</div><div style="display:flex;gap:8px;margin-top:10px;align-items:center"><input class="newinp" id="marketPriceInput" type="number" min="1" max="100000" placeholder="Стартовая цена" style="margin:0;flex:1;min-width:0"></div><div style="display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><label style="font-size:12px;color:var(--mut)"><input type="radio" name="marketMode" value="sale" checked> Обычная продажа</label><label style="font-size:12px;color:var(--mut)"><input type="radio" name="marketMode" value="auction"> Аукцион на 24 часа</label></div><button id="marketListBtn" class="actbtn" style="margin-top:10px">Выставить @ник</button>';
@@ -1655,7 +1655,7 @@ async function listMyUsername(){
   try{await sb.from('usernames_market').delete().eq('username',currentUser.username);const row={username:currentUser.username,price,seller_email:myEmail(),is_sold:false,is_auction:mode==='auction',ends_at:mode==='auction'?new Date(Date.now()+24*60*60*1000).toISOString():null,highest_bidder:null,highest_bid:price};const {error}=await sb.from('usernames_market').insert([row]);if(error)throw error;toast(mode==='auction'?'Аукцион @'+currentUser.username+' запущен на 24 часа':'@'+currentUser.username+' выставлен за '+price+' Vibes');await loadMarket();}catch(e){toast('Ошибка: '+e.message);}
 }
 async function bidUsername(id){if(!sb)return;try{const {data,error}=await sb.rpc('vibe_place_username_bid',{p_lot_id:String(id)});if(error)throw error;const payload=Array.isArray(data)?data[0]:data;if(payload&&payload.new_bid)toast('Ставка '+payload.new_bid+' Vibes принята');else toast('Ставка принята');await loadMarket();if(currentUser){const {data:p}=await sb.from('profiles').select('balance_vibes').eq('id',currentUser.id).maybeSingle();if(p){currentUser.balance=+p.balance_vibes;updateWalletBtn();}}}catch(e){toast('Ставка не принята: '+e.message);}}
-async function finishUsernameAuction(id){if(!sb)return;try{const {error}=await sb.rpc('vibe_settle_username_auction',{p_lot_id:String(id),p_force:true});if(error)throw error;const {data:p}=await sb.from('profiles').select('username,balance_vibes,earned_vibes').eq('id',currentUser.id).maybeSingle();if(p){currentUser.username=p.username;currentUser.balance=+p.balance_vibes;currentUser.earned=+p.earned_vibes;updateWalletBtn();updateUsernameButton();renderMyAv();}toast('Аукцион завершён');await loadMarket();}catch(e){toast('Не удалось завершить: '+e.message);}}
+async function finishUsernameAuction(id){if(!sb)return;try{const {error}=await sb.rpc('vibe_settle_username_auction',{p_lot_id:String(id),p_force:true});if(error)throw error;const {data:p}=await sb.from('profiles').select('username,balance_vibes,earned_vibes,withdrawable_vibes').eq('id',currentUser.id).maybeSingle();if(p){currentUser.username=p.username;currentUser.balance=+p.balance_vibes;currentUser.earned=+p.earned_vibes;currentUser.withdrawable=Math.max(0,Number(p.withdrawable_vibes)||0);updateWalletBtn();updateUsernameButton();renderMyAv();}toast('Аукцион завершён');await loadMarket();}catch(e){toast('Не удалось завершить: '+e.message);}}
 async function buyUsername(id){
   if(!sb||!currentUser)return;
   try{
@@ -1666,7 +1666,7 @@ async function buyUsername(id){
     if(sellerEmail===myEmail()){toast('Это ваш лот');return;}
     const price=+lot.price;
     if((currentUser.balance||0)<price){toast('💎 Нужно '+price+' Vibes — пополни кошелёк');closeSheet('marketSheet');renderWallet();openSheet('walletSheet');return;}
-    const {data:sellerProfile}=await sb.from('profiles').select('username,balance_vibes').eq('email',sellerEmail).maybeSingle();
+    const {data:sellerProfile}=await sb.from('profiles').select('username,balance_vibes,withdrawable_vibes').eq('email',sellerEmail).maybeSingle();
     if(!sellerProfile||sellerProfile.username!==lot.username){
       toast('Лот устарел');await sb.from('usernames_market').delete().eq('id',id);await loadMarket();return;
     }
@@ -1682,11 +1682,13 @@ async function buyUsername(id){
       toast('Ошибка покупки: '+e2.message);return;
     }
     currentUser.balance=nb;currentUser.username=lot.username;await logTransaction(-price,'username_purchase','Покупка ника @'+lot.username);
-    // 3. Начисляем продавцу 90% на earned_vibes (10% комиссия платформы)
-    const earn=Math.floor(price*0.9);
+    // 3. Чистые Vibes от продажи: 85% продавцу на выводимый баланс, 15% — комиссия биржи.
+    const earn=Math.floor(price*0.85);
     const ne=+((sellerProfile.balance_vibes)||0)+earn;
-    await sb.from('profiles').update({balance_vibes:ne}).eq('email',sellerEmail);
-    await logTransaction(earn,'username_sale_income','Доход от продажи ника',sellerEmail);
+    const nw=+((sellerProfile.withdrawable_vibes)||0)+earn;
+    const {error:sellerCreditError}=await sb.from('profiles').update({balance_vibes:ne,withdrawable_vibes:nw}).eq('email',sellerEmail);
+    if(sellerCreditError)throw sellerCreditError;
+    await logTransaction(earn,'username_sale_income','85% чистыми от продажи ника (выводимый баланс)',sellerEmail);
     // 4. Удаляем проданный лот, чтобы ник можно было выставить заново
     await sb.from('usernames_market').delete().eq('id',id);
     updateWalletBtn();updateUsernameButton();renderMyAv();renderList();
