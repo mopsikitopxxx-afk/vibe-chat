@@ -710,9 +710,20 @@ window.__vibeWhisperPipeline = pipeline;
 (function(){
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const SUPA_URL='https://mlptoemsektljzwhjsjy.supabase.co';
-const SUPA_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
-let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){console.error(e);}
+// Auth buttons are handled in capture phase so unrelated UI initialization cannot disable Vibe ID.
+document.addEventListener('click',function(ev){
+  const btn=ev.target&&ev.target.closest?ev.target.closest('#loginBtn,#signupBtn'):null;
+  if(!btn)return;
+  ev.preventDefault();
+  ev.stopImmediatePropagation();
+  if(btn.id==='loginBtn')doLogin();
+  else doSignup();
+},true);
+
+const SUPABASE_URL='https://mlptoemsektljzwhjsjy.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
+const ADMIN_EMAIL='mopsikitopxxx@gmail.com';
+let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);}catch(e){console.error('Supabase init:',e);}
 const GRADS=['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#6366f1,#22d3ee)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#8b5cf6)','linear-gradient(135deg,#a855f7,#3b82f6)'];
 const BGS=[{name:'Неон',g:'linear-gradient(135deg,#1a103c,#2d1b69)'},{name:'Закат',g:'linear-gradient(135deg,#2e102f,#4c1d95)'},{name:'Сияние',g:'linear-gradient(135deg,#062c2b,#0f4c5c)'},{name:'Океан',g:'linear-gradient(135deg,#0b192c,#1e3a8a)'},{name:'Чёрный',g:'#09070f'}];
 const FRAMES=[{id:'neon',name:'Неоновый фиолет',price:50,cls:'f-neon',desc:'Фиолетовое свечение'},{id:'emerald',name:'Изумрудный импульс',price:100,cls:'f-emerald',desc:'Зелёно-бирюзовое кольцо'},{id:'gold',name:'Кибер-золото',price:250,cls:'f-gold',desc:'Золотой градиент'},{id:'flame',name:'Королевский пламень',price:500,cls:'f-flame',desc:'Двойное неоновое кольцо'}];
@@ -910,10 +921,66 @@ async function sendMedia(blob,msgType,label,ext,transcript=""){
   }catch(e){c.msgs=c.msgs.filter(x=>x!==temp);URL.revokeObjectURL(localUrl);renderMsgs();toast('Ошибка: '+((e&&e.message)||'сеть'));}
 }
 
-async function doLogin(){authErr('');if(!sb){authErr('Supabase не подключён');return;}const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';if(!email){authErr('Введи Email');return;}if(!pass){authErr('Введи пароль');return;}try{const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error){authErr(error.message);return;}if(data&&data.user)await onAuth(data.user);}catch(e){authErr((e&&e.message)||'Ошибка входа');}}
-async function doSignup(){authErr('');if(!sb){authErr('Supabase не подключён');return;}const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';if(!email){authErr('Введи Email');return;}if(pass.length<6){authErr('Пароль минимум 6 символов');return;}try{const {data,error}=await sb.auth.signUp({email,password:pass});if(error){authErr(error.message);return;}if(data&&data.session&&data.user){await onAuth(data.user);}else if(data&&data.user){authErr('Аккаунт создан. Подтверди Email и войди.');}else{authErr('Не удалось создать');}}catch(e){authErr((e&&e.message)||'Ошибка');}}
+function setAuthLoading(buttonId,loading,label){
+  const button=$('#'+buttonId);
+  if(!button)return;
+  if(loading){
+    button.dataset.originalText=button.textContent;
+    button.textContent=label;
+    button.disabled=true;
+    button.setAttribute('aria-busy','true');
+  }else{
+    button.textContent=button.dataset.originalText|| (buttonId==='loginBtn'?'Войти':'Зарегистрироваться');
+    button.disabled=false;
+    button.removeAttribute('aria-busy');
+    delete button.dataset.originalText;
+  }
+}
+async function doLogin(){
+  const buttonId='loginBtn';
+  authErr('');
+  setAuthLoading(buttonId,true,'Вход...');
+  try{
+    if(!sb)throw new Error('Supabase не подключён. Проверьте загрузку SDK и ключи.');
+    const email=($('#authEmail').value||'').trim().toLowerCase();
+    const pass=$('#authPass').value||'';
+    if(!email)throw new Error('Введи Email');
+    if(!pass)throw new Error('Введи пароль');
+    const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error)throw error;
+    if(data&&data.user)await onAuth(data.user);
+    else throw new Error('Supabase не вернул пользователя после входа.');
+  }catch(e){
+    authErr((e&&e.message)||'Ошибка входа');
+    console.error('Vibe ID login:',e);
+  }finally{
+    setAuthLoading(buttonId,false);
+  }
+}
+async function doSignup(){
+  const buttonId='signupBtn';
+  authErr('');
+  setAuthLoading(buttonId,true,'Регистрация...');
+  try{
+    if(!sb)throw new Error('Supabase не подключён. Проверьте загрузку SDK и ключи.');
+    const email=($('#authEmail').value||'').trim().toLowerCase();
+    const pass=$('#authPass').value||'';
+    if(!email)throw new Error('Введи Email');
+    if(pass.length<6)throw new Error('Пароль минимум 6 символов');
+    const {data,error}=await sb.auth.signUp({email,password:pass});
+    if(error)throw error;
+    if(data&&data.session&&data.user)await onAuth(data.user);
+    else if(data&&data.user)authErr('Аккаунт создан. Подтверди Email и войди.');
+    else throw new Error('Не удалось создать аккаунт: Supabase не вернул пользователя.');
+  }catch(e){
+    authErr((e&&e.message)||'Ошибка регистрации');
+    console.error('Vibe ID signup:',e);
+  }finally{
+    setAuthLoading(buttonId,false);
+  }
+}
 async function onAuth(user){
-  currentUser=Object.assign({},user,{email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false,balance:0,earned:0,withdrawable:0,owned:[],active_frame:null,avatar_url:null,msg_price:0});
+  currentUser=Object.assign({},user,{email:user.email.trim().toLowerCase(),isAdmin:user.email.trim().toLowerCase()===ADMIN_EMAIL,username:null,plus:false,verified:false,balance:0,earned:0,withdrawable:0,owned:[],active_frame:null,avatar_url:null,msg_price:0});
   ownedStickers=new Set();
   try{await sb.from('profiles').upsert({id:user.id,email:currentUser.email});}catch(e){}
   try{const {data}=await sb.from('profiles').select('username,avatar_url,is_verified,is_plus,balance_vibes,earned_vibes,withdrawable_vibes,active_frame,owned_frames,msg_price,secret_pin,hidden_chats,free_burn_date').eq('email',currentUser.email).maybeSingle();if(data){if(data.username)currentUser.username=String(data.username).toLowerCase();currentUser.avatar_url=data.avatar_url||null;if(data.is_plus){st.sub=true;currentUser.plus=true;}currentUser.verified=!!data.is_verified;currentUser.balance=+(data.balance_vibes||0);currentUser.earned=+(data.earned_vibes||0);currentUser.withdrawable=Math.max(0,Number(data.withdrawable_vibes)||0);currentUser.owned=Array.isArray(data.owned_frames)?data.owned_frames:[];currentUser.active_frame=data.active_frame||null;currentUser.msg_price=+(data.msg_price||0);currentUser.secret_pin=data.secret_pin||null;currentUser.hiddenChats=Array.isArray(data.hidden_chats)?data.hidden_chats:[];currentUser.free_burn_date=data.free_burn_date||null;}}catch(e){}
