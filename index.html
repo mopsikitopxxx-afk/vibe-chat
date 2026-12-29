@@ -637,13 +637,13 @@ input,button{touch-action:manipulation}
   <div class="sheet" id="channelSheet"><div class="sheetIn"><div class="grab"></div><h3>📣 Создать канал</h3><p>Придумай название своего канала</p><input class="newinp" id="channelName" placeholder="Название канала" maxlength="48"><button class="actbtn" id="createChannelBtn" style="margin-top:10px">Создать канал</button></div></div>
   <div class="sheet" id="aiSheet"><div class="sheetIn"><div class="grab"></div><h3>✨ Vibe AI Помощник</h3><p>Задай вопрос — помощник подготовит ответ.</p><textarea class="newinp" id="aiPrompt" rows="3" placeholder="Напиши свой вопрос..." style="width:100%;resize:vertical;padding:12px"></textarea><button class="actbtn" id="aiAskBtn" style="margin-top:10px">Спросить</button><div id="aiAnswer"></div><button class="actbtn" id="aiInsertBtn" style="margin-top:10px;display:none;background:#27272a;color:#ddd" type="button">Вставить в сообщение</button></div></div>
   <div class="sheet" id="usernameSheet"><div class="sheetIn"><div class="grab"></div><h3 id="usernameTitle">Придумай свой @username</h3><p>Друзья смогут находить тебя по нику</p><div id="avatarEditPreview" style="width:76px;height:76px;border-radius:50%;overflow:hidden;margin:0 auto 10px;background:var(--card2);display:grid;place-items:center;font-size:22px;font-weight:800"></div><button class="actbtn" id="uploadAvatarBtn" type="button" style="margin:0 0 12px;background:var(--card2);color:var(--acc2);box-shadow:inset 0 0 0 1px #3b2d63">📷 Загрузить аватарку</button><input class="newinp" id="usernameInput" placeholder="maksim" maxlength="32"><div class="hint">3–32 символа: a-z, 0-9, _</div><button class="actbtn" id="saveUsernameBtn" style="margin-top:10px">Сохранить</button></div></div>
-  <div class="sheet" id="vibeSheet"><div class="sheetIn"><div class="grab"></div><h3>Подписка Vibe+</h3><p>Выбери тариф</p><div class="tariffs" id="tariffs"></div><div class="benefits"><div>✨ Встроенный ИИ-помощник</div><div>🚫 Отключение рекламы</div><div>📂 Безлимитные папки</div><div>🎁 Эксклюзивные капсулы</div><div>🎨 Свой фон чата</div></div><button class="actbtn" id="actBtn">Оплатить выбранный тариф</button></div></div>
+  <div class="sheet" id="vibeSheet"><div class="sheetIn"><div class="grab"></div><h3>Подписка Vibe+</h3><p>Выбери тариф</p><div class="tariffs" id="tariffs"></div><div class="benefits"><div>🎙️ Расшифровка голосовых и кружков (А -&gt; Т)</div><div>🔥 Безлимит на сгорающие фото и кружки</div><div>✨ Встроенный ИИ-помощник без лимитов</div><div>🎁 Эксклюзивные стикерпаки Драйв и Элита</div><div>🎨 Свой фон чата и восстановление стриков</div></div><button class="actbtn" id="actBtn">Оплатить выбранный тариф</button></div></div>
   <div class="sheet" id="bgSheet"><div class="sheetIn"><div class="grab"></div><h3>Фон чата</h3><div class="bgs" id="bgs"></div><button class="actbtn" id="bgGalleryBtn" style="margin-top:14px">🖼️ Своё фото из галереи</button><button class="actbtn" id="bgResetBtn" style="margin-top:8px;background:var(--card2);color:var(--mut);box-shadow:inset 0 0 0 1.5px #3b2d63">Сбросить фон</button></div></div>
   <div class="sheet" id="walletSheet"><div class="sheetIn">
     <div class="grab"></div>
     <h3>Кошелёк Vibes</h3>
     <div class="balances" style="grid-template-columns:1fr"><div class="bal"><span>Единый баланс</span><b id="balAvail">0</b><small>💎 Vibes</small></div></div>
-    <button id="withdrawOpenBtn" class="withdraw-open" type="button" style="display:none!important">₽ Вывести в рубли</button>
+    <button id="withdrawOpenBtn" class="withdraw-open" type="button">₽ Вывести в рубли</button>
     <button id="walletGiftShopBtn" style="width:100%;margin:12px 0 0;background:rgba(124,58,237,.16);border:0;color:#c4b5fd;font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:inset 0 0 0 1.5px #5b3b8c">🎁 Магазин и Кейсы</button>
     <button id="marketBtn" style="width:100%;margin:12px 0 0;background:var(--card2);border:0;color:var(--acc2);font-weight:800;font-size:13px;padding:13px;border-radius:14px;cursor:pointer;box-shadow:inset 0 0 0 1.5px #3b2d63">🏷️ Биржа ников</button>
     <p class="hint" style="margin-top:8px">Заявки на вывод доступны верифицированным авторам от 1 000 Vibes</p>
@@ -655,17 +655,17 @@ input,button{touch-action:manipulation}
   </div></div>
   <div class="sheet" id="withdrawSheet"><div class="sheetIn">
     <div class="grab"></div><h3>₽ Вывод Vibes в рубли</h3>
-    <p>Курс конвертации: <b style="color:var(--gold)">1 Vibe = 1 ₽</b></p>
-    <div class="withdraw-rules">Минимальная заявка — <b>1 000 Vibes</b>. После отправки действует защитный холд <b>14 дней</b>. Вывод доступен верифицированным авторам (is_verified = true), достигшим 18 лет или имеющим статус самозанятого. Указывай реквизиты, оформленные на себя.</div>
+    <p>Курс конвертации: <b style="color:var(--gold)">1 Vibe = 0,60 ₽</b></p>
+    <div class="withdraw-rules">Минимальная заявка — <b>1 000 Vibes</b>. После отправки действует защитный холд <b>14 дней</b>. Вывод доступен верифицированным авторам (is_verified = true), достигшим 18 лет или имеющим статус самозанятого. Указывай реквизиты, оформленные на себя. Перевод осуществляется в течение нескольких рабочих дней (1–5 рабочих дней) после проверки заявки.</div>
     <div id="withdrawEligibility"></div>
     <div id="withdrawForm" style="display:none">
-      <label class="hint" for="withdrawAmount" style="display:block;text-align:left;margin:10px 0 5px">Сумма вывода, Vibes (1:1 к рублю)</label>
+      <label class="hint" for="withdrawAmount" style="display:block;text-align:left;margin:10px 0 5px">Сумма вывода, Vibes (1 Vibe = 0,60 ₽)</label>
       <input class="newinp" id="withdrawAmount" type="number" min="1000" step="1" inputmode="numeric" placeholder="Например, 1000" style="margin:0 0 10px">
       <label class="hint" for="withdrawMethod" style="display:block;text-align:left;margin:4px 0 5px">Способ выплаты</label>
       <select class="newinp" id="withdrawMethod" style="margin:0 0 10px"><option value="sbp">СБП — номер телефона</option><option value="card">Банковская карта</option></select>
       <input class="newinp" id="withdrawDetails" type="text" autocomplete="off" placeholder="Номер телефона для СБП" style="margin:0 0 8px">
       <label class="withdraw-check"><input type="checkbox" id="withdrawAdult"> <span>Подтверждаю, что мне исполнилось 18 лет или я зарегистрирован(а) как самозанятый(ая).</span></label>
-      <label class="withdraw-check"><input type="checkbox" id="withdrawAgree"> <span>Согласен(на) с условиями вывода, курсом 1 Vibe = 1 ₽ и защитным холдом 14 дней. Подтверждаю корректность реквизитов.</span></label>
+      <label class="withdraw-check"><input type="checkbox" id="withdrawAgree"> <span>Согласен(на) с условиями вывода, курсом 1 Vibe = 0,60 ₽ и защитным холдом 14 дней. Подтверждаю корректность реквизитов.</span></label>
       <button class="actbtn" id="withdrawSubmitBtn" type="button" style="margin-top:6px">Отправить заявку</button>
     </div>
     <h3 style="font-size:15px;margin-top:20px">История заявок</h3>
@@ -919,10 +919,10 @@ async function sendMedia(blob,msgType,label,ext,transcript=""){
 async function doLogin(){authErr('');if(!sb){authErr('Supabase не подключён');return;}const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';if(!email){authErr('Введи Email');return;}if(!pass){authErr('Введи пароль');return;}try{const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error){authErr(error.message);return;}if(data&&data.user)await onAuth(data.user);}catch(e){authErr((e&&e.message)||'Ошибка входа');}}
 async function doSignup(){authErr('');if(!sb){authErr('Supabase не подключён');return;}const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';if(!email){authErr('Введи Email');return;}if(pass.length<6){authErr('Пароль минимум 6 символов');return;}try{const {data,error}=await sb.auth.signUp({email,password:pass});if(error){authErr(error.message);return;}if(data&&data.session&&data.user){await onAuth(data.user);}else if(data&&data.user){authErr('Аккаунт создан. Подтверди Email и войди.');}else{authErr('Не удалось создать');}}catch(e){authErr((e&&e.message)||'Ошибка');}}
 async function onAuth(user){
-  currentUser=Object.assign({},user,{email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false,balance:0,earned:0,owned:[],active_frame:null,avatar_url:null,msg_price:0});
+  currentUser=Object.assign({},user,{email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false,balance:0,earned:0,withdrawable:0,owned:[],active_frame:null,avatar_url:null,msg_price:0});
   ownedStickers=new Set();
   try{await sb.from('profiles').upsert({id:user.id,email:currentUser.email});}catch(e){}
-  try{const {data}=await sb.from('profiles').select('username,avatar_url,is_verified,is_plus,balance_vibes,earned_vibes,active_frame,owned_frames,msg_price,secret_pin,hidden_chats,free_burn_date').eq('email',currentUser.email).maybeSingle();if(data){if(data.username)currentUser.username=String(data.username).toLowerCase();currentUser.avatar_url=data.avatar_url||null;if(data.is_plus){st.sub=true;currentUser.plus=true;}currentUser.verified=!!data.is_verified;currentUser.balance=+(data.balance_vibes||0);currentUser.earned=+(data.earned_vibes||0);currentUser.owned=Array.isArray(data.owned_frames)?data.owned_frames:[];currentUser.active_frame=data.active_frame||null;currentUser.msg_price=+(data.msg_price||0);currentUser.secret_pin=data.secret_pin||null;currentUser.hiddenChats=Array.isArray(data.hidden_chats)?data.hidden_chats:[];currentUser.free_burn_date=data.free_burn_date||null;}}catch(e){}
+  try{const {data}=await sb.from('profiles').select('username,avatar_url,is_verified,is_plus,balance_vibes,earned_vibes,withdrawable_vibes,active_frame,owned_frames,msg_price,secret_pin,hidden_chats,free_burn_date').eq('email',currentUser.email).maybeSingle();if(data){if(data.username)currentUser.username=String(data.username).toLowerCase();currentUser.avatar_url=data.avatar_url||null;if(data.is_plus){st.sub=true;currentUser.plus=true;}currentUser.verified=!!data.is_verified;currentUser.balance=+(data.balance_vibes||0);currentUser.earned=+(data.earned_vibes||0);currentUser.withdrawable=+(data.withdrawable_vibes||0);currentUser.owned=Array.isArray(data.owned_frames)?data.owned_frames:[];currentUser.active_frame=data.active_frame||null;currentUser.msg_price=+(data.msg_price||0);currentUser.secret_pin=data.secret_pin||null;currentUser.hiddenChats=Array.isArray(data.hidden_chats)?data.hidden_chats:[];currentUser.free_burn_date=data.free_burn_date||null;}}catch(e){}
   try{const ls=JSON.parse(localStorage.getItem('vibe_stickers_'+currentUser.email)||'[]');if(Array.isArray(ls))ls.forEach(x=>ownedStickers.add(x));}catch(e){}
   try{const {data:sd}=await sb.from('profiles').select('owned_stickers').eq('email',currentUser.email).maybeSingle();if(sd&&Array.isArray(sd.owned_stickers))sd.owned_stickers.forEach(x=>ownedStickers.add(x));}catch(e){}
   initState();await loadChats();await loadStreaksForChats();subscribeRealtime();startMessagePolling();subscribeStories();subscribeSelfProfile();await loadStories();
@@ -943,6 +943,7 @@ function subscribeSelfProfile(){
         }
         if(p.balance_vibes!==undefined)currentUser.balance=+p.balance_vibes;
         if(p.earned_vibes!==undefined)currentUser.earned=+p.earned_vibes;
+        if(p.withdrawable_vibes!==undefined)currentUser.withdrawable=+p.withdrawable_vibes;
         if(p.avatar_url!==undefined)currentUser.avatar_url=p.avatar_url||null;
         if(p.active_frame!==undefined)currentUser.active_frame=p.active_frame||null;
         renderMyAv();renderList();if(st.chat&&st.chat.email===currentUser.email)setAv($('#chAv'),{av:avFor(currentUser.email,currentUser.username),avatar_url:currentUser.avatar_url,g:gradFor(currentUser.username||currentUser.email),frame:currentUser.active_frame});
@@ -1532,20 +1533,21 @@ async function loadWithdrawHistory(){
 }
 function openWithdrawSheet(){
   if(!currentUser)return;
-  const earned=Math.max(0,Math.floor(Number(currentUser.earned)||0)),verified=currentUser.verified===true,missing=Math.max(0,1000-earned);
+  const available=Math.max(0,Math.floor(Number(currentUser.withdrawable)||0)),verified=currentUser.verified===true,missing=Math.max(0,1000-available);
   const elig=$('#withdrawEligibility'),form=$('#withdrawForm');
   $('#withdrawAmount').value='';$('#withdrawDetails').value='';$('#withdrawAdult').checked=false;$('#withdrawAgree').checked=false;
-  if(verified&&earned>=1000){elig.innerHTML='<div class="withdraw-status ok">✓ Условия по балансу и верификации выполнены. Доступно для вывода: <b>'+earned.toLocaleString('ru-RU')+' Vibes</b>.</div>';form.style.display='block';$('#withdrawAmount').max=String(earned);}
-  else{let h='';if(!verified)h+='<div class="withdraw-status">⚠️ Вывод доступен только верифицированным авторам. Сейчас статус is_verified не подтверждён.</div>';if(earned<1000)h+='<div class="withdraw-status">💎 На балансе заработано <b>'+earned.toLocaleString('ru-RU')+' Vibes</b>. До минимального порога осталось накопить <b>'+missing.toLocaleString('ru-RU')+' Vibes</b>.</div>';h+='<label class="withdraw-check"><input type="checkbox" id="withdrawAgreeBlocked"> <span>Я ознакомился(ась) с условиями: курс 1 Vibe = 1 ₽, минимум 1 000 Vibes, холд 14 дней, требование 18+ или самозанятости.</span></label>';elig.innerHTML=h;form.style.display='none';}
+  if(verified&&available>=1000){elig.innerHTML='<div class="withdraw-status ok">✓ Условия по балансу и верификации выполнены. Доступно для вывода: <b>'+available.toLocaleString('ru-RU')+' Vibes</b> (до '+Math.floor(available*0.6).toLocaleString('ru-RU')+' ₽).</div>';form.style.display='block';$('#withdrawAmount').max=String(available);}
+  else{let h='';if(!verified)h+='<div class="withdraw-status">⚠️ Вывод доступен только верифицированным авторам. Сейчас статус is_verified не подтверждён.</div>';if(available<1000)h+='<div class="withdraw-status">💎 Доступно для вывода <b>'+available.toLocaleString('ru-RU')+' Vibes</b>. До минимального порога осталось накопить <b>'+missing.toLocaleString('ru-RU')+' Vibes</b>.</div>';h+='<label class="withdraw-check"><input type="checkbox" id="withdrawAgreeBlocked"> <span>Я ознакомился(ась) с условиями: курс 1 Vibe = 0,60 ₽, минимум 1 000 Vibes, холд 14 дней, требование 18+ или самозанятости.</span></label>';elig.innerHTML=h;form.style.display='none';}
   openSheet('withdrawSheet');loadWithdrawHistory();
 }
 async function submitWithdrawal(){
   if(!sb||!currentUser)return;
-  const earned=Math.max(0,Math.floor(Number(currentUser.earned)||0));
+  const available=Math.max(0,Math.floor(Number(currentUser.withdrawable)||0));
   if(currentUser.verified!==true){toast('Нужна подтверждённая верификация автора');return;}
-  if(earned<1000){toast('До минимального порога не хватает '+(1000-earned)+' Vibes');return;}
+  if(available<1000){toast('До минимального порога не хватает '+(1000-available)+' Vibes');return;}
   const amount=Number($('#withdrawAmount').value),method=$('#withdrawMethod').value,details=$('#withdrawDetails').value.trim();
-  if(!Number.isInteger(amount)||amount<1000||amount>earned){toast('Укажи сумму от 1 000 до '+earned+' Vibes');return;}
+  if(!Number.isInteger(amount)||amount<1000||amount>available){toast('Укажи сумму от 1 000 до '+available+' Vibes');return;}
+  const amountRub=Math.floor(amount*0.6);
   if(!details){toast('Укажи реквизиты для выплаты');return;}
   if(method==='sbp'&&!/^\+?[0-9 ()-]{10,20}$/.test(details)){toast('Проверь номер телефона для СБП');return;}
   if(method==='card'&&!/^[0-9 ]{13,23}$/.test(details)){toast('Проверь номер банковской карты');return;}
@@ -1554,11 +1556,14 @@ async function submitWithdrawal(){
   const btn=$('#withdrawSubmitBtn');btn.disabled=true;btn.textContent='Отправка…';
   try{
     const cardDetails=(method==='sbp'?'СБП: ':'Карта: ')+details;
-    const {data,error}=await sb.rpc('vibe_request_withdrawal',{p_amount_vibes:amount,p_card_details:cardDetails,p_agree:true,p_adult_or_self_employed:true});
+    // The server RPC must atomically validate/deduct withdrawable_vibes and store amount_rub.
+    const {data,error}=await sb.rpc('vibe_request_withdrawal',{p_amount_vibes:amount,p_amount_rub:amountRub,p_card_details:cardDetails,p_agree:true,p_adult_or_self_employed:true});
     if(error)throw error;
     const payload=Array.isArray(data)?data[0]:data;if(payload&&payload.error)throw new Error(payload.error);
-    const {data:profile}=await sb.from('profiles').select('earned_vibes').eq('id',currentUser.id).maybeSingle();if(profile){currentUser.earned=Number(profile.earned_vibes)||0;}else{currentUser.earned=Math.max(0,earned-amount);}
-    renderWallet();const newEarn=currentUser.earned||0;$('#withdrawEligibility').innerHTML='<div class="withdraw-status ok">✓ Заявка отправлена. Сумма '+amount.toLocaleString('ru-RU')+' ₽ поставлена на обработку с защитным холдом 14 дней.</div>';
+    const {data:profile,error:profileError}=await sb.from('profiles').select('withdrawable_vibes').eq('id',currentUser.id).maybeSingle();
+    if(profileError)throw profileError;
+    if(profile)currentUser.withdrawable=Number(profile.withdrawable_vibes)||0;
+    renderWallet();$('#withdrawEligibility').innerHTML='<div class="withdraw-status ok">✓ Заявка отправлена. К выплате: '+amountRub.toLocaleString('ru-RU')+' ₽ за '+amount.toLocaleString('ru-RU')+' Vibes. Перевод — в течение 1–5 рабочих дней после проверки заявки; действует защитный холд 14 дней.</div>';
     $('#withdrawForm').style.display='none';await loadWithdrawHistory();toast('Заявка на вывод отправлена');
   }catch(e){toast('Не удалось отправить заявку: '+(e.message||'ошибка'));}
   finally{btn.disabled=false;btn.textContent='Отправить заявку';}
@@ -1643,7 +1648,7 @@ async function buyUsername(id){
     if(sellerEmail===myEmail()){toast('Это ваш лот');return;}
     const price=+lot.price;
     if((currentUser.balance||0)<price){toast('💎 Нужно '+price+' Vibes — пополни кошелёк');closeSheet('marketSheet');renderWallet();openSheet('walletSheet');return;}
-    const {data:sellerProfile}=await sb.from('profiles').select('username,balance_vibes').eq('email',sellerEmail).maybeSingle();
+    const {data:sellerProfile}=await sb.from('profiles').select('username,balance_vibes,withdrawable_vibes').eq('email',sellerEmail).maybeSingle();
     if(!sellerProfile||sellerProfile.username!==lot.username){
       toast('Лот устарел');await sb.from('usernames_market').delete().eq('id',id);await loadMarket();return;
     }
@@ -1659,10 +1664,12 @@ async function buyUsername(id){
       toast('Ошибка покупки: '+e2.message);return;
     }
     currentUser.balance=nb;currentUser.username=lot.username;await logTransaction(-price,'username_purchase','Покупка ника @'+lot.username);
-    // 3. Начисляем продавцу 90% на earned_vibes (10% комиссия платформы)
-    const earn=Math.floor(price*0.9);
+    // 3. Начисляем продавцу 85% от продажи: в общий баланс и выводимый баланс. Комиссия — 15%.
+    const earn=Math.floor(price*0.85);
     const ne=+((sellerProfile.balance_vibes)||0)+earn;
-    await sb.from('profiles').update({balance_vibes:ne}).eq('email',sellerEmail);
+    const nw=+((sellerProfile.withdrawable_vibes)||0)+earn;
+    const {error:sellerCreditError}=await sb.from('profiles').update({balance_vibes:ne,withdrawable_vibes:nw}).eq('email',sellerEmail);
+    if(sellerCreditError)throw sellerCreditError;
     await logTransaction(earn,'username_sale_income','Доход от продажи ника',sellerEmail);
     // 4. Удаляем проданный лот, чтобы ник можно было выставить заново
     await sb.from('usernames_market').delete().eq('id',id);
