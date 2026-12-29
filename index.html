@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Vibe Chat</title>
- <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -545,18 +544,11 @@ input,button{touch-action:manipulation}
 
 .choice-tabs{display:flex;gap:8px;width:100%;margin:8px 0 12px}.choice-tabs button{flex:1;min-width:0;border:1px solid #3b3155;background:#211a30;color:#c9c2d8;border-radius:12px;padding:12px 8px;font:700 12px Manrope, sans-serif;cursor:pointer}.choice-tabs button.active{background:#7c3aed;border-color:#8b5cf6;color:#fff;box-shadow:0 5px 16px rgba(124,58,237,.25)}.friend-chips{display:flex;gap:7px;overflow-x:auto;padding:3px 0 8px}.friend-chip{white-space:nowrap;border:1px solid #44365e;background:#211a30;color:#ddd6fe;border-radius:999px;padding:8px 11px;font-size:11px;font-weight:700}.friend-chip.active{background:#7c3aed;border-color:#a78bfa;color:#fff}.case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.case-card{border:1px solid #44365e;background:#1b1530;border-radius:15px;padding:12px;text-align:center;color:#f4f0ff}.case-card button{margin-top:8px;width:100%;border:0;border-radius:10px;background:#7c3aed;color:white;padding:10px;font-weight:800}.case-roulette{display:flex;gap:8px;overflow:hidden;margin:12px 0;padding:10px;background:#100c1b;border:1px solid #49356f;border-radius:14px}.case-roulette .case-tile{flex:0 0 76px;text-align:center;background:#211a30;border-radius:10px;padding:8px 4px;font-size:11px}.case-tile .gi{height:42px;display:grid;place-items:center}.case-tile .gi svg{width:38px;height:38px}.
 
-/* Final avatar sizing: circular account avatar and 42px header trigger. */
+/* Final avatar sizing: fixed circular 42px trigger, no dark frame. */
 .profile-menu{position:relative;z-index:30!important;flex:0 0 42px!important;width:42px!important;height:42px!important}
-.profile-trigger{box-sizing:border-box!important;display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;overflow:hidden!important;background:transparent!important;outline:0!important;cursor:pointer!important;touch-action:manipulation}
+.profile-trigger{box-sizing:border-box!important;display:grid!important;place-items:center!important;width:42px!important;height:42px!important;min-width:42px!important;max-width:42px!important;flex:0 0 42px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;overflow:hidden!important;background:transparent!important;box-shadow:none!important;outline:0!important;cursor:pointer!important;touch-action:manipulation}
 .profile-trigger .profile-glyph{box-sizing:border-box;width:42px!important;height:42px!important;min-width:42px;min-height:42px;border-radius:50%!important;overflow:hidden!important;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800}
-.profile-trigger img{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;display:block!important;object-fit:cover!important;border-radius:50%!important;pointer-events:none!important}
-.profile-self{box-sizing:border-box!important;width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important;border-radius:50%!important;overflow:hidden!important;display:flex!important;align-items:center!important;justify-content:center!important;position:relative!important;flex-shrink:0!important}
-.profile-self img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;display:block!important;flex:0 0 100%!important}
-/* Active frame classes must override the base trigger's neutral shadow. */
-.profile-trigger.f-neon{box-shadow:0 0 0 2px #a855f7,0 0 16px #a855f7!important}
-.profile-trigger.f-emerald{box-shadow:0 0 0 2px #10b981,0 0 16px #10b981!important}
-.profile-trigger.f-gold{box-shadow:0 0 0 2px #fde047,0 0 16px #fde047!important}
-.profile-trigger.f-flame{box-shadow:0 0 0 2px #ef4444,0 0 0 5px #f97316,0 0 20px #f97316!important}
+.profile-trigger img{width:42px!important;height:42px!important;min-width:42px;min-height:42px;display:block;object-fit:cover;border-radius:50%!important;pointer-events:none!important}
 .profile-menu[open] .profile-popover{display:flex!important}
 .case-roulette-window{position:relative;overflow:hidden;width:100%;margin:12px 0;padding:10px 0;background:#100c1b;border:1px solid #49356f;border-radius:14px}
 .case-roulette-window:before{content:"";position:absolute;z-index:2;left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%);background:#c4b5fd;box-shadow:0 0 12px #a78bfa;pointer-events:none}
@@ -565,6 +557,21 @@ input,button{touch-action:manipulation}
 .case-roulette-track .case-tile .gi{height:48px;width:100%;display:grid;place-items:center}.case-roulette-track .case-tile .gi svg{width:42px;height:42px}
 .case-roulette-track .case-tile small{display:block;color:#c4b5fd;margin-top:3px}
 .case-open-result{padding:12px;border:1px solid #6542a1;background:#211735;border-radius:14px;text-align:center;color:#f4f0ff}
+
+/* Android chat viewport and composer bottom safe-area fix */
+#chatView{
+  height:100dvh;
+  max-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  padding-top:28px;
+  box-sizing:border-box;
+}
+#chatView .inputbar{
+  padding-bottom:max(20px,env(safe-area-inset-bottom));
+  flex-shrink:0;
+}
+
 </style>
 </head>
 <body>
@@ -814,7 +821,7 @@ function avFor(e,u){const s=(u||e||'?');return s.replace(/[^a-zA-Zа-яА-Я0-9]
 function gradFor(s){let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return GRADS[h%GRADS.length];}
 function badgesOf(c){let s='';if(c.verified)s+='<span style="color:#3b82f6;font-size:11px;font-weight:800;margin-left:2px">✔</span>';if(c.plus)s+='<span style="color:#a78bfa;font-size:11px;font-weight:800;margin-left:2px">⚡</span>';return s;}
 function frameClass(id){const f=FRAMES.find(x=>x.id===id);return f?f.cls:'';}
-function avatarMarkup(c){const fallback=esc(c&&c.av||'V');return c&&c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" onerror="this.remove()">':fallback;}
+function avatarMarkup(c){const fallback=esc(c&&c.av||'V');return c&&c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:50%;display:block" onerror="this.remove();this.parentElement.textContent="+JSON.stringify(c&&c.av||'V')+"">':fallback;}
 function setAv(el,c){el.innerHTML=avatarMarkup(c);el.style.background=c.g||gradFor(c.username||c.email);el.className='av'+(c.frame?' '+frameClass(c.frame):'');}
 function renderMyAv(){updateAdminButton();const el=$('#myAv'),trigger=$('#profileAvatarTrigger');if(!currentUser){if(el){el.textContent='·';el.style.background='';el.className='av';}if(trigger)trigger.innerHTML='<span class="profile-glyph">V</span>';return;}const cls='av'+(currentUser.active_frame?' '+frameClass(currentUser.active_frame):'');if(el){el.innerHTML=avatarMarkup({avatar_url:currentUser.avatar_url,av:avFor(currentUser.email,currentUser.username)});el.style.background=gradFor(currentUser.username||currentUser.email);el.className=cls;}if(trigger){trigger.className='profile-trigger'+(currentUser.active_frame?' '+frameClass(currentUser.active_frame):'');trigger.innerHTML='<span class="profile-glyph">'+avatarMarkup({avatar_url:currentUser.avatar_url,av:avFor(currentUser.email,currentUser.username)})+'</span>';const im=trigger.querySelector('img');if(im)im.style.pointerEvents='none';}}
 function updateWalletBtn(){const b=$('#walletBtn');if(!b)return;if(!currentUser){b.textContent='💎 0';return;}b.textContent='💎 '+(currentUser.balance||0);}
@@ -1996,21 +2003,5 @@ $('#chName').addEventListener('click',()=>{if(st.chat&&st.chat.email)openProfile
 init();
 })();
 </script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-</script>
- <style>
-  body {
-    padding-top: 32px !important;
-    padding-bottom: 24px !important;
-    box-sizing: border-box !important;
-  }
-  #chat-screen {
-    height: calc(100dvh - 56px) !important;
-    max-height: calc(100dvh - 56px) !important;
-  }
- </style>
 </body>
 </html>
