@@ -1,15 +1,13 @@
 {
-  "name": "Vibe Chat",
-  "short_name": "Vibe Chat",
-  "start_url": "/vibe-chat/",
-  "display": "standalone",
   "background_color": "#0b0b0f",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Vibe Chat",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Vibe Chat",
+  "start_url": "/",
   "theme_color": "#7c3aed",
-  "icons": [
-    {
-      "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
+  "id": "com.vibe.vibechat",
+  "description": "Мессенджер нового поколения со звонками, биржей юзернеймов, дуэлями и кейсами."
 }
