@@ -728,8 +728,10 @@ window.__vibeWhisperPipeline = pipeline;
 (function(){
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const SUPA_URL='https://mlptoemsektljzwhjsjy.supabase.co';
-const SUPA_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
+const SUPABASE_URL='https://mlptoemsektljzwhjsjy.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_4NzIU-a3cO4U4qPPYGXCjg_tAOa74qy';
+const SUPA_URL=SUPABASE_URL;
+const SUPA_KEY=SUPABASE_ANON_KEY;
 let sb=null;try{if(window.supabase)sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);}catch(e){console.error(e);}
 const GRADS=['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#6366f1,#22d3ee)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#8b5cf6)','linear-gradient(135deg,#a855f7,#3b82f6)'];
 const BGS=[{name:'Неон',g:'linear-gradient(135deg,#1a103c,#2d1b69)'},{name:'Закат',g:'linear-gradient(135deg,#2e102f,#4c1d95)'},{name:'Сияние',g:'linear-gradient(135deg,#062c2b,#0f4c5c)'},{name:'Океан',g:'linear-gradient(135deg,#0b192c,#1e3a8a)'},{name:'Чёрный',g:'#09070f'}];
@@ -796,7 +798,7 @@ function fmtDur(s){return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart
 function vibeDialog({title='Vibe Chat',message='',input=false,inputType='text',placeholder='',defaultValue='',confirm=false}={}){return new Promise(resolve=>{const root=$('#vibeDialog'),field=$('#vibeDialogInput'),cancel=$('#vibeDialogCancel'),ok=$('#vibeDialogOk');$('#vibeDialogTitle').textContent=title;$('#vibeDialogMessage').textContent=message;field.style.display=input?'block':'none';field.type=inputType;field.placeholder=placeholder;field.value=defaultValue;cancel.style.display=confirm||input?'block':'none';ok.textContent='Готово';root.classList.add('show');root.setAttribute('aria-hidden','false');const finish=value=>{root.classList.remove('show');root.setAttribute('aria-hidden','true');cancel.onclick=null;ok.onclick=null;field.onkeydown=null;root.onclick=null;resolve(value);};ok.onclick=()=>finish(input?field.value:(confirm?true:true));cancel.onclick=()=>finish(confirm?false:null);root.onclick=e=>{if(e.target===root)finish(confirm?false:null);};field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ok.click();}if(e.key==='Escape')cancel.click();};if(input){setTimeout(()=>field.focus(),30);}else ok.focus();});}
 function vibePrompt(message,options={}){return vibeDialog({title:options.title||'Vibe Chat',message,input:true,inputType:options.inputType||'text',placeholder:options.placeholder||'',defaultValue:options.defaultValue||''});}
 function vibeConfirm(message,options={}){return vibeDialog({title:options.title||'Подтверждение',message,confirm:true});}
-const ADMIN_EMAIL='mopsikitopxxx@gmail.com';
+const ADMIN_EMAIL='ТВОЯ_ПОЧТА@gmail.com';
 function myEmail(){return currentUser?String(currentUser.email||'').trim().toLowerCase():'';}
 function isAdminUser(){return !!currentUser&&String(currentUser.email||'').trim().toLowerCase()===ADMIN_EMAIL;}
 function updateAdminButton(){const b=$('#adminPanelBtn');if(b)b.style.display=isAdminUser()?'block':'none';}
@@ -806,7 +808,7 @@ function avFor(e,u){const s=(u||e||'?');return s.replace(/[^a-zA-Zа-яА-Я0-9]
 function gradFor(s){let h=0;for(const c of String(s||''))h=(h*31+c.charCodeAt(0))>>>0;return GRADS[h%GRADS.length];}
 function badgesOf(c){let s='';if(c.verified)s+='<span style="color:#3b82f6;font-size:11px;font-weight:800;margin-left:2px">✔</span>';if(c.plus)s+='<span style="color:#a78bfa;font-size:11px;font-weight:800;margin-left:2px">⚡</span>';return s;}
 function frameClass(id){const f=FRAMES.find(x=>x.id===id);return f?f.cls:'';}
-function avatarMarkup(c){const fallback=esc(c&&c.av||'V');return c&&c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:50%;display:block" onerror="this.remove();this.parentElement.textContent="+JSON.stringify(c&&c.av||'V')+"">':fallback;}
+function avatarMarkup(c){const fallback=esc(c&&c.av||'V');return c&&c.avatar_url?'<img src="'+esc(c.avatar_url)+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:50%;display:block" onerror="this.remove()">':fallback;}
 function setAv(el,c){el.innerHTML=avatarMarkup(c);el.style.background=c.g||gradFor(c.username||c.email);el.className='av'+(c.frame?' '+frameClass(c.frame):'');}
 function renderMyAv(){updateAdminButton();const el=$('#myAv'),trigger=$('#profileAvatarTrigger');if(!currentUser){if(el){el.textContent='·';el.style.background='';el.className='av';}if(trigger)trigger.innerHTML='<span class="profile-glyph">V</span>';return;}const cls='av'+(currentUser.active_frame?' '+frameClass(currentUser.active_frame):'');if(el){el.innerHTML=avatarMarkup({avatar_url:currentUser.avatar_url,av:avFor(currentUser.email,currentUser.username)});el.style.background=gradFor(currentUser.username||currentUser.email);el.className=cls;}if(trigger){trigger.className='profile-trigger'+(currentUser.active_frame?' '+frameClass(currentUser.active_frame):'');trigger.innerHTML='<span class="profile-glyph">'+avatarMarkup({avatar_url:currentUser.avatar_url,av:avFor(currentUser.email,currentUser.username)})+'</span>';const im=trigger.querySelector('img');if(im)im.style.pointerEvents='none';}}
 function updateWalletBtn(){const b=$('#walletBtn');if(!b)return;if(!currentUser){b.textContent='💎 0';return;}b.textContent='💎 '+(currentUser.balance||0);}
@@ -933,8 +935,39 @@ async function sendMedia(blob,msgType,label,ext,transcript=""){
   }catch(e){c.msgs=c.msgs.filter(x=>x!==temp);URL.revokeObjectURL(localUrl);renderMsgs();toast('Ошибка: '+((e&&e.message)||'сеть'));}
 }
 
-async function doLogin(){authErr('');if(!sb){authErr('Supabase не подключён');return;}const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';if(!email){authErr('Введи Email');return;}if(!pass){authErr('Введи пароль');return;}try{const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error){authErr(error.message);return;}if(data&&data.user)await onAuth(data.user);}catch(e){authErr((e&&e.message)||'Ошибка входа');}}
-async function doSignup(){authErr('');if(!sb){authErr('Supabase не подключён');return;}const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';if(!email){authErr('Введи Email');return;}if(pass.length<6){authErr('Пароль минимум 6 символов');return;}try{const {data,error}=await sb.auth.signUp({email,password:pass});if(error){authErr(error.message);return;}if(data&&data.session&&data.user){await onAuth(data.user);}else if(data&&data.user){authErr('Аккаунт создан. Подтверди Email и войди.');}else{authErr('Не удалось создать');}}catch(e){authErr((e&&e.message)||'Ошибка');}}
+async function doLogin(){
+  const btn=$('#loginBtn'), original=btn?btn.textContent:'Войти';
+  authErr('');
+  if(btn){btn.disabled=true;btn.textContent='Вход...';}
+  try{
+    if(!sb)throw new Error('Supabase не подключён');
+    const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';
+    if(!email)throw new Error('Введи Email');
+    if(!pass)throw new Error('Введи пароль');
+    const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+    if(error)throw error;
+    if(data&&data.user)await onAuth(data.user);
+    else throw new Error('Не удалось выполнить вход');
+  }catch(e){authErr((e&&e.message)||'Ошибка входа');}
+  finally{if(btn){btn.disabled=false;btn.textContent=original;}}
+}
+async function doSignup(){
+  const btn=$('#signupBtn'), original=btn?btn.textContent:'Зарегистрироваться';
+  authErr('');
+  if(btn){btn.disabled=true;btn.textContent='Регистрация...';}
+  try{
+    if(!sb)throw new Error('Supabase не подключён');
+    const email=($('#authEmail').value||'').trim().toLowerCase(),pass=$('#authPass').value||'';
+    if(!email)throw new Error('Введи Email');
+    if(pass.length<6)throw new Error('Пароль минимум 6 символов');
+    const {data,error}=await sb.auth.signUp({email,password:pass});
+    if(error)throw error;
+    if(data&&data.session&&data.user)await onAuth(data.user);
+    else if(data&&data.user)authErr('Аккаунт создан. Подтверди Email и войди.');
+    else throw new Error('Не удалось создать аккаунт');
+  }catch(e){authErr((e&&e.message)||'Ошибка регистрации');}
+  finally{if(btn){btn.disabled=false;btn.textContent=original;}}
+}
 async function onAuth(user){
   currentUser=Object.assign({},user,{email:user.email.trim().toLowerCase(),username:null,plus:false,verified:false,balance:0,earned:0,withdrawable:0,owned:[],active_frame:null,avatar_url:null,msg_price:0});
   ownedStickers=new Set();
