@@ -1,13 +1,20 @@
 {
-  "background_color": "#0b0b0f",
-  "dir": "ltr",
-  "display": "standalone",
   "name": "Vibe Chat",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "Vibe Chat",
-  "start_url": "/",
-  "theme_color": "#7c3aed",
+  "description": "Мессенджер нового поколения со звонками, биржей юзернеймов, дуэлями и кейсами",
   "id": "com.vibe.vibechat",
-  "description": "Мессенджер нового поколения со звонками, биржей юзернеймов, дуэлями и кейсами."
+  "start_url": "/vibe-chat/",
+  "scope": "/vibe-chat/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0f",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
