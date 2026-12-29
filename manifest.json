@@ -1,0 +1,15 @@
+{
+  "name": "Vibe Chat",
+  "short_name": "Vibe Chat",
+  "start_url": "/vibe-chat/",
+  "display": "standalone",
+  "background_color": "#0b0b0f",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
