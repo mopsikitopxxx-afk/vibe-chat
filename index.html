@@ -2018,5 +2018,25 @@ init();
     navigator.serviceWorker.register('sw.js');
   }
 </script>
+ <style>
+  body {
+    padding-top: 32px !important;
+    height: 100dvh !important;
+    background-color: #16161e !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+  }
+  /* Даём аватарке и тексту в шапке аккуратные отступы */
+  header, .top-bar, #chat-screen > div:first-child, #main-screen > div:first-child {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+  }
+  /* Поднимаем нижнюю панель ввода в чате */
+  .chat-input-area, #chat-input-bar, footer, form[onsubmit*="sendMessage"] {
+    padding-bottom: 24px !important;
+    margin-bottom: 12px !important;
+  }
+</style>
+
 </body>
 </html>
